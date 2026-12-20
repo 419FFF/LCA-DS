@@ -1,0 +1,386 @@
+#include "common.h"
+
+static const u32 _L_020041b0 = 0x027ffc80;
+extern void func_02004428(const unsigned char *src, unsigned char *dst, int size);
+extern u32 func_02003ffc(void);
+extern void func_02005264(u32);
+extern void func_02004010(u32, u16);
+extern u32 data_020754ec;
+extern u32 data_020754fc;
+extern u32 data_020754f0;
+extern int func_0200577c(int, int, int);
+extern void func_02005858(int, void (*)(u32,u32));
+extern int func_02003114(void);
+extern int func_02005830(int, int);
+extern void func_02004cc4(u32,u32);
+typedef struct { u32 a,b,c,d,e,f,g,h; } EightWords;
+
+extern u32 data_020754f4;
+extern u32 data_02075448;
+extern u32 data_02075440;
+extern u8 func_02003d2c[];
+extern void func_0200514c(void);extern u16 data_020754cc;
+extern u32 data_020754d8[2];
+extern u32 data_020754d4;
+extern u32 data_020754d0;
+extern u16 name;
+extern u32 data_020754e8;
+void func_02003eb0(void) {
+    u32 address = *(volatile u32 *)0x027ffd9c;
+    if (address < 0x02600000) goto clear_value;
+    if (address < 0x02800000) {
+        data_02075448 = address;
+        goto validate;
+    }
+clear_value:
+    data_02075448 = 0;
+validate:
+    if (data_02075448 == 0) goto reset;
+    if ((func_0200309c() & 0x40000000) == 0) goto reset;
+    return;
+reset:
+    *(volatile u32 *)0x027ffd9c = 0x027c3000;
+    *(volatile u32 *)(func_02003d2c + 0xfdc) = 0x027c3000;
+    data_02075440 = 0;
+}
+
+void func_02003f40(u32 index) {
+    *(volatile u16 *)(0x04000102 + index * 4) = 0;
+}
+
+void func_02003f58(u32 index, u16 mask, u16 value) {
+    *(volatile u16 *)(0x04000100 + index * 4) = ~mask;
+    *(volatile u16 *)(0x04000102 + index * 4) = value | 0xc0;
+}
+
+void func_02003f78(void) {
+ if (data_020754cc == 0) {
+  data_020754cc=1;
+  ((u32 *)data_020754d8)[0]=0;
+  ((u32 *)data_020754d8)[1]=0;
+  func_020022b4(4);
+  data_020754d4=0;
+  data_020754d0=0;
+ }
+}
+
+void func_02003fe8(void) { u32 t; u32 cpsr = func_0200b0f0(0); t = (cpsr & 0x7f); }
+
+u32 func_02003ffc(void) {
+    u32 r0, r1;
+    volatile u32 *r4 = (volatile u32 *)0x1F80004C;
+    *(r4) = __getcpsr();
+    return (*(r4) & 0x80);
+}
+
+void func_02004060(void) {
+    // placeholder
+}
+
+void func_0200406c(u32 n) { do { n -= 4; } while (n >= 4); }
+
+void func_020041b4(u32 arg) {
+    func_02004588(0x027ffcf4, arg, 6);
+}
+
+
+void func_02004138(u8 sp) {
+    u8 local_a, local_b, local_c;
+    u8 *ptr = (u8*)sp + 2;
+    if (sp == 2) {
+        *(volatile u8*)(ptr - 4) = 1;
+    } else if (sp == -4) {
+        *(volatile u8*)(ptr - 4) = 0;
+    }
+}
+
+
+extern unsigned char data_020754e4[];
+extern unsigned char data_020754e0[];
+extern unsigned char data_020040dc[];
+extern unsigned char data_020041b0[];
+void func_020041d0(unsigned char value) { *(volatile unsigned char *)0x04000247 = value; }
+
+void func_020041e0(s32 count, u32 mode) {
+    volatile u32 *p = (volatile u32*)0x027ffc80;
+    s32 i = 0;
+    do {
+        u32 value = p[0];
+        if(value & 0x80000000) {
+            u32 type = value & 0x38000000;
+            if(type == mode || (type == 0x08000000 && mode == 0x10000000) || (type == 0x10000000 && mode == 0x08000000) || type != 0x18000000 && type != 0x20000000 && type != 0x28000000 && type != 0x30000000 && type != 0x38000000) {
+                func_02004078(p, NULL, 1);
+            }
+        }
+    } while(++i <= count);
+}
+
+extern int func_02004588(u32, u32, u32);
+extern int func_02004078_cpsr(u32 *p, void *v, u8 size);
+extern u32 func_02003ffc(void);
+extern void func_02004010(u32, u16);
+void func_02004294(s32 index) {
+    u32 result=func_02003ffc();
+    s32 i=index*6;
+    volatile u16 *base=(volatile u16*)0x040000b0;
+    volatile u16 *p=base+i+5;
+    u16 value=*p&~0x3a00;
+    *p=value;
+    value=*p&~0x8000;
+    *p=value;
+    value=*p;
+    value=*p;
+    func_02004010(result,value);
+}
+
+void func_02004410(u16 value, u8 *dest, s32 size) {
+    s32 i = 0;
+    for (;;) {
+        if (i >= size) break;
+        *(u16 *)(dest + i) = value;
+        i += 2;
+    }
+}
+
+void func_02004428(const unsigned char *src, unsigned char *dst, int size) {
+    int i = 0;
+    for (;;) {
+        if (i >= size) break;
+        *(unsigned short *)(dst + i) = *(const unsigned short *)(src + i);
+        i += 2;
+    }
+}
+
+void func_01ff81e4(s32, u32, u32, u32);
+u32 func_02003ffc(void);
+void func_01ff81ac(s32, u32, u32, u32);
+void func_02004458(u32 *src, u32 *dst, u32 bytes) {
+    u32 *end=(u32*)((u8*)dst+bytes);
+    do {
+        *dst++=*src++;
+    } while((s32)(dst-end)<0);
+}
+
+void func_02004470(u32 value, u32 *dst, s32 size) {
+    u32 *end=(u32 *)((u8*)dst+size);
+    u32 *bulk=(u32 *)((u8*)dst+((size>>5)<<5));
+    while((s32)dst < (s32)bulk) {
+        dst[0]=value; dst[1]=value; dst[2]=value; dst[3]=value;
+        dst[4]=value; dst[5]=value; dst[6]=value; dst[7]=value;
+        dst+=8;
+    }
+    while((s32)dst < (s32)end) *dst++=value;
+}
+
+void func_020044bc(const u32 *src,u32 *dst,s32 size) {
+    u32 *limit=(u32*)((u8*)dst+((size>>5)<<5));
+    u32 end=(u32)dst+size;
+    u32 a,b,c,d,e,f,g,h;
+    while((s32)dst<(s32)limit) {
+        a=src[0];b=src[1];c=src[2];d=src[3];e=src[4];f=src[5];g=src[6];h=src[7];
+        dst[0]=a;dst[1]=b;dst[2]=c;dst[3]=d;dst[4]=e;dst[5]=f;dst[6]=g;dst[7]=h;
+        src+=8;dst+=8;
+    }
+    while((u32)dst<end)*dst++=*src++;
+}
+
+void func_020044f4(u8 *dst,u32 fill,u32 size) {
+    u32 n, old; u32 *limit;
+    if(size==0)return;
+    // Handle LSB byte if destination is odd-aligned
+    if((u32)dst&1) { 
+        old=*(u16*)(dst-1); 
+        old&=255; 
+        *(u16*)(dst-1)=old|(fill<<8); 
+        dst++; size--; if(size==0)return; 
+    }
+
+    // Handle LSW word if remaining size is >= 2 and destination is even-aligned (after potential byte fix)
+    if(size<2) goto finish;
+    fill|=fill<<8; // Prepare fill value for two bytes: [Byte1 | Byte0]
+    if((u32)dst&2) { *(u16*)dst=fill; dst+=2; size-=2; if(size==0)return; } 
+
+    // Handle remaining 4-byte chunks
+    fill|=fill<<16; // Prepare fill value for four bytes: [Byte3 | Byte2 | Byte1 | Byte0]
+    n=size&~3; // Number of full 4-byte words left
+    if(n) { 
+        size-=n; 
+        limit=(u32*)(dst+n); 
+        do { *(u32*)dst=fill; dst+=4; } while((u32*)dst<limit); 
+    }
+
+    // Handle remaining 2-byte chunk
+    if(size&2) { *(u16*)dst=fill; dst+=2; }
+finish:
+    // Handle final LSB byte if size is odd
+    if((size&1)==0)return;
+    old=*(u16*)dst; 
+    old&=0xff00; 
+    fill&=0xff;
+    *(u16*)dst=old|fill;
+}
+
+u32 func_020046b8(u32 value, u32 *ptr) {
+    return *(u32*)ptr;
+}
+
+void func_020046c0(s32 index, u32 a, u32 b, s32 flag) {
+    func_020041e0(index, -1);
+    if (flag == 0) return;
+    if ((*(volatile u32 *)(0x040000b0 + (index * 3 + 2) * 4) & 0x80000000) != 0) return;
+    func_01ff8234(index,a,b,0xaf000001);
+}
+
+void func_02004738(void) {
+    if (data_020754e8 != 0) {
+        return;
+    } else {
+        data_020754e8 = 1;
+        func_0200514c();
+        func_02005318();
+    }
+}
+
+void func_020047d0(u32 a) { func_02004778(0x13,a,0,0,0); }
+
+void func_020047fc(u32 a,u32 b,u32 c,u32 d,u32 e) {
+    func_02004778(4,a | (e << 24),b,c,d);
+}
+
+void func_02004830(void *a, unsigned int b, void *c, unsigned int d) {
+    func_02004778(3, a, b, c, d);
+}
+
+void func_02004864(void *a, unsigned int b, void *c, unsigned int d) {
+    func_02004778(0x16, a, b, c, d);
+}
+
+void func_02004898(u32 a,u32 b) { func_02004778(0x1e,a,b,0,0); }
+
+void func_020048c4(u32 a,u32 b) { func_02004778(0x1d,a,b,0,0); }
+
+void func_020048f0(u32 a,u32 b) { func_02004778(0x1c,a,b,0,0); }
+
+void func_0200491c(u32 p0,u32 p1,u32 p2,u32 p3,u32 p4,u32 p5,u32 p6,u32 p7,u32 p8,u32 p9) {
+    func_02004778(0xb,p0 | (p8<<16),p2,p5 | ((p6<<24) | (p7<<22)),p4 | ((p3<<26) | (p1<<24) | (p9<<16)));
+}
+
+void func_02004974(u32 a,u32 b,u32 c) { func_02004778(0x11,a,b,c,0); }
+
+void func_020049a8(u32 a,u32 b) { func_02004778(0x18,a,b,0,0); }
+
+void func_020049d4(u32 a,u32 b) { func_02004778(0x17,a,b,0,0); }
+
+void func_02004a00(u32 a,u32 b,u32 c,u32 d,u32 e) { u32 f=func_020052c4(a,d,e); func_02004778(0xf,a,b,c,f); }
+
+void func_02004a44(u32 a,u32 b,u32 c,u32 d,u32 e,u32 f,u32 g) { func_02004778(0xe,c,d,(a<<31)|(b<<30)|(e<<29)|(f<<28)|(g<<27),0); }
+
+void func_02004a90(u32 a,u32 b,u32 mask,u32 d) {
+    s32 i=0;
+    u32 bits=mask;
+    while(i<8 && bits!=0) {
+        if(bits&1) func_020052f8(i);
+        i++;
+        bits >>= 1;
+    }
+    func_02004778(10,a,b,mask,d);
+}
+
+void func_02004b00(u32 a,u32 b,u32 c,u32 d) { func_02004778(9,a,b,c,d); }
+
+void func_02004b34(u32 a, u32 b, u32 c) { func_020047fc(a,b,0xc,c,2); }
+
+void func_02004830(void *, unsigned int, void *, unsigned int);
+void func_02004b5c(void *a, void *b) {
+    func_02004830(a, 4, b, 1);
+}
+
+extern u32 data_020754e8;
+void func_02004b74(void *a, void *b) { func_02004830(a, 6, b, 2); }
+
+void func_02004b8c(u32 a) { func_02004778(1,a,0,0,0); }
+
+void func_02004bb8(u32 a,u32 b,u32 c,u32 d) { func_02004778(0,a,b,c,d); }
+
+void func_02004bec(void) {
+    u32 *head=(u32*)data_020754ec;
+    u32 *node;
+    if(head==0) return;
+    node=(u32*)*head;
+    *head=(u32)node;
+    if(node==0) data_020754fc=0;
+}
+
+void func_02004c24(void) { int value; do { value=func_0200577c(7,0,0); } while(value<0); }
+
+void func_02004c58(void) {
+    s32 iVar1;
+    func_02005858(7, func_02004cc4);
+    iVar1 = func_02003114();
+    if (iVar1 != 0) {
+        return;
+    }
+    iVar1 = func_02005830(7, 1);
+    if (iVar1 != 0) {
+        return;
+    }
+    do {
+        func_0200406c(100);
+        iVar1 = func_02005830(7, 1);
+    } while(iVar1 == 0);
+}
+
+void func_02004cc4(u32 a, u32 b) { 
+    u32 value = func_02003ffc(); 
+    func_02005264(b); 
+    func_02004010(value, 0);
+}
+
+int func_02004d40(void);
+int func_02004d14(void);
+int func_02004fcc(int);
+int func_02004f98();
+int func_02004778(int, int, int, int, int);
+int func_02004cf4(void)
+{
+    int a = func_02004d40();
+    return (0x100 - a) - func_02004d14();
+}
+
+s32 func_02004d14(void) {
+    u32 *node = (u32 *)data_020754f4;
+    s32 count = 0;
+    if (node == 0) return 0;
+    do {
+        node = (u32 *)*node;
+        count++;
+    } while (node != 0);
+    return count;
+}
+
+extern u32 data_020754ec;
+s32 func_02004d40(void) {
+    u32 *node = (u32 *)data_020754ec;
+    s32 count = 0;
+    if (node == 0) return 0;
+    do {
+        node = (u32 *)*node;
+        count++;
+    } while (node != 0);
+    return count;
+}
+
+BOOL func_02004d6c(u32 value) {
+    u32 current=data_020754f0;
+    if(value>current) return (value-current)>=0x80000000;
+    return (current-value)<0x80000000;
+}
+extern u32 data_02078754;
+extern u32 data_02090804;
+extern u32 data_020754f0;
+extern u32 data_02078758[6];
+extern u32 data_02078750[10];
+extern u32 data_020473c4;
+
+extern u32 data_02090800;
+static int func_02004078_cpsr(u32 *p, void *v, u8 size) { return 1; }

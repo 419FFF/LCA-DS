@@ -1,0 +1,130 @@
+/* 6 functions from 0x0201CC58 to 0x0201D5B8 (main), found by ds-decomp. */
+#include "common.h"
+extern u32 data_0204810c;
+
+extern u16 data_0208b288;
+extern u16 data_02079878;
+extern u16 data_0208b26c;
+extern u16 data_02079874;
+extern void func_02026c88(u8 r0, u8 *r1);
+extern u32 *func_0201d380(u32 a, u32 b, u32 c, u32 d, u8 e, u32 f);
+extern void func_0201d1d0(u8 *r4);
+
+void func_0201d07c(void);
+
+void func_0201d07c(void) {
+    u16 i;
+    u16 m;
+    *(s8 *)&data_02079878 = 0;
+    func_02026c88(*(u8 *)(*(u32 *)&data_0208b288 + 0x14), (u8 *)(*(u32 *)&data_0208b288 + 0x152));
+    i = 0;
+    do {
+        u8 *o = (u8 *)func_0201d380((s16)((i + 1) * 40), 0x60, 0xf0, 0x1e, 0, (u32)func_0201d1d0);
+        s32 v;
+        s8 c = *(s8 *)&data_02079878;
+        *(s8 *)&data_02079878 = c + 1;
+        *(u16 *)(o + 0x100) = c;
+        *(s32 *)(o + 0x70) = *(u8 *)(*(u32 *)&data_0208b288 + i + 0x152) - 0x30;
+        v = *(s32 *)(o + 0x70);
+        if (v > 4) v = 4;
+        else if (v < 0) v = 0;
+        *(s32 *)(o + 0x70) = v;
+        i++;
+    } while (i < 5);
+    m = data_02079874 & -0x3000;
+    i = 0;
+    *(u8 *)&data_02079878 = i;
+    *(u8 *)&data_0208b26c = i;
+    data_02079874 = m;
+}
+
+void func_0201d1a4(void) {
+    extern void func_02026118(int);
+    *(u8 *)(*(u32 *)&data_0208b288 + 0x1a) = 3;
+    *(u8 *)(*(u32 *)&data_0208b288 + 0x14) = 0;
+    func_02026118(0);
+}
+
+extern u8 data_02040248[];
+extern u8 data_02040254[];
+extern u8 data_02040256[];
+extern u8 data_020477e0[];
+extern u32 data_02079950;
+extern void func_02001204(u16 a, u32 b, u32 c);
+void func_0201d1d0(u8 *r4) {
+    s32 pos;
+    u8 *base;
+    *(u32 *)(r4 + 0x18) = 0x60;
+    if (*(u8 *)&data_02079874 == 0) {
+        if ((s8)*(u8 *)&data_02079878 == *(u16 *)(r4 + 0x100)) {
+            if (*(u16 *)&data_0208b26c & 0x40) {
+                *(s32 *)(r4 + 0x70) = *(s32 *)(r4 + 0x70) + 1;
+                if (*(s32 *)(r4 + 0x70) > 4) {
+                    *(s32 *)(r4 + 0x70) = 0;
+                }
+                func_02001204(*(u16 *)(data_02040248 + *(s32 *)(r4 + 0x70) * 2), 0x3f, 0);
+            }
+            if (*(u16 *)&data_0208b26c & 0x80) {
+                *(s32 *)(r4 + 0x70) = *(s32 *)(r4 + 0x70) - 1;
+                if (*(s32 *)(r4 + 0x70) < 0) {
+                    *(s32 *)(r4 + 0x70) = 4;
+                }
+                func_02001204(*(u16 *)(data_02040248 + *(s32 *)(r4 + 0x70) * 2), 0x3f, 0);
+            }
+            base = *(u8 **)&data_0208b288;
+            *(u8 *)(r4 + 0x13e) = base[0x12a];
+            *(u8 *)(r4 + 0x12e) = 0;
+        } else {
+            *(u8 *)(r4 + 0x13e) = 4;
+            *(u8 *)(r4 + 0x12e) = 0xf;
+        }
+    } else {
+        *(u8 *)(r4 + 0x13e) = 4;
+    }
+    pos = *(s32 *)(r4 + 0x70);
+    func_0201980c((u32 *)r4, *(u16 *)(data_02040254 + pos * 10), *(u8 *)(r4 + 0x12e));
+    pos = *(s32 *)(r4 + 0x70);
+    base = *(u8 **)&data_0208b288 + *(u16 *)(r4 + 0x100);
+    base[0x152] = *(u16 *)(data_02040256 + pos * 10);
+    *(u8 *)(r4 + 0x128) = *(s32 *)(r4 + 0x70);
+    if (*(s32 *)(r4 + 0x70) == 4) {
+        *(u8 *)(r4 + 0x128) = 1;
+    }
+    if (*(u32 *)&data_02079950 == (u32)data_020477e0) {
+        return;
+    }
+    func_0201ab78((u32 *)r4);
+}
+
+u32 *func_0201d380(u32 a, u32 b, u32 c, u32 d, u8 e, u32 f) {
+    volatile u32 *p = (volatile u32 *)func_0201a9cc(0);
+    u32 x, y;
+    p[5] = a; x = p[5]; p[0] = x; y = p[0]; p[8] = y;
+    p[6] = b; x = p[6]; p[1] = x; y = p[1]; p[9] = y;
+    func_0201980c((u32 *)p, c, d);
+    func_02019a14((u32 *)p, f);
+    *(volatile u8 *)((u8 *)p + 0x128) = e;
+    *(volatile u8 *)((u8 *)p + 0x138) = 4;
+    return (u32 *)p;
+}
+extern u16 data_0208b288;
+extern u16 data_02079878;
+extern u16 data_0208b26c;
+extern u16 data_02079874;
+extern u16 data_0208b288;
+extern u16 data_02079878;
+extern u16 data_0208b26c;
+extern u16 data_02079874;
+extern u16 data_0208b288;
+extern u16 data_02079878;
+extern u16 data_0208b26c;
+extern u16 data_02079874;
+extern u16 data_0208b288;
+extern u16 data_02079878;
+extern u16 data_0208b26c;
+extern u16 data_02079874;
+
+extern u16 data_0208b288;
+extern u16 data_02079878;
+extern u16 data_0208b26c;
+extern u16 data_02079874;

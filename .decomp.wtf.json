@@ -1,0 +1,31 @@
+{
+  "created": "from scratch",
+  "platform": "nds",
+  "version": "alcp",
+  "compiler": "DS/2.0/sp1p5",
+  "analysis": 6,
+  "game": {
+    "what": "your copy of the game (.nds)",
+    "path": "extract/baserom.nds",
+    "sha1": "d453e2275405048e088441f9346361e3bcf8d652"
+  },
+  "setup": [
+    [
+      "python",
+      "tools/configure.py",
+      "alcp",
+      "--dsd",
+      "%USERPROFILE%\\AppData\\Local\\decompnet\\toolchains\\dsd\\dsd.exe",
+      "--compilers",
+      "%USERPROFILE%\\AppData\\Local\\decompnet\\toolchains\\mwccarm\\mwccarm"
+    ],
+    [
+      "ninja",
+      "prepare"
+    ]
+  ],
+  "rebuild": {
+    "identical": true,
+    "detail": "identical"
+  }
+}

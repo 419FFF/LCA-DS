@@ -1,0 +1,5 @@
+func_01ff8000 kind:function(arm,size=0x1ac) addr:0x01ff8000
+func_01ff8058 kind:label(arm) addr:0x01ff8058
+func_01ff81ac kind:function(arm,size=0x38) addr:0x01ff81ac
+func_01ff81e4 kind:function(arm,size=0x50) addr:0x01ff81e4
+func_01ff8234 kind:function(arm,size=0x48) addr:0x01ff8234

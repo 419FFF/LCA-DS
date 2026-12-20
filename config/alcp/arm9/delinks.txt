@@ -1,0 +1,261 @@
+    .text       start:0x02000000 end:0x0203fc1c kind:code align:32
+    .init       start:0x0203fc1c end:0x0203fc20 kind:code align:4
+    .rodata     start:0x0203fc20 end:0x02047210 kind:rodata align:4
+    .ctor       start:0x02047210 end:0x02047214 kind:rodata align:4
+    .data       start:0x02047220 end:0x02075120 kind:data align:32
+    .bss        start:0x02075120 end:0x0209a060 kind:bss align:32
+
+src/auto/main_02000000.c:
+    .text start:0x02000000 end:0x02000fb4
+
+src/auto/main_02000FB4.c:
+    .text start:0x02000fb4 end:0x02001dec
+
+src/auto/main_02001DEC.c:
+    .text start:0x02001dec end:0x02002dc0
+
+src/auto/main_02002DC0.c:
+    .text start:0x02002dc0 end:0x02003db4
+
+src/auto/main_02003DB4.c:
+    .text start:0x02003db4 end:0x02004da8
+
+src/auto/main_02004DA8.c:
+    .text start:0x02004da8 end:0x02005a7c
+
+src/auto/main_02005A7C.c:
+    .text start:0x02005a7c end:0x02006a24
+
+src/auto/main_02006A24.c:
+    .text start:0x02006a24 end:0x02007a08
+
+src/auto/main_02007A08.c:
+    .text start:0x02007a08 end:0x0200898c
+
+src/auto/main_0200898C.c:
+    .text start:0x0200898c end:0x02009910
+
+src/auto/main_02009910.c:
+    .text start:0x02009910 end:0x0200a8a4
+
+src/auto/main_0200A8A4.c:
+    .text start:0x0200a8a4 end:0x0200b890
+
+src/auto/main_0200B890.c:
+    .text start:0x0200b890 end:0x0200c858
+
+src/auto/main_0200C858.c:
+    .text start:0x0200c858 end:0x0200d6e8
+
+src/auto/main_0200D6E8.c:
+    .text start:0x0200d6e8 end:0x0200dbf0
+
+src/auto/main_0200DBF0.c:
+    .text start:0x0200dbf0 end:0x0200dc2c
+
+src/auto/main_0200DC2C.c:
+    .text start:0x0200dc2c end:0x0200e45c
+
+src/auto/main_0200E45C.c:
+    .text start:0x0200e45c end:0x0200f428
+
+src/auto/main_0200F428.c:
+    .text start:0x0200f428 end:0x02010108
+
+src/auto/main_02010108.c:
+    .text start:0x02010108 end:0x02010998
+
+src/auto/main_02010998.c:
+    .text start:0x02010998 end:0x020118d8
+
+src/auto/main_020118D8.c:
+    .text start:0x020118d8 end:0x020128d4
+
+src/auto/main_020128D4.c:
+    .text start:0x020128d4 end:0x02013350
+
+src/auto/main_02013350.c:
+    .text start:0x02013350 end:0x02014174
+
+src/auto/main_02014174.c:
+    .text start:0x02014174 end:0x02014b40
+
+src/auto/main_02014B40.c:
+    .text start:0x02014b40 end:0x02014c6c
+
+src/auto/main_02014C6C.c:
+    .text start:0x02014c6c end:0x02014ee0
+
+src/auto/main_02014EE0.c:
+    .text start:0x02014ee0 end:0x02015da0
+
+src/auto/main_02015DA0.c:
+    .text start:0x02015da0 end:0x02016738
+
+src/auto/main_02016738.c:
+    .text start:0x02016738 end:0x02016e5c
+
+src/auto/main_02016D18.c:
+    .text start:0x02016e5c end:0x0201762c
+
+src/auto/main_0201762C.c:
+    .text start:0x0201762c end:0x020185ac
+
+src/auto/main_020185AC.c:
+    .text start:0x020185ac end:0x020192e8
+
+src/auto/main_020192E8.c:
+    .text start:0x020192e8 end:0x0201a220
+
+src/auto/main_0201A220.c:
+    .text start:0x0201a220 end:0x0201afcc
+
+src/auto/main_0201AFCC.c:
+    .text start:0x0201afcc end:0x0201bf84
+
+src/auto/main_0201BF84.c:
+    .text start:0x0201bf84 end:0x0201cc58
+
+src/auto/main_0201CC58.c:
+    .text start:0x0201cc58 end:0x0201d5b8
+
+src/auto/main_0201D5B8.c:
+    .text start:0x0201d5b8 end:0x0201e544
+
+src/auto/main_0201E544.c:
+    .text start:0x0201e544 end:0x0201f3ac
+
+src/auto/main_0201F3AC.c:
+    .text start:0x0201f3ac end:0x0201f58c
+
+src/auto/main_0201F58C.c:
+    .text start:0x0201f58c end:0x0201f688
+
+src/auto/main_0201F688.c:
+    .text start:0x0201f688 end:0x0201fe64
+
+src/auto/main_0201FE64.c:
+    .text start:0x0201fe64 end:0x02020228
+
+src/auto/main_02020228.c:
+    .text start:0x02020228 end:0x02020390
+
+src/auto/main_02020390.c:
+    .text start:0x02020390 end:0x02021334
+
+src/auto/main_02021334.c:
+    .text start:0x02021334 end:0x02022208
+
+src/auto/main_02022208.c:
+    .text start:0x02022208 end:0x0202309c
+
+src/auto/main_0202309C.c:
+    .text start:0x0202309c end:0x02023cc4
+
+src/auto/main_02023CC4.c:
+    .text start:0x02023cc4 end:0x02024c90
+
+src/auto/main_02024C90.c:
+    .text start:0x02024c90 end:0x02025b08
+
+src/auto/main_02025B08.c:
+    .text start:0x02025b08 end:0x02026a78
+
+src/auto/main_02026A78.c:
+    .text start:0x02026a78 end:0x02027960
+
+src/auto/main_02027960.c:
+    .text start:0x02027960 end:0x0202889c
+
+src/auto/main_0202889C.c:
+    .text start:0x0202889c end:0x02029854
+
+src/auto/main_02029854.c:
+    .text start:0x02029854 end:0x0202a75c
+
+src/auto/main_0202A75C.c:
+    .text start:0x0202a75c end:0x0202b240
+
+src/auto/main_0202B240.c:
+    .text start:0x0202b240 end:0x0202bfc0
+
+src/auto/main_0202BFC0.c:
+    .text start:0x0202bfc0 end:0x0202cb80
+
+src/auto/main_0202CB80.c:
+    .text start:0x0202cb80 end:0x0202d7b8
+
+src/auto/main_0202D7B8.c:
+    .text start:0x0202d7b8 end:0x0202e3d8
+
+src/auto/main_0202E3D8.c:
+    .text start:0x0202e3d8 end:0x0202f30c
+
+src/auto/main_0202F30C.c:
+    .text start:0x0202f30c end:0x020301e8
+
+src/auto/main_020301E8.c:
+    .text start:0x020301e8 end:0x02031160
+
+src/auto/main_02031160.c:
+    .text start:0x02031160 end:0x020320b4
+
+src/auto/main_020320B4.c:
+    .text start:0x020320b4 end:0x0203309c
+
+src/auto/main_0203309C.c:
+    .text start:0x0203309c end:0x02033fac
+
+src/auto/main_02033FAC.c:
+    .text start:0x02033fac end:0x02034f30
+
+src/auto/main_02034F30.c:
+    .text start:0x02034f30 end:0x02035bf0
+
+src/auto/main_02035BF0.c:
+    .text start:0x02035bf0 end:0x02036ba4
+
+src/auto/main_02036BA4.c:
+    .text start:0x02036ba4 end:0x02037b50
+
+src/auto/main_02037B50.c:
+    .text start:0x02037b50 end:0x02038ac8
+
+src/auto/main_02038AC8.c:
+    .text start:0x02038ac8 end:0x02039080
+
+src/auto/main_02039080.c:
+    .text start:0x02039080 end:0x020390b0
+
+src/auto/main_020390B0.c:
+    .text start:0x020390b0 end:0x02039a94
+
+src/auto/main_02039A94.c:
+    .text start:0x02039a94 end:0x0203aa84
+
+src/auto/main_0203AA84.c:
+    .text start:0x0203aa84 end:0x0203b9cc
+
+src/auto/main_0203B9CC.c:
+    .text start:0x0203b9cc end:0x0203c854
+
+src/auto/main_0203C854.c:
+    .text start:0x0203c854 end:0x0203d80c
+
+src/auto/main_0203D80C.c:
+    .text start:0x0203d80c end:0x0203dce4
+
+src/auto/main_0203DCE4.c:
+    .text start:0x0203dce4 end:0x0203dd98
+
+src/auto/main_0203DD98.c:
+    .text start:0x0203dd98 end:0x0203dfac
+
+src/auto/main_0203DFAC.c:
+    .text start:0x0203dfac end:0x0203e808
+
+src/auto/main_0203E808.c:
+    .text start:0x0203e808 end:0x0203f70c
+
+src/auto/main_0203F70C.c:
+    .text start:0x0203f70c end:0x0203fc1c
