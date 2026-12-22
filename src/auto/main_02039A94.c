@@ -78,21 +78,22 @@ void func_02039c4c(u8 *obj, u32 base)
 {
     u32 i;
     u32 off;
+    u32 zero;
     u8 *cur;
     u8 *e;
     func_02004458(base, obj, 0x30);
-    *(u32 *)(obj + 0x84) = *(u32 *)(obj + 0x18) ? base + *(u32 *)(obj + 0x18) : 0;
-    *(u32 *)(obj + 0x7c) = *(u32 *)(obj + 0x20) ? base + *(u32 *)(obj + 0x20) : 0;
-    *(u32 *)(obj + 0x80) = *(u32 *)(obj + 0x10) ? base + *(u32 *)(obj + 0x10) : 0;
+    *(u32 *)(obj + 0x84) = (*(u32 *)(obj + 0x18) == 0) ? 0 : base + *(u32 *)(obj + 0x18);
+    *(u32 *)(obj + 0x7c) = (*(u32 *)(obj + 0x20) == 0) ? 0 : base + *(u32 *)(obj + 0x20);
+    *(u32 *)(obj + 0x80) = (*(u32 *)(obj + 0x10) == 0) ? 0 : base + *(u32 *)(obj + 0x10);
     cur = *(u8 **)(obj + 0x7c);
-    i = 0;
-    off = 0;
+    zero = 0;
+    i = zero;
+    off = zero;
     while (i < *(u32 *)(cur + 8)) {
         u32 val;
         e = cur + 0xc;
         val = *(u32 *)(e + off);
-        e += off;
-        *(u32 *)(e + 8) = val ? base + val : 0;
+        *(u32 *)(e + off + 8) = (val == 0) ? zero : base + val;
         cur = *(u8 **)(obj + 0x7c);
         i++;
         off += 16;
@@ -160,9 +161,11 @@ void func_02039ef0(void *a, void *b, int c, void *d) {
     extern void func_02006ee8(void *, DecompPair8);
     extern void func_02006d90(void *,void *,int);
     extern void func_02039d10(void *,int,void *);
-    ((u32 *)a)[0x21] = 0;
-    ((u32 *)a)[0x1f] = 0;
-    ((u32 *)a)[0x20] = 0;
+    u32 *p = (u32 *)a;
+    u32 zero = 0;
+    p[0x84/4] = zero;
+    p[0x7c/4] = zero;
+    p[0x80/4] = zero;
     func_02006fc4((char *)a+0x74);
     func_020071f4((char *)a+0x30);
     func_02006ee8((char *)a+0x30, *(DecompPair8 *)((char *)a+0x74));
@@ -177,10 +180,11 @@ int func_02039f90(u32 *p) { extern void *func_0203b0e4(u32,int,int); extern void
 
 int func_02039fe0(u32 *p, u32 value) {
     extern void func_0203af00(void *, int);
+    extern int func_02039f90(u32 *);
 
     func_0203af00((u8 *)p + 4, 0xc);
     p[0] = value;
-    return func_02039f90(p) != 0;
+    return func_02039f90(p) ? 1 : 0;
 }
 
 void func_0203a020(void *a) { func_0203af00(a, 0); }
@@ -219,9 +223,8 @@ void func_0203a0d0(u32 *p) {
 }
 
 void func_0203a17c(u32 *p) {
-    extern void func_0203a0d0(void *);
+    extern void func_0203a0d0(u32 *);
     extern void func_0203b12c(u32);
-
     func_0203a0d0(p);
     func_0203b12c(p[0]);
 }
@@ -267,23 +270,26 @@ void func_0203a2ac(u32 a, u32 b, u32 c, u32 d) {
     func_020048f0(a, a + b);
 }
 
-void func_0203a2e0(u32 a,u32 b,u32 c) {
-    extern int func_02003ffc(u32);
-    extern int func_02039c34(u32);
-    extern int func_020399c0(u32);
-    extern void func_020399a4(u32,u32);
-    extern void func_02004010(u32);
-    u32 first;
-    u32 second;
-    u32 third;
-    first=func_02003ffc(a);
-    second=func_02039c34(b);
-    third=func_020399c0(c);
-    if (a==third) {
-        func_020399a4(c,0);
-        second=func_02039c34(second);
-        func_02004010(first);
-    }
+void func_0203a2e0(u32 a, u32 b, u32 c)
+{
+  extern int func_02003ffc(u32);
+  extern int func_02039c34(u32);
+  extern int func_020399c0(u32);
+  extern void func_020399a4(u32, u32);
+  extern void func_02004010(u32);
+  u32 second;
+  u32 first;
+  u32 third;
+
+  first = func_02003ffc(a);
+  second = func_02039c34(b);
+  third = func_020399c0(c);
+  if (a == third)
+  {
+    func_020399a4(c, 0);
+  }
+  func_02039c34(second);
+  func_02004010(first);
 }
 
 int func_0203a340(void *a, u32 n) { extern int func_020399c0(void); extern u32 func_02039c24(void); extern int func_0203a460(void *, void (*)(u32,u32,u32,u32),u32,void *,u32); extern void func_020399a4(void *,int); int r=func_020399c0(); if (!r) { u32 x=func_02039c24(); r=func_0203a460(a,func_0203a234,x,a,n); if(r) func_020399a4(a,r); } return r; }

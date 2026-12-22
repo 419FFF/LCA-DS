@@ -215,14 +215,17 @@ void func_0203e4a8(int a, int b, int c, int d, int e, int f) {
 }
 
 void func_0203e620(void) {
+    u32 v;
     if (data_020952bc != 0) {
         func_0203d8a0();
         func_0203e444();
     }
-    if (data_020952d0 != 0) {
+    v = data_020952d0;
+    if (v != 0) {
         func_02003a44(0, 0xffffffff);
     }
-    if (data_020952b0 != 0) {
+    v = data_020952b0;
+    if (v != 0) {
         func_02003a44(0, 0xffffffff);
     }
     data_020952bc = 0;
@@ -234,12 +237,10 @@ extern u32 data_020952d4;
 void func_0203d644(u32 value);
 void func_0203e69c(void) {
     u32 limit;
-    u32 flag;
-    flag = data_020952b4;
-    if (flag == 0) {
-        limit = data_020952a4;
-    } else {
+    if (data_020952b4 != 0) {
         limit = (data_020952a4 >> 4) * 0xe;
+    } else {
+        limit = data_020952a4;
     }
     if (data_020952d4 < limit) {
         data_020952d4++;

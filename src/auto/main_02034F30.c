@@ -101,7 +101,7 @@ s32 func_020350f0(void) {
 
 void func_0203513c(u8 *param_1)
 {
-    u32 val = *((u16 *)(param_1 + 2));
+    u16 val = *((u16 *)(param_1 + 2));
     if (val != 0) {
         func_02035a30(val);
         func_0203495c();
@@ -312,7 +312,7 @@ success:
 
 void func_02035800(u16 *arg) {
     u16 v = arg[1];
-    if (v != 0) {
+    if (v) {
         func_02035a30(v);
         func_02035a54(9);
         return;
@@ -393,6 +393,7 @@ void func_02035b54(u8 *text, s32 row) {
     s16 col;
     u8 *s = text + 1;
     u16 *buffer;
+    u8 *p;
     if (*text != 0) {
         do {
             count++;
@@ -402,10 +403,11 @@ void func_02035b54(u8 *text, s32 row) {
     col = 16 - (count >> 1);
     if (*text == 0) return;
     buffer = (u16 *)data_02073100;
+    p = text;
     do {
-        buffer[col + row * 32] = (*text + 0x40) | 0xe000;
+        buffer[col + row * 32] = *p + 0x40 | 0xe000;
         col++;
-    } while (*++text != 0);
+    } while (*++p != 0);
 }
 
 extern u8 data_0208f0e0[5888];

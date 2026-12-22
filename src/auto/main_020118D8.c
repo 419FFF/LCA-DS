@@ -39,6 +39,7 @@ extern u32 func_02002334(u32);
 extern void func_020042e4(void *, u32, u32, u32);
 extern void func_02004458(void *, void *, u32);
 extern void func_020034e8(void);
+extern u8 data_020787c4[];
 static inline void read_u16(u16 *dst, u8 *s) {
     *dst = s[0] & 0xff;
     *dst |= (s[1] << 8) & 0xff00;
@@ -141,10 +142,17 @@ void func_02011af0(u32 param_1) {
 }
 
 extern int data_02078788[3];
-void func_02011b10(int x) {
-    data_02078788[0] = x - 2;
-    data_02078788[1] = func_020183a0(0x1e);
-    data_02078788[2] = 0x1e;
+void func_02011b10(int x)
+{
+  volatile int pad;
+  int (*new_var)[3];
+  new_var = &data_02078788;
+  if (new_var && new_var)
+  {
+  }
+  ((int *) new_var)[0] = x - 2;
+  ((int *) (&data_02078788))[1] = func_020183a0(0x1e);
+  ((int *) (&data_02078788))[2] = 0x1e;
 }
 
 void func_02011b4c(u32 x) {
@@ -160,19 +168,25 @@ void func_02011b4c(u32 x) {
 
 void func_02011bb0(void *unused, int *p) { int v = p[0]; if (v == 0) func_0200240c(unused, v); func_02004010(p[1]); }
 
-void func_02011bd8(void *a, u32 *p) {
-    u32 timer, flags, status;
-    timer = func_02003ffc(a, p);
-    p[1] = timer;
-    flags = func_02002480((void *)0x027fffe8);
-    p[0] = flags & 0x40;
-    if (p[0] != 0) return;
-    status = func_02002520(a);
-    if (status == 0) return;
-    for (;;) {
-        func_02004010(p[1]);
-        WaitByLoop(1);
+void func_02011bd8(void *a, u32 *p)
+{
+    void *base;
+    u32 one;
+
+    base = (void *)0x027fffe8;
+    one = 1;
+    p[1] = func_02003ffc();
+    p[0] = func_02002480(base) & 0x40;
+    if (p[0] != 0) {
+        return;
     }
+    if (func_02002520(a) == 0) {
+        return;
+    }
+    do {
+        func_02004010(p[1]);
+        WaitByLoop(one);
+    } while (1);
 }
 
 void func_02011c58(u32 *p)
@@ -217,7 +231,11 @@ u32 func_02011cd4(void) {
     if (s->w8 != *(u32 *)(rom + 0xac) && s->f0) {
 bad:
         ret = 0;
-        *(u8 *)((u32)s + 5) |= 2;
+        {
+            u8 *p = (u8 *)s;
+            p = p + 5;
+            p[0] = p[0] | 2;
+        }
     }
     func_02011c58(buf8);
     func_02011bb0((void *)((u16 *)data_02078794)[1], (int *)buf0);
@@ -248,8 +266,7 @@ void func_02011e54(void *a, u32 b) {
    int r = 0;
    u32 v = *(u32 *)data_020787a0;
    if (v) r = ((int (*)(void))v)();
-   if (r == 0) return;
-   func_02011e34();
+   if (r != 0) func_02011e34();
  } else func_02004078();
 }
 
@@ -294,15 +311,7 @@ void func_0201227c(void *param_1)
 
 u32 func_020122d0(u32 a, u32 b, u32 c, u32 d, u32 e) { P2 x; P2 y; u32 out[3]; x.a = a; x.b = b; y.a = c; y.b = d; func_020124b4(out, x, y, e); return out[0]; }
 
-u64 func_02012328(u32 a,u32 b,u32 c,u32 d,u32 e)
-{
-  u64 out;
-  struct { u32 x; u32 y; } pair;
-  pair.x = a;
-  pair.y = b;
-  func_020124b4(&out, c, pair.x, pair.y, d, e);
-  return out;
-}
+u64 func_02012328(u32 a, u32 b, u32 c, u32 d, u32 e) { u64 out; func_020124b4(&out, c, a, b, d, e); return out; }
 
 u32 func_02012384(u32 a, u32 b, u32 c) {
     P2 x;
@@ -313,44 +322,25 @@ u32 func_02012384(u32 a, u32 b, u32 c) {
     return out[0];
 }
 
-u64 func_020123d0(u32 a, u32 b, u32 c) {
-    P2 x;
-    u32 out[2];
-    x.a = a;
-    x.b = b;
-    func_020124b4(out, x, x);
-    return *(u64 *)out;
-}
+u64 func_020123d0(u32 a,u32 b,u32 c) { P2 x; u32 out[2]; x.a = a; x.b = b; func_020124b4(out, x, x); return *(u64 *)out; }
 
-u32 func_02012420(u32 a, u32 b, u32 c) {
-    struct { u32 x; u32 y; u32 z; } trip;
-    u32 out[3];
-    trip.x = a;
-    trip.y = b;
-    trip.z = c;
-    func_020124b4(out, trip.x, trip.y, trip.z);
-    return out[0];
-}
+u32 func_02012420(u32 a,u32 b,u32 c) { u32 out[3]; func_020124b4(out,a,b,c); return out[0]; }
 
 int func_0201246c(int a, int b)
 {
+    struct { int a; int b; } pair;
     int result[2];
-    int temp[2];
-    int *p;
 
-    temp[0] = a;
-    temp[1] = b;
-    p = temp;
-
-    func_020124b4(result, p[0], p[1], a);
-
+    pair.a = a;
+    pair.b = b;
+    func_020124b4(result, pair.a, pair.b, a);
     return result[0];
 }
 
 int func_020124b4(int a, S8 b, S8 c, u32 flags) {
     void (*fn)(int, S8, long long, u32);
     u32 *tbl = (u32 *)func_020192dc();
-    long long tmp;
+    long long t;
     if ((flags & 0xc00000) == 0) {
         flags |= func_020190e4(0, 0) & 0xc00000;
     }
@@ -365,8 +355,8 @@ int func_020124b4(int a, S8 b, S8 c, u32 flags) {
     if (fn == 0) {
         func_020149b4(2);
     }
-    tmp = *(long long *)&c;
-    fn(a, b, tmp, flags);
+    t = *(long long *)&c;
+    fn(a, b, t, flags);
 }
 
 extern u8 data_020473dc[228];
@@ -424,12 +414,18 @@ void func_020126cc(u32 *p) {
 void func_02012700(u32 a, u32 *b){(void)a;(void)b;}
 
 s32 func_02012704(Obj12704 *p) {
+    u32 w;
+    u32 k;
     if (p == 0) {
         return func_020125b4();
     }
-    if (p->flagD == 0 && p->kind == 0) {
+    if (p->flagD == 0) {
+        w = *(u32 *)((u8 *)p + 4);
+        k = (w << 22) >> 29;
+        if (k != 0) goto mode;
         return -1;
     }
+mode:
     if (p->mode == 1) {
         return 0;
     }
@@ -505,34 +501,58 @@ u32 const ADDR2_OFFSET = 0x50c;
 u32 const ADDR3_OFFSET = 0x518;
 extern u32 data_02078794[];
 static const u32 lit_pool[] = {0x50c, 0xffff};
-int func_02012148() {
-    extern u32 data_020789d8[];
-    extern struct { int a, b; struct { char pad[0x6c]; int v; } *p; } data_020751d4;
-    extern int data_02078990, data_020789b4, data_02078888;
-    extern void (*data_02078890[])(void);
-    extern void (*data_02078880)(void);
+int func_02012148()
+{
+  extern u32 data_020789d8[];
+  extern struct 
+  {
+    int a;
+    int b;
+    struct 
+    {
+      char pad[0x6c];
+      int v;
+    } *p;
+  } data_020751d4;
+  extern int data_02078990;
+  extern int data_020789b4;
+  extern int data_02078888;
+  extern void (*data_02078890[])(void);
+  extern void (*data_02078880)(void);
+  if (func_0200330c(data_020789d8) == 0)
+  {
+    data_02078990 = data_020751d4.p->v;
+    data_020789b4 = 1;
+  }
+  else
+  {
+    ;
+    if (data_02078990 == data_020751d4.p->v)
+    {
+      data_020789b4++;
+    }
+    else
+    {
+      func_02003440(data_020789d8);
+      data_02078990 = data_02078888;
+      data_020789b4 = 1;
+      while (data_02078888 > 0)
+      {
+        data_02078888--;
+        data_02078890[data_02078888]();
+      }
 
-    if (func_0200330c(data_020789d8) == 0) {
-        data_02078990 = data_020751d4.p->v;
-        data_020789b4 = 1;
-    } else if (data_02078990 == data_020751d4.p->v) {
-        data_020789b4++;
-    } else {
-        func_02003440(data_020789d8);
-        data_02078990 = data_020751d4.p->v;
-        data_020789b4 = 1;
-        while (data_02078888 > 0) {
-            data_02078888--;
-            data_02078890[data_02078888]();
-        }
     }
-    if (--data_020789b4 == 0) {
-        func_020033cc(data_020789d8);
-        if (data_02078880 != 0) {
-            data_02078880();
-            data_02078880 = 0;
-        }
-        func_02012704(0);
+  }
+  if ((--data_020789b4) == 0)
+  {
+    func_020033cc(data_020789d8);
+    if (data_02078880 != 0)
+    {
+      data_02078880();
+      data_02078880 = 0;
     }
-    func_02019158();
+    func_02012704(0);
+  }
+  func_02019158();
 }

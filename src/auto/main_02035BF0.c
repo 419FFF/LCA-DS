@@ -22,14 +22,16 @@ void func_02001204(int a, int b, int c);
 u32 func_02035bf0(u32 param_1)
 {
     u32 *puVar4;
-    u32 local_60 = 0;
-    int bVar1 = 1;
-    int bVar2 = 0;
+    u32 local_60;
+    int bVar1;
+    int bVar2;
     int iVar7;
     u16 uVar6;
     u32 uVar8;
-    u32 aiStack_50[12] = { 7, 0x12, 8, 0x1d, 0xc, 0x1c, 0x3f, 0x10, 4, 0x18, 0x14, 3 };
 
+    local_60 = 0;
+    bVar1 = 1;
+    bVar2 = 0;
     puVar4 = (u32 *)data_0208b288;
     puVar4[3] = puVar4[3] | 8;
     func_02036fcc(0, param_1);
@@ -124,7 +126,12 @@ void func_02036024(void) {
         case 4: return;
         case 8: data_020907e4 = func_02034d80(); return;
         case 0: case 3: case 5: case 6: case 7: case 9:
-        default: func_02004078(); VBlankIntrWait(); break;
+            VBlankIntrWait();
+            break;
+        default:
+            func_02004078();
+            VBlankIntrWait();
+            break;
         }
     }
 }
@@ -224,26 +231,49 @@ void func_020360c8(void)
     } while (1);
 }
 
-unsigned short func_020364f4(unsigned short *param) {
-    unsigned int i = 1;
-    do {
-        if ((*(unsigned short *)((char *)&data_02090804 + 2) & (1 << i)) != 0) {
-            unsigned int off = (i - 1) * 30;
-            unsigned short *p = (unsigned short *)((char *)data_02090814 + off);
-            unsigned int a = 0, b = 0;
-            if (param[0] == p[11]) {
-                if (param[1] == p[12]) a = 1;
-            }
-            if (a) {
-                if (param[2] == p[13]) b = 1;
-            }
-            if (b) {
-                return *(unsigned short *)((char *)data_02090830 + off);
-            }
+unsigned short func_020364f4(unsigned short *param)
+{
+  char *new_var;
+  unsigned short *new_var3;
+  unsigned short i = 1;
+  unsigned long new_var2;
+  do
+  {
+    if (param)
+    {
+    }
+    new_var2 = 2;
+    new_var3 = (unsigned short *) (((char *) (&data_02090804)) + new_var2);
+    if (((*new_var3) & ((0, 1 << i))) != 0)
+    {
+      int b = 0;
+      unsigned int off = (i - 1) * 30;
+      int a = 0;
+      unsigned short *p = (unsigned short *) (((char *) data_02090814) + off);
+      if (param[0] == ((unsigned short *) (((char *) data_02090814) + off))[11])
+      {
+        if (param[1] == ((unsigned short *) (((char *) data_02090814) + off))[12])
+        {
+          a = 1;
         }
-        i = (i + 1) & 0xffff;
-    } while (i < 4);
-    return 0;
+      }
+      if (a)
+      {
+        if (param[2] == ((unsigned short *) (((char *) data_02090814) + off))[13])
+        {
+          b = 1;
+        }
+      }
+      if (b)
+      {
+        new_var = ((char *) data_02090830) + off;
+        return *((unsigned short *) new_var);
+      }
+    }
+    i++;
+  }
+  while (i < 4);
+  return 0;
 }
 
 int func_020365b0(unsigned int index, unsigned int unused, unsigned int mask) {
@@ -255,6 +285,28 @@ int func_020365b0(unsigned int index, unsigned int unused, unsigned int mask) {
         return 0;
     }
     return (int)((char *)data_02090814 + (index - 1) * 30);
+}
+
+u32 func_020365f0(param_1)
+u32 param_1;
+{
+    u16 buf[7];
+    u32 mask;
+    u32 id;
+    id = func_02003ffc();
+    mask = (u16)(1 << param_1);
+    if ((((u16 *)&data_02090804)[1] & mask) == 0) {
+        func_02004010(id);
+        return 0;
+    }
+    func_02004588((u16 *)&data_02090804, buf, 0xe);
+    func_02004010(id);
+    if (buf[2] & mask) return 2;
+    if (buf[3] & mask) return 3;
+    if (buf[4] & mask) return 4;
+    if (buf[5] & mask) return 5;
+    if (buf[6] & mask) return 6;
+    return 1;
 }
 
 unsigned short func_020366d0(int index) {
@@ -365,6 +417,49 @@ void func_02036a2c(void) {
     func_020366f4(6); 
     func_0200f958(); 
 }
+
+void func_02036a4c(void)
+{
+    u16 *base = (u16 *)&data_02090804;
+    u16 found = 0;
+    u16 i = 1;
+    u32 bit;
+    u16 mask;
+    u16 v1, v2, v3, v4, v5, v6;
+
+    do {
+        bit = 1 << i;
+        if (base[5] & bit) {
+            if (func_0200dc74(i, 3) != 0) {
+                found = (u16)(found | bit);
+            } else {
+                mask = (u16)~bit;
+                func_02003ffc(~bit);
+                v1 = base[1];
+                v2 = base[2];
+                v3 = base[3];
+                v4 = base[4];
+                v5 = base[5];
+                v6 = base[6];
+                base[1] = v1 & mask;
+                base[2] = v2 & mask;
+                base[3] = v3 & mask;
+                base[4] = v4 & mask;
+                base[5] = v5 & mask;
+                base[6] = v6 & mask;
+                func_02004010();
+                func_0200f798(i);
+            }
+        }
+        i++;
+    } while (i < 0x10);
+    if (found == 0) {
+        func_020366f4(7);
+        return;
+    }
+    func_020366f4(4);
+}
+
 #pragma data_section ".text"
 int func_02036b34(void) {
     unsigned short *p = &data_02090804;

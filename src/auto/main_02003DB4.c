@@ -120,14 +120,11 @@ void func_02004078()
 void func_0200408c(u32 unused, u32 param)
 {
     extern unsigned char data_020754e4[];
-    u32 v;
-    v = (param & 0x7f00) << 8;
-    v = v >> 16;
-    if (v != 0x10) {
-        func_02004078();
+    if (((param & 0x7f00) << 8 >> 16) == 0x10) {
+        *(u16 *)data_020754e4 = 1;
         return;
     }
-    *(u16 *)data_020754e4 = 1;
+    func_02004078();
 }
 
 void func_020040d0(void)
@@ -170,17 +167,22 @@ extern unsigned char data_020041b0[];
 void func_020041d0(unsigned char value) { *(volatile unsigned char *)0x04000247 = value; }
 
 void func_020041e0(s32 count, u32 mode) {
-    volatile u32 *p = (volatile u32*)0x027ffc80;
-    s32 i = 0;
-    do {
-        u32 value = p[0];
-        if(value & 0x80000000) {
+    s32 i;
+    volatile u32 *p = (volatile u32*)0x040000b8;
+    for (i = 0; i < 3; i++, p += 3) {
+        u32 value;
+        if (i == count) continue;
+        value = p[0];
+        if (value & 0x80000000) {
             u32 type = value & 0x38000000;
-            if(type == mode || (type == 0x08000000 && mode == 0x10000000) || (type == 0x10000000 && mode == 0x08000000) || type != 0x18000000 && type != 0x20000000 && type != 0x28000000 && type != 0x30000000 && type != 0x38000000) {
-                func_02004078(p, NULL, 1);
+            if (type == mode) continue;
+            if (type == 0x08000000 && mode == 0x10000000) continue;
+            if (type == 0x10000000 && mode == 0x08000000) continue;
+            if (type == 0x18000000 || type == 0x20000000 || type == 0x28000000 || type == 0x30000000 || type == 0x38000000 || type == 0x08000000 || type == 0x10000000) {
+                func_02004078();
             }
         }
-    } while(++i <= count);
+    }
 }
 
 extern int func_02004078_cpsr(u32 *p, void *v, u8 size);
@@ -188,7 +190,7 @@ extern u32 func_02003ffc(void);
 extern void func_02004010(u32, u16);
 void func_02004294(s32 index) {
     u32 result = func_02003ffc();
-    volatile u16 *p = (volatile u16 *)(0x040000b0 + (index * 6 + 5) * 2);
+    volatile u16 *p = (volatile u16 *)(((u32)index * 6 + 5) * 2 + 0x040000b0);
     u16 value = *p;
     value &= ~0x3a00;
     *p = value;
@@ -272,7 +274,7 @@ void func_02004428(const unsigned char *src, unsigned char *dst, int size) {
 void func_02004444(u32 param_1, u32 *param_2, u32 param_3) {
     u32 *end = (u32 *)((u8 *)param_2 + param_3);
     if (param_2 < end) {
-        *param_2 = param_1;
+        *param_2++ = param_1;
     }
 }
 
@@ -302,8 +304,7 @@ void func_020044bc(const u32 *src, u32 *dst, s32 size) {
     u32 *end = (u32 *)((u8 *)dst + size);
     u32 *limit = (u32 *)((u8 *)dst + ((u32)size >> 5 << 5));
     while ((s32)dst < (s32)limit) {
-        dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; dst[3] = src[3];
-        dst[4] = src[4]; dst[5] = src[5]; dst[6] = src[6]; dst[7] = src[7];
+        *(Block32 *)dst = *(const Block32 *)src;
         src += 8;
         dst += 8;
     }
@@ -324,7 +325,7 @@ void func_020044f4(u8 *dst,u32 fill,u32 size) {
     if(n) { size-=n; limit=(u32*)(dst+n); do { *(u32*)dst=fill; dst+=4; } while((u32*)dst<limit); }
     if(size&2) { *(u16*)dst=fill; dst+=2; }
 finish:
-    if((size&1)==0)return;
+    if(!(size&1))return;
     old=*(u16*)dst; old&=0xff00; fill&=0xff;
     *(u16*)dst=old|fill;
 }
@@ -402,14 +403,18 @@ u32 func_020046b8(u32 value, u32 *ptr) {
 }
 
 void func_020046c0(s32 index, u32 a, u32 b, s32 flag) {
-    volatile u32 *reg;
+    volatile u32 *base;
+    s32 idx;
     func_020041e0(index, -1);
-    if (flag != 0) {
-        reg = (volatile u32 *)0x040000b0;
-        if ((reg[index * 3 + 2] & 0x80000000) == 0) {
-            func_01ff8234(index, a, b, 0xaf000001);
-        }
+    if (flag == 0) {
+        return;
     }
+    idx = index * 3 + 2;
+    base = (volatile u32 *)0x040000b0;
+    if ((base[idx] & 0x80000000) != 0) {
+        return;
+    }
+    func_01ff8234(index, a, b, 0xaf000001);
 }
 
 void func_02004738(void) {

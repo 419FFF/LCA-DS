@@ -16,32 +16,28 @@ extern void *data_02047244[61];
 extern void *data_0208b288;
 void func_020013c4(void);
 void func_02000fb4(int param_1) {
-    if (param_1 == 1) goto case_0;
-    if (param_1 == 2) goto case_1;
-    if (param_1 == 3) goto case_2;
-    return;
-case_0:
-    if ((*(u16 **)&data_0208b288)[0] == 0) return;
-    do {
-        func_020013c4();
-        (*(u16 **)&data_0208b288)[0]--;
-    } while ((*(u16 **)&data_0208b288)[0] != 0);
-    return;
-case_1:
-    if ((*(u16 **)&data_0208b288)[1] == 0) return;
-    do {
-        func_020013c4();
-        (*(u16 **)&data_0208b288)[1]--;
-    } while ((*(u16 **)&data_0208b288)[1] != 0);
-    return;
-case_2:
-    for (;;) {
-        if ((*(u16 **)&data_0208b288)[0]) (*(u16 **)&data_0208b288)[0]--;
-        if ((*(u16 **)&data_0208b288)[1]) (*(u16 **)&data_0208b288)[1]--;
-        if ((*(u16 **)&data_0208b288)[0] == 0) {
-            if ((*(u16 **)&data_0208b288)[1] == 0) return;
+    switch (param_1) {
+    case 1:
+        if (((unsigned short *)data_0208b288)[0] == 0) return;
+        do {
+            func_020013c4();
+            ((unsigned short *)data_0208b288)[0]--;
+        } while (((unsigned short *)data_0208b288)[0] != 0);
+        break;
+    case 2:
+        if (((unsigned short *)data_0208b288)[1] == 0) return;
+        do {
+            func_020013c4();
+            ((unsigned short *)data_0208b288)[1]--;
+        } while (((unsigned short *)data_0208b288)[1] != 0);
+        break;
+    case 3:
+        while (((unsigned short *)data_0208b288)[0] != 0 || ((unsigned short *)data_0208b288)[1] != 0) {
+            func_020013c4();
+            if (((unsigned short *)data_0208b288)[0] != 0) ((unsigned short *)data_0208b288)[0]--;
+            if (((unsigned short *)data_0208b288)[1] != 0) ((unsigned short *)data_0208b288)[1]--;
         }
-        func_020013c4();
+        break;
     }
 }
 
@@ -62,11 +58,11 @@ void func_020010c0(int param_1) {
         } while (((unsigned short *)data_0208b288)[1] < 0xf);
         break;
     case 3:
-        do {
+        while (((unsigned short *)data_0208b288)[0] < 0xf || ((unsigned short *)data_0208b288)[1] < 0xf) {
             func_020013c4();
             if (((unsigned short *)data_0208b288)[0] < 0xf) ((unsigned short *)data_0208b288)[0]++;
             if (((unsigned short *)data_0208b288)[1] < 0xf) ((unsigned short *)data_0208b288)[1]++;
-        } while (((unsigned short *)data_0208b288)[0] < 0xf || ((unsigned short *)data_0208b288)[1] < 0xf);
+        }
         break;
     }
 }
@@ -170,7 +166,7 @@ unsigned int func_020014f0(void) {
 extern const s16 data_0203fc20[];
 unsigned int func_020014f0(void);
 void func_020014b8(int a, int b);
-unsigned int func_0200152c(int a, int b) {
+int func_0200152c(int a, int b) {
     func_020014b8(a, b);
     return func_020014f0();
 }
@@ -331,23 +327,39 @@ u16 func_02001a74(u16 *param_1)
     return uVar1;
 }
 
-void func_02001b38(int value) {
-    volatile u16 *p = (volatile u16 *)&data_02075148;
-    u32 old = p[10];
-    u32 cur = p[0];
-    p[10] = value;
-    p[0] = (u16)(~value & (cur | old));
-    if (value != 0) {
-        if (value == 8) goto set_84;
-        if (value == 0x100) {
-            *(volatile u8 *)0x4000249 = 0x82;
-            goto done;
-        }
-set_84:
-        *(volatile u8 *)0x4000243 = 0x84;
+void func_02001b38(int value)
+{
+  int new_var2;
+  u16 *p;
+  u32 cur = ((u16 *) (&data_02075148))[0];
+  int new_var;
+  u32 old = ((u16 *) (&data_02075148))[10];
+  if (!old)
+  {
+  }
+  new_var2 = (u16) ((~value) & (cur | old));
+  ((u16 *) (&data_02075148))[10] = value;
+  ((u16 *) (&data_02075148))[0] = new_var2;
+  new_var = value != 0;
+  if (new_var)
+  {
+    new_var2 = value;
+    if (new_var2 == 8)
+    {
+      goto set_84;
     }
-done:
-    func_020020a4(*(volatile u16 *)&data_02075148);
+    if (new_var2 == 0x100)
+    {
+      *((volatile u8 *) 0x4000249) = 0x82;
+    }
+    goto done;
+    set_84:
+    *((volatile u8 *) 0x4000243) = 0x84;
+
+  }
+  done:
+  func_020020a4(*((volatile u16 *) (&data_02075148)));
+
 }
 
 void func_02001bb4(int value) {

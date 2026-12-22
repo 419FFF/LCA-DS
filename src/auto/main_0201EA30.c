@@ -22,11 +22,11 @@ void func_0201ea30(u8 *param) {
 
 void func_0201ea70(u8 *param) {
     u32 *p;
-    if (*param != 0) {
-        p = (u32 *)data_02078e18;
-        p[0x64 / 4] &= ~0x800000;
-    } else {
+    if (*param == 0) {
         p = (u32 *)data_02078e18;
         p[0x64 / 4] |= 0x800000;
+    } else {
+        p = (u32 *)data_02078e18;
+        p[0x64 / 4] &= ~0x800000;
     }
 }

@@ -35,16 +35,10 @@ void func_0201effc(u8 *param_1)
     *(u32 *)&data_02078e18 = iVar3;
     *(u32 *)(iVar3 + 0x64) |= 0x40;
     *(u32 **)(*(u32 *)&data_02078e18 + 0xa8) = obj;
-    *(u8 *)(*(u32 *)&data_02078e18 + 0x13e) = *(s8 *)((u8 *)obj + 0x13e);
+    *(u8 *)(*(u32 *)&data_02078e18 + 0x13e) = ((s8 *)((u8 *)obj + 0x100))[0x3e];
     iVar3 = func_02019954(*(u32 *)&data_02078e18, uVar1);
     func_02033a50(*(u32 *)&data_02078e18 + 0xe4, iVar3);
     *(u32 *)&data_02078e18 = (u32)obj;
 }
 
 extern void func_0202f30c(u32);
-void func_0201f0e8(u8 *p) {
-    *(u8 *)(*(u32 *)&data_0208b288 + 0x12d) = p[0];
-    func_0202f30c(*(u32 *)&data_0208b294);
-}
-
-u32 func_02033b70(void);

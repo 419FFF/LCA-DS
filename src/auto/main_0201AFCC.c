@@ -133,58 +133,116 @@ void func_0201b38c(int param_1) {
 
 void func_0201b3e4(void)
 {
-    s32 i;
-    s32 found = 0;
+    u16 i;
+    s32 n;
+    u8 *found = 0;
+    u8 *p;
+    u8 *obj;
+    u16 j;
 
-    for (i = 0; i < *(s16 *)data_02075130; i++) {
-        found = 0;
+    n = *(s16 *)data_02075130;
+    for (i = 0; i < n; i++) {
+        obj = ((u8 **)&data_0208b294)[i];
+        if (*(u32 *)(obj + 0x64) & 0x100) {
+            found = obj;
+            break;
+        }
     }
     if (found == 0) {
-        *(u32 *)(*(u32 *)data_0208b290 + 0xa8) = 0;
+        p = data_02078e08;
+        *(u32 *)(p + 0xa8) = 0;
+        p[0x125] = 8;
+        if (*(u32 *)(p + 0x9c) == 0) {
+            *(u16 *)(p + 0x10c) = 0x2a;
+        }
+        n = *(s16 *)data_02075130;
+        for (j = 0; j < n; j++) {
+            obj = ((u8 **)&data_0208b294)[j];
+            if (*(u32 *)(obj + 0x90) == (u32)p) {
+                *(u32 *)(obj + 0x64) |= 0x100;
+                if (*(u16 *)(obj + 0x10a) == 0) {
+                    break;
+                }
+                obj[0x130] = 0;
+                *(u16 *)(obj + 0x10a) = obj[0x130];
+                *(u32 *)data_0208b290 = *(u16 *)(obj + 0x10a);
+            }
+        }
+    } else {
+        p = data_02078e08;
+        *(u32 *)(p + 0xa8) = (u32)found;
+        p[0x125] = 0;
+        if (*(u32 *)(p + 0x9c)) {
+            func_0201ab78();
+        }
+        *(u16 *)(p + 0x10c) = 0;
+        *(u32 *)(p + 0x9c) = 0;
     }
 }
 
 void func_0201980c(int, int, int);
 void func_0201b8ec(int param_1)
 {
-    if (*(u32 *)(param_1 + 0x64) & 0x2000000) {
-        switch (*(u8 *)(param_1 + 0x13d)) {
-        case 0:
-            func_0201980c(param_1, 4, 0);
-            break;
-        case 1:
-            func_0201980c(param_1, 0x17, 0);
-            break;
-        case 2:
-            func_0201980c(param_1, 0x52, 0);
-            break;
-        case 3:
-            func_0201980c(param_1, 0x1b9, 0);
-            break;
-        case 4:
-            func_0201980c(param_1, 0x1ba, 0);
-            break;
-        }
-        if (*(s16 *)(param_1 + 0x118) <= 0) {
-            if ((*(u32 *)(param_1 + 0x64) & 0x200) == 0) {
-                *(u8 *)(param_1 + 0x125) = 0;
-            } else {
-                *(u32 *)(param_1 + 0x64) &= ~0x200;
-                *(u16 *)(param_1 + 0x118) = 1;
-            }
-        }
+  unsigned int new_var;
+  if ((*((u32 *) (param_1 + 0x64))) & 0x2000000)
+  {
+    switch (*((u8 *) (param_1 + 0x13d)))
+    {
+      case 0:
+        func_0201980c(param_1, 4, 0);
+        break;
+
+      case 1:
+        func_0201980c(param_1, 0x17, 0);
+        break;
+
+      case 2:
+        func_0201980c(param_1, 0x52, 0);
+        break;
+
+      case 3:
+        func_0201980c(param_1, 0x1b9, 0);
+        break;
+
+      case 4:
+        func_0201980c(param_1, 0x1ba, 0);
+        break;
+
+      default:
+        break;
+
     }
-    if (*(u8 *)(param_1 + 0x12f) != 0 && *(s8 *)(param_1 + 0x126) <= 0) {
-        *(u32 *)(param_1 + 0xd8) = *(u32 *)(param_1 + 0x70);
+
+    if ((*((s16 *) (param_1 + 0x118))) <= 0)
+    {
+      u32 flags = *((u32 *) (param_1 + 0x64));
+      if ((flags & 0x200) != 0)
+      {
+        flags &= ~0x200;
+        *((u32 *) (param_1 + 0x64)) = flags;
+        flags = param_1;
+        *((u16 *) (flags + 0x118)) = 1;
+      }
+      else
+      {
+        *((u8 *) (param_1 + 0x125)) = 0;
+      }
     }
-    *(u32 *)(param_1 + 0x14) += *(u32 *)(param_1 + 0x44);
-    *(u32 *)(param_1 + 0x18) += *(u32 *)(param_1 + 0x48);
-    *(u32 *)(param_1 + 0x1c) += *(u32 *)(param_1 + 0x4c);
-    if ((*(u32 *)(param_1 + 0x64) & 0x10000) == 0) {
-        return;
-    }
-    func_02015da0(func_02016738(*(int *)(param_1 + 0x48)), 51.2);
-    *(u32 *)(param_1 + 0x48) = func_0201633c();
+  }
+  if (((*((u8 *) (param_1 + 0x12f))) != 0) && ((*((s8 *) (param_1 + 0x126))) <= 0))
+  {
+    *((u32 *) (param_1 + 0xd8)) = *((u32 *) (param_1 + 0x70));
+  }
+  *((u32 *) (param_1 + 0x14)) += *((u32 *) (param_1 + 0x44));
+  new_var = param_1;
+  *((u32 *) (new_var + 0x18)) += *((u32 *) (new_var + 0x48));
+  *((u32 *) (param_1 + 0x1c)) += *((u32 *) (new_var + 0x4c));
+  if (((*((u32 *) (new_var + 0x64))) & 0x10000) == 0)
+  {
+    return;
+  }
+  func_02015da0(func_02016738(*((int *) (param_1 + 0x48))), 51.2);
+  *((u32 *) (new_var + 0x48)) = func_0201633c();
 }
 
 void func_0201ba34(int param_1) {
@@ -203,18 +261,27 @@ void func_0201ba34(int param_1) {
     }
 }
 
-void func_0201baf0(int param_1) {
-    if ((data_0208b280 & 1) == 0) return;
-    if (*(short *)(param_1 + 0x114) != 0) {
-        if (*(unsigned char *)(param_1 + 0x128) != 0x0e)
-            *(unsigned char *)(param_1 + 0x128) = 0x0e;
-        else
-            *(unsigned char *)(param_1 + 0x128) = *(short *)(param_1 + 0x112);
-        *(short *)(param_1 + 0x114) -= 1;
-        return;
+void func_0201baf0(unsigned int param_1)
+{
+  if ((data_0208b280 & 1) == 0)
+  {
+    return;
+  }
+  if ((*((short *) (param_1 + 0x114))) != 0)
+  {
+    if ((*((unsigned char *) (param_1 + 0x128))) != 0x0e)
+    {
+      *((unsigned char *) (param_1 + 0x128)) = 0x0e;
     }
-    *(unsigned char *)(param_1 + 0x128) = *(short *)(param_1 + 0x112);
-    func_02019a0c(data_02078e18, 0);
+    else
+    {
+      *((unsigned char *) (param_1 + 0x128)) = *((short *) (param_1 + 0x112));
+    }
+    *((short *) (param_1 + 0x114)) -= 1;
+    return;
+  }
+  *((unsigned char *) (param_1 + 0x128)) = *((short *) (param_1 + 0x112));
+  func_02019a0c(data_02078e18, 0);
 }
 
 void func_0201bb80(int param_1) {
@@ -260,31 +327,39 @@ void func_0201bcf4(int param_1) {
 
 void func_0201bd18(int param_1)
 {
-    if ((*(u32 *)(data_0208b288 + 8) & 0x400) != 0) {
-        s16 *p = (s16 *)(param_1 + 0x100);
-        const s16 *tab = data_02046678;
-        p[9] = ((tab[p[7] & 0xff] << 7) >> 8) + 0x100;
-        p[7] += p[11] / 2;
-        p[7] &= 0xff;
-    } else {
-        s16 *p = (s16 *)(param_1 + 0x100);
-        const s16 *tab = data_02046678;
-        p[9] = ((tab[p[7] & 0xff] * 0x28) >> 8) + 0xe7;
-        p[7] += p[11];
-        p[7] &= 0xff;
+  s16 *new_var;
+  int new_var2;
+  if (((*((u32 *) (data_0208b288 + 8))) & 0x400) != 0)
+  {
+    u8 *p;
+    *((s16 *) (((u8 *) (param_1 + 0x100)) + 0x12)) = ((data_02046678[(*((s16 *) (((u8 *) (param_1 + 0x100)) + 0xe))) & 0xff] << 7) >> 8) + 0x100;
+    new_var2 = 0x16;
+    if (1)
+    {
+      *((s16 *) (((u8 *) (param_1 + 0x100)) + 0xe)) += (*((s16 *) (((u8 *) (param_1 + 0x100)) + new_var2))) / 2;
+      *((s16 *) (((u8 *) (param_1 + 0x100)) + 0xe)) &= 0xff;
     }
+  }
+  else
+  {
+    u8 *p = (u8 *) (param_1 + 0x100);
+    *((s16 *) (((u8 *) (param_1 + 0x100)) + 0x12)) = ((data_02046678[(*(new_var = (s16 *) (p + 0xe))) & 0xff] * 0x28) >> 8) + 0xe7;
+    *((s16 *) (((u8 *) (param_1 + 0x100)) + 0xe)) += *((s16 *) (((u8 *) (param_1 + 0x100)) + new_var2));
+    *((s16 *) (((u8 *) (param_1 + 0x100)) + 0xe)) &= 0xff;
+  }
 }
 
 void func_0201bdcc(int param_1)
 {
   int v = *((int *) (param_1 + 0x70));
+  int t = ((v & 0xff0000) >> 16) * 6;
+  int a = t >> 8;
+  int b = ((((v & 0xff00) >> 8) * 6)) >> 8;
+  int c = a + 0x200;
   int new_var;
   int new_var2;
-  int a = (((v & 0xff0000) >> 16) * 6) >> 8;
-  int b = (((v & 0xff00) >> 8) * 6) >> 8;
-  int c = a + 0x200;
   a = 0;
-  *((int *) (param_1 + 0x14)) = (*((int *) param_1)) + ((c * data_02046878[(*((short *) (param_1 - (-0x10e)))) & 0xff]) >> 8);
+  *((int *) (param_1 + 0x14)) = (*((int *) param_1)) + ((c * data_02046878[(*((short *) (param_1 + 0x10e))) & 0xff]) >> 8);
   *((int *) (param_1 + 0x18)) = (*((int *) (param_1 + 4))) - ((c * data_02046678[(*((short *) (param_1 + 0x10e))) & 0xff]) >> 8);
   new_var2 = v & 0xff;
   do

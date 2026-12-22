@@ -21,6 +21,11 @@ extern void func_0203066c(void);
 extern void func_0201b38c(void);
 extern void func_02033908(void *, unsigned char);
 double func_ffff7474(double a, double b);
+typedef struct {
+    unsigned int a;
+    unsigned int b;
+    unsigned int c;
+} Vec3Copy;
 void func_02021334(void)
 {
     unsigned char *p;

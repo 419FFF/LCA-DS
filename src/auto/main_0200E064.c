@@ -145,7 +145,7 @@ void func_0200e3d8(int *out, int src) {
     out[0] = *(int *)(src + 0x24);
     out[1] = *(int *)(src + 0x34);
     for (i = 0; i < 3; i++) {
-        func_0200e214(src, (u32)p, o, tmp);
+        func_0200e214((u8 *)src, p, (u32 *)o, tmp);
         p++;
         o += 4;
     }

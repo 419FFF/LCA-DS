@@ -68,12 +68,14 @@ extern u8 data_02090b14[];
 extern u8 data_02090b08[];
 extern u8 data_020912e0[];
 void func_02038c50(void *arg) {
-    register u8 *p = data_02090ea0;
-    int i = 0;
-    while (i < 16) {
-        if (p[0x2c]) func_02038a2c(p, arg);
+    int i;
+    u8 *p;
+    p = (u8 *)data_02090ea0;
+    for (i = 0; i < 16; i++) {
+        if (p[0x2c]) {
+            func_02038a2c(p, arg);
+        }
         p += 0x44;
-        i++;
     }
 }
 

@@ -135,34 +135,38 @@ void func_020207e4(u8 *p) {
 
 void func_020208d4(u8 *p)
 {
-    u8 *o = *(u8 **)&data_02078e20;
-    u32 old = data_02078e18;
-    u16 key = (u16)((p[2] << 8) | p[1]);
-    if (o == 0) return;
-    do {
-        if (*(u32 *)(o + 0xb4) == data_02078e18) {
-            switch (p[0]) {
-                case 1:
-                    *(Vec3W *)o = *(Vec3W *)(data_02078e18 + 0x20);
-                    *(Vec3W *)(o + 0x14) = *(Vec3W *)o;
-                    *(Vec3W *)(o + 0x20) = *(Vec3W *)(o + 0x14);
-                    break;
-                case 0:
-                case 2:
-                    break;
-            }
-            *(u8 *)(o + 0x13a) = 0;
-            *(u32 *)(o + 0xb4) = 0;
-            func_0201aef4(o);
-            if (key != 0) {
-                data_02078e18 = func_0201a9cc(o + 0x20);
-                func_02033a50(data_02078e18 + 0xe4, func_02019954(data_02078e18, key));
-                data_02078e18 = old;
-            }
-            *(u8 *)(o + 0x127) = 1;
-        }
-        o = *(u8 **)(o + 0x98);
-    } while (o != 0);
+  u8 *o = *((u8 **) (&data_02078e20));
+  u32 old = data_02078e18;
+  u16 key = (u16) ((p[2] << 8) | p[1]);
+  while (o != 0)
+  {
+    if (*((u32 *) (o + 0xb4)) == data_02078e18)
+    {
+      switch (p[0])
+      {
+        case 1:
+          *((Vec3W *) o) = *((Vec3W *) (data_02078e18 + 0x20));
+          *((Vec3W *) (o + 0x14)) = *((Vec3W *) o);
+          *((Vec3W *) (o + 0x20)) = *((Vec3W *) (o + 0x14));
+          break;
+        case 0:
+        case 2:
+          break;
+      }
+      *((u8 *) (o + 0x13a)) = 0;
+      *((u32 *) (o + 0xb4)) = 0;
+      func_0201aef4(o);
+      if (key != 0)
+      {
+        data_02078e18 = func_0201a9cc(o + 0x20);
+        func_02033a50(data_02078e18 + 0xe4, func_02019954(data_02078e18, key));
+        data_02078e18 = old;
+      }
+      *((u8 *) (o + 0x127)) = 1;
+      return;
+    }
+    o = *((u8 **) (o + 0x98));
+  }
 }
 
 void func_0201cb74(void);

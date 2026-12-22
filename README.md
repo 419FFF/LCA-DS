@@ -2,14 +2,12 @@
 
 | | Functions | Bytes of code |
 |---|---|---|
-| Matched | 787 of 1,240 (63.5%) | 85,288 of 254,312 (33.54%) |
-| Still open | 453 | 169,024 |
-
-![Decompilation progress map](progress/decompdecomp-progress.svg)
-
-Green: matched. Gold: attempted. Grey: open. Red: set aside.
+| Matched | 808 of 1,239 (65.2%) | 89,284 of 253,928 (35.16%) |
+| Still open | 431 | 164,644 |
 
 Matched with AI agents; only code that compiles to the game's bytes counts. No game files are included: you need your own copy.
+
+![Decompilation progress map](progress/decompdecomp-progress.svg)
 
 # LCA DS (ALCP) decompilation
 

@@ -24,10 +24,7 @@ void func_0203c428(u32 *p, s16 *out, s32 count) {
     u32 phase, inc;
     s32 scale;
     if (remaining == 0) return;
-    scale = p[6];
-    base = (s8 *)p[0];
-    phase = p[1];
-    inc = p[2];
+    scale = p[6]; base = (s8 *)p[0]; phase = p[1]; inc = p[2];
     if (count > 0) {
         do {
             if (phase >= remaining) {
@@ -72,10 +69,11 @@ void func_0203c4f8(void) {
     k2 = 0xa64;
     if (W(0xf94) > 0) {
         s32 off = 0;
+        s32 kk = k1;
         do {
-            r = func_0203c69c(H + k1 + off, r, n);
+            r = func_0203c69c(H + kk, r, n);
             i++;
-            off += 0x58;
+            kk += 0x58;
         } while (i < W(0xf94));
     }
     W(0x40)++;
@@ -101,65 +99,19 @@ void func_0203c4f8(void) {
 
 u32 func_0203d018(volatile u32 *state, u8 *p);
 u32 func_0203d07c(u32 *state, u8 *p);
-u8 *func_0203c69c(u8 *obj, u8 *hdr, int flag) {
-    u8 *out = obj + 0x50;
-    u8 *data;
-    u32 v;
-    if (flag == 0) {
-        if (hdr == 0) {
-            u8 *base = *(u8 **)&data_020919d0;
-            u8 *a = *(u8 **)base;
-            u32 i = *(u32 *)(base + 0x44);
-            u8 *t = *(u8 **)(base + 0x50);
-            hdr = t + *(u32 *)(a + a[i + 0x14c] * 4 + 0x24c);
-        }
-        data = hdr + 0x14;
-        v = func_0203d018((u32 *)obj, data);
-        *(u16 *)out = v >> 7;
-        out[2] = v & 0x7f;
-        out[3] = func_0203d07c((u32 *)(obj + 0x20), data + *(u32 *)(hdr + 4));
-        v = func_0203d018((u32 *)(obj + 0x30), data + *(u32 *)(hdr + 8));
-        out[4] = v >> 8;
-        out[5] = v;
-        return data + *(u32 *)(hdr + 0x10);
-    }
-    v = func_0203d018((u32 *)obj, 0);
-    *(u16 *)out = v >> 7;
-    out[2] = v & 0x7f;
-    out[3] = func_0203d07c((u32 *)(obj + 0x20), 0);
-    v = func_0203d018((u32 *)(obj + 0x30), 0);
-    out[4] = v >> 8;
-    out[5] = v;
-    return 0;
-}
-
 void func_0203c7a4(void) {
     u32 i;
     u32 off;
     u8 *base;
-    *(u16*)((u8*)data_020919cc+0x23bc)=0;
-    base = *(u8* volatile *)&data_020919d0;
-    if (*(u32*)(base+0xf94) == 0) {
-        return;
-    }
+    *(u16 *)((u8 *)data_020919cc + 0x23bc) = 0;
+    base = *(u8 **)&data_020919d0;
+    if (*(u32 *)(base + 0xf94) == 0) return;
     i = 0;
     off = 0;
     do {
-        *(u32*)(base+off+0x6c)=0;
-        base = *(u8* volatile *)&data_020919d0;
+        *(u32 *)(base + off + 0x6c) = 0;
         i++;
         off += 0x9c;
-    } while (i < *(u32*)(base+0xf94));
+        base = *(u8 **)&data_020919d0;
+    } while (i < *(u32 *)(base + 0xf94));
 }
-
-void func_0203c818(void)
-{
-    u8 *obj = (u8 *)data_020919cc;
-    if (*(s8 *)(obj + 0x54) == 0) {
-        return;
-    }
-    *(u8 *)(obj + 0x2404) = 1;
-    *(u32 *)((u8 *)data_020919cc + 0x50) = 0;
-    *(u8 *)((u8 *)data_020919cc + 0x54) = 0;
-}
-

@@ -2,6 +2,8 @@
 #include "common.h"
 
 typedef struct { int key; int val; } SortEnt;
+extern u32 data_020799fc;
+extern u32 data_02078e24[4];
 void func_02019f18(u8 *, u32, u32);
 void func_02019b74();
 
@@ -64,6 +66,87 @@ void func_02019a1c(void) {
     }
 }
 
+void func_02019b74(u32 *dst, void *ents, u32 count) {
+    extern u16 data_02078e34[];
+    extern u16 data_02078df0;
+    extern u16 data_02078df4;
+    extern u16 data_02078de4;
+    extern u32 data_02078e0c[];
+    extern u32 *data_0208b288;
+    extern s16 data_02046878[];
+    extern s16 data_02046678[];
+    u16 i;
+    u32 local;
+    u32 cnt;
+    u32 n1;
+    u32 cv;
+    u32 w;
+    u8 *obj;
+    u16 *h;
+    u32 s24;
+    u32 s28;
+    u32 n;
+    u32 *p;
+    s32 a;
+    s32 b;
+    s32 m;
+    u32 ix;
+    u32 sh;
+
+    if (count == 0) {
+        return;
+    }
+    i = 0;
+    do {
+        obj = (u8 *)((u32 *)ents)[i * 2 + 1];
+        local = *(u32 *)(obj + 0xcc);
+        cnt = func_0202857c(&local);
+        n1 = func_02028554(&local);
+        func_02028554(&local);
+        s24 = 0;
+        s28 = 0;
+        while (cnt-- != 0) {
+            w = *(u32 *)(obj + 0x68) | func_0202857c(&local);
+            if (data_02078de4 > 0x400 || data_02078df0 > 0x7f) {
+                break;
+            }
+            dst[0] = w;
+            cv = func_02028568(&local);
+            dst[0] = (dst[0] & 0xfe00ffff) | (((*(u32 *)(obj + 0xc) - data_0208b288[0x34 / 4]) - s24 + cv) & 0x1ff) << 16;
+            cv = func_02028568(&local);
+            *(u8 *)dst = (u8)((*(u32 *)(obj + 0x10) - data_0208b288[0x38 / 4]) - s28 + cv);
+            h = (u16 *)(dst + 1);
+            *h = (*h & ~0xf000) | ((obj[0x128] & 0xf) << 12);
+            *h = (*h & ~0xc00) | ((obj[0x122] & 3) << 10);
+            *h = (*h & 0xfc00) | (data_02078de4 & 0x3ff);
+            n = func_02028554(&local);
+            if (obj[0x133] != 0) {
+                if (data_02078df4 < 0x20) {
+                    ix = (obj[0x110] & 0xff) * 2;
+                    a = *(s16 *)(obj + 0x112);
+                    b = data_02046878[ix / 2];
+                    m = a * data_02046678[ix / 2];
+                    sh = (u32)(a * b * 0x100) >> 16;
+                    p = (u32 *)((u8 *)data_02078e0c + data_02078df4 * 8);
+                    *(u16 *)((u8 *)data_02078e34 + data_02078df4 * 8) = (u16)sh;
+                    *(u16 *)((u8 *)data_02078e34 + (data_02078df4 * 4 + 1) * 2) = (u16)((u32)(m * 0x100) >> 16);
+                    *(u16 *)((u8 *)data_02078e34 + (data_02078df4 * 4 + 2) * 2) = (u16)(-(u16)((u32)m >> 8));
+                    *(u16 *)((u8 *)data_02078e34 + (data_02078df4 * 4 + 3) * 2) = (u16)sh;
+                    data_02078df4++;
+                }
+            }
+            dst += 2;
+            p = (u32 *)((u8 *)data_02078e0c + data_02078df4 * 8);
+            p[0] = local;
+            *(u16 *)&p[1] = n;
+            local += n;
+            data_02078de4 = data_02078de4 + (((s32)n) >> 5);
+            data_02078df4++;
+        }
+        i++;
+    } while (i < count);
+}
+
 void func_02019f18(u8 *p1, u32 param_2, u32 param_3)
 {
   int new_var3;
@@ -97,7 +180,8 @@ void func_02019f18(u8 *p1, u32 param_2, u32 param_3)
     while ((cnt--) != 0)
     {
       n = (*((u32 *) (obj + 0x68))) | func_0202857c(&local);
-      if ((data_02078dd8 > 0x400) || (data_02078dd4 > 0xf))
+      new_var2 = (u32)n;
+      if (((data_02078dd8 - 1) >= 0x400) || (data_02078dd4 > 0xf))
       {
         break;
       }
@@ -127,33 +211,52 @@ void func_02019f18(u8 *p1, u32 param_2, u32 param_3)
   while (i < param_3);
 }
 
-void func_0201a114(void) {
-    extern u16 data_02078dec;
-    extern SortEnt *data_02078df8;
-    int swapped, k, lim, gap, i, j;
-    int n;
-    int z = 0;
-    SortEnt *a;
-    a = data_02078df8;
-    gap = data_02078dec;
-    if (gap == 0) return;
-    n = gap;
-    do {
-        gap = (gap << 8) / 333;
-        if (gap < 1) gap = 1;
-        i = z;
-        lim = n - gap;
+void func_0201a114(void)
+{
+  extern u16 data_02078dec;
+  extern SortEnt *data_02078df8;
+  int swapped;
+  int k;
+  int lim;
+  int gap;
+  int i;
+  int j;
+  int n;
+  int z = 0;
+  SortEnt *a;
+  a = data_02078df8;
+  gap = data_02078dec;
+  if (gap == 0)
+  {
+    return;
+  }
+  n = gap;
+  do
+  {
+    gap = (gap << 8) / 333;
+    if (swapped)
+    {
+      gap = 1;
+      n = n;
+      swapped = gap < (n = 1);
+    }
+    i = z;
+    lim = n - gap;
+    j = gap;
+    for (k = i; k < lim; k++, i++, j++)
+    {
+      if (a[i].key > a[j].key)
+      {
+        SortEnt t = a[i];
+        a[i] = a[j];
         swapped = z;
-        j = gap;
-        for (k = i; k < lim; k++, i++, j++) {
-            if (a[i].key > a[j].key) {
-                SortEnt t = a[i];
-                a[i] = a[j];
-                a[j] = t;
-                swapped = 1;
-            }
-        }
-    } while (gap > 1 || swapped == 1);
+        a[j] = t;
+        swapped = 1;
+      }
+    }
+
+  }
+  while ((gap > 1) || (swapped == 1));
 }
 
 extern u32 data_02078e18;
@@ -181,18 +284,17 @@ static const u16 data_020464e8[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 extern u32 func_0201af50(u8 *);
 void func_020192e8(int param_1)
 {
+    typedef struct { u32 a, b, c; } Vec3;
     u8 *p = (u8 *)param_1;
-    u32 *q;
-    u32 r;
+    u32 *rng;
 
     *(u32 *)(p + 0x14) += *(u32 *)(p + 0x2c);
     *(u32 *)(p + 0x18) += *(u32 *)(p + 0x30);
     *(u32 *)(p + 0x1c) += *(u32 *)(p + 0x34);
     if (*(u32 *)(p + 0xa0) != 0 && (*(u32 *)(p + 0x64) & 0x2000000) != 0) {
-        q = *(u32 **)(p + 0xa0);
-        *(u32 *)(p + 0x14) += q[0x2c / 4];
-        *(u32 *)(p + 0x18) += q[0x30 / 4];
-        *(u32 *)(p + 0x1c) += q[0x34 / 4];
+        *(u32 *)(p + 0x14) += *(u32 *)(*(u32 *)(p + 0xa0) + 0x2c);
+        *(u32 *)(p + 0x18) += *(u32 *)(*(u32 *)(p + 0xa0) + 0x30);
+        *(u32 *)(p + 0x1c) += *(u32 *)(*(u32 *)(p + 0xa0) + 0x34);
     }
     if (*(u32 *)(p + 0x20) == *(u32 *)(p + 0x14) &&
         *(u32 *)(p + 0x24) == *(u32 *)(p + 0x18) &&
@@ -203,9 +305,7 @@ void func_020192e8(int param_1)
         return;
     }
     if (*(u32 *)(p + 0xd0) == 0) {
-        *(u32 *)(p + 0x20) = *(u32 *)(p + 0x14);
-        *(u32 *)(p + 0x24) = *(u32 *)(p + 0x18);
-        *(u32 *)(p + 0x28) = *(u32 *)(p + 0x1c);
+        *(Vec3 *)(p + 0x20) = *(Vec3 *)(p + 0x14);
     } else {
         func_02027960(param_1, param_1 + 0x20, param_1 + 0x14, *(u32 *)(p + 0xbc) + 0x10);
     }
@@ -215,26 +315,35 @@ void func_020192e8(int param_1)
         *(u32 *)(p + 0x30) = func_0201633c();
     }
     if ((*(u32 *)(p + 0x64) & 0x2000000) != 0) {
-        r = *(s32 *)(p + 0x2c) / 2;
-        *(s32 *)(p + 0x2c) = r + r / 2;
-        r = *(s32 *)(p + 0x34) / 2;
-        *(s32 *)(p + 0x34) = r + r / 2;
+        *(s32 *)(p + 0x2c) = (*(s32 *)(p + 0x2c) / 2) + (*(s32 *)(p + 0x2c) / 2) / 2;
+        *(s32 *)(p + 0x34) = (*(s32 *)(p + 0x34) / 2) + (*(s32 *)(p + 0x34) / 2) / 2;
     }
     if (*(u32 *)data_0208b288 == 0) {
         return;
     }
+    if (((u8 *)*(u32 *)data_0208b288)[0x2a] == 0) {
+        return;
+    }
     if (p[0x12f] == 0) return;
     if (*(u32 *)(p + 0x60) != 0) return;
-    r = *(u32 *)(p + 0x64);
-    if ((r & 0x10000000) == 0) {
-        if ((r & 2) != 0) return;
-        if (*(u32 *)(p + 0xd0) != 0) {
-            if ((r & 0x2000000) == 0) {
-                func_0201adfc(param_1);
-            }
-        }
-        *(u32 *)(p + 0x64) = r | 2;
+    if ((*(u32 *)(p + 0x64) & 0x10000000) != 0) return;
+    if ((*(u32 *)(p + 0x64) & 2) != 0) return;
+    if (*(u32 *)(p + 0xd0) == 0) return;
+    if ((*(u32 *)(p + 0x64) & 0x2000000) == 0) {
+        func_0201adfc(param_1);
     }
+    rng = (u32 *)0x02078e24;
+    if (*(s32 *)(p + 0xc) < *(s32 *)rng || *(s32 *)(p + 0xc) > *(s32 *)(rng + 2) ||
+        *(s32 *)(p + 0x10) < *(s32 *)(rng + 1) || *(s32 *)(p + 0x10) > *(s32 *)(rng + 3)) {
+        func_0201ab78(p);
+        return;
+    }
+    *(u32 *)(p + 0x68) &= ~0x300;
+    p[0x133] = 0;
+    func_02033a50(p + 0xe4, func_02019954(p, 0x47));
+    *(u32 *)(p + 0x34) = 0;
+    *(u32 *)(p + 0x30) = 0;
+    *(u32 *)(p + 0x2c) = 0;
 }
 
 void func_0201962c(int param_1)

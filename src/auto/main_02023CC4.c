@@ -498,26 +498,35 @@ void func_020245d8(void)
     obj[2] = obj[2] & ~0x800;
 }
 
-int func_02024748(u32 param_1) {
-    switch(param_1) {
-        case 0:
-            func_0203f370(0, 0x27, 0, 0xe, 0x20, 4);
-            return;
-        case 1:
-            func_0203f370(0, 0x2b, 0, 0xe, 0x20, 4);
-            return;
-        case 2:
-            func_0203f370(0, 0x2f, 0, 0xe, 0x20, 4);
-            return;
-        case 3:
-            func_0203f370(0, 0x1a, 0, 6, 0x20, 4);
-            return;
-        case 4:
-            func_0203f370(0, 0x1e, 0, 6, 0x20, 4);
-            return;
-        case 5:
-            func_0203f370(0, 0x22, 0, 6, 0x20, 4);
-            return;
-    }
+int func_02024748(u32 param_1)
+{
+  switch (param_1)
+  {
+    case 0:
+      func_0203f370(0, 0x27, 0, 0xe, 0x20, 4);
+      return;
+
+    case 1:
+      func_0203f370(0, 0x2b, 0, 0xe, 0x20, 4);
+      return;
+
+    case 2:
+      func_0203f370(0, 0x2f, 0, 0xe, 0x20, 4);
+      return;
+
+    case 3:
+      func_0203f370(0, 0x1a, 0, 6, 0x20, 4);
+      return;
+
+    case 4:
+      func_0203f370(0, 0x1e, 0, 6, 0x20, 4);
+      return;
+
+    case 5:
+      func_0203f370(0, 0x22, 0, 6, 0x20, 4);
+
+  }
+
+  return;
 }
 

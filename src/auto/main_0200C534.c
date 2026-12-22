@@ -9,23 +9,44 @@ extern void func_0200b6e0();
 extern void func_0200b890();
 extern void func_02004428();
 
-int func_0200c534(u16 *out) {
-    u8 *p = (u8 *)func_0200a3a4(out);
-    u16 buf[260];
-    u16 i;
-    int r0;
-    r0 = func_0200a284(2, 9, 10);
-    if (r0 != 0) { return r0; }
-    if (*(int *)(p + 0x13c) == 0) { return 3; }
-    buf[0] = ((*(volatile u16 *)0x4000130 | *(volatile u16 *)0x27fffa8) ^ 0x2fff) & 0x2fff;
-    r0 = func_0200bd54(p + 0x140, buf, buf + 1);
-    if (r0 != 0) { return r0; }
-    out[0] = *(u16 *)(p + 0x95a);
-    for (i = 0; i < 16; i++) {
-        u16 *r = (u16 *)func_0200b670(p + 0x140, buf + 1, i);
-        if (r != 0) { out[2 + i] = *r; } else { out[2 + i] = 0; }
+int func_0200c534(u16 *out)
+{
+  u8 *p = (u8 *) func_0200a3a4(out);
+  u16 buf[260];
+  u16 i;
+  int r0;
+  r0 = func_0200a284(2, 9, 10);
+  if (r0 != 0)
+  {
+    return r0;
+  }
+  if ((*((int *) (p + 0x13c))) == 0)
+  {
+    return 3;
+  }
+  buf[0] = (((*((volatile u16 *) 0x4000130)) | (*((volatile u16 *) 0x27fffa8))) ^ 0x2fff) & 0x2fff;
+  r0 = func_0200bd54(p + 0x140, (u8 *) buf, (u8 *) (buf + 1));
+  if (r0 != 0)
+  {
+    return r0;
+  }
+  out[0] = *((u16 *) (p + 0x95a));
+  for (i = 0; i < 16; i++)
+  {
+    u16 *r = (u16 *) func_0200b670(p + 0x140, (u8 *) (buf + 1), i);
+    if (r != 0)
+    {
+      u16 *d = out + i;
+      d[2] = *r;
     }
-    return 0;
+    else
+    {
+      u16 *d = out + i;
+      d[2] = 0;
+    }
+  }
+
+  return 0;
 }
 
 int func_0200c638(int (*callback)(void *))

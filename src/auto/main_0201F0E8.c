@@ -1,0 +1,26 @@
+/* 44 functions from 0x0201E544 to 0x0201F3AC (main), found by ds-decomp. */
+#include "common.h"
+
+extern u16 data_0208b288;
+extern u32 data_02078e18;
+extern u32 data_02078e20;
+extern u32 data_0208b290;
+void func_0201ab78(void);
+void func_0201b340(void);
+void func_02019a0c(u32, void (*)(void));
+void func_02033908(u32, u32);
+extern u32 data_0208b294;
+struct Vec3 { u32 x, y, z; };
+
+u32 func_0201a9cc(u32 *p);
+u32 func_02019954(u32 a, u32 b);
+void func_02033a50(u32 a, u32 b);
+
+extern void func_0202f30c(u32);
+
+void func_0201f0e8(u8 *p) {
+    *(u8 *)(*(u32 *)&data_0208b288 + 0x12d) = p[0];
+    func_0202f30c(*(u32 *)&data_0208b294);
+}
+
+u32 func_02033b70(void);

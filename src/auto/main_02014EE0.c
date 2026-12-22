@@ -6,7 +6,7 @@ extern u64 func_02014dd4(u32 a, u32 b, u32 c, u32 d);
 extern u64 func_02015da0(u32 a, u32 b, u32 c, u32 d);
 extern int func_02017b94(int a, int b, u32 c, u32 d);
 void func_02015c00(int *p, s32 n);
-u64 func_02014ee0(u32 param_1, u32 param_2, int param_3)
+u64 func_02014ee0(u32 param_1, u32 param_2, int param_3, int param_4)
 {
     u32 lo = param_1;
     u32 hi = param_2;
@@ -59,6 +59,83 @@ u64 func_02014ee0(u32 param_1, u32 param_2, int param_3)
     return func_02016778(0, 0x3c900000, lo, hi);
 }
 
+void func_020151c4(s16 *param_1, u32 param_2, u32 param_3, u8 *param_4) {
+    u8 *p;
+    u8 *q;
+    s32 n;
+    s32 i;
+    p = param_4;
+    n = param_1[1];
+    func_0201528c((void *)p);
+    if (p[5] > 9) {
+        return;
+    }
+    if (n > 0x20) {
+        n = 0x20;
+    }
+    func_02015c00((int *)p, n);
+    if (p[4] < n) {
+        do {
+            i = p[4];
+            p[4]++;
+            q = p + i;
+            q[5] = 0;
+        } while (p[4] < n);
+    }
+    *(s16 *)(p + 2) = *(s16 *)(p + 2) - (p[4] - 1);
+    if (p[4] > 0) {
+        i = 0;
+        do {
+            q = p + i;
+            q[5] += 0x30;
+            i++;
+        } while (i < p[4]);
+    }
+}
+
+extern u8 data_020476d0[], data_02047700[], data_02047728[], data_02047740[], data_02047750[], data_02047758[], data_02047760[], data_02047768[], data_02047770[], data_02047774[], data_02047778[], data_0204777c[], data_02047780[], data_02047784[], data_02047788[], data_0204778c[], data_02047790[], data_02047794[], data_02047798[], data_0204779c[], data_020477a0[];
+
+void func_020154e4(u16 *r5, s32 r4) {
+    extern void func_020158c4(void *, void *, int);
+    extern void func_02015988(void *, void *, void *);
+    u16 buf[19];
+    u16 pad[19];
+    u16 *p;
+    u16 *q;
+    int n;
+    if (r4 < -0x34) {
+        if (r4 == -0x36) {
+            func_020158c4(buf, (void *)0, -1);
+        }
+        return;
+    }
+    switch (r4 + 0x20) {
+    case 0x1:
+        func_020158c4(buf, data_020476d0, -0x13);
+        break;
+    default:
+        break;
+    }
+    func_020154e4(buf, r4 / 2);
+    func_02015988(r5, buf, buf);
+    if ((r4 & 1) == 0) return;
+    p = buf + 0x13;
+    q = r5;
+    for (n = 9; n != 0; n--) {
+        p[0] = q[0];
+        p[1] = q[1];
+        p += 2;
+        q += 2;
+    }
+    *p = *q;
+    if (r4 < 1) {
+        func_020158c4(buf, (void *)0, -1);
+    } else {
+        func_020158c4(buf, (void *)0, 0);
+    }
+    func_02015988(r5, buf + 0x13, buf);
+}
+
 void func_020158c4(u8 *p, u8 *s, u16 v)
 {
     int i;
@@ -92,61 +169,89 @@ L:
     func_02015c64((int)p, p[4]);
 }
 
-void func_02015988(int *arg) {
-    unsigned char val = *(unsigned char*)(arg + 4);
-    int r3 = val;
-    int accum = 0;
-    
-    while (r3 != 0) {
-        unsigned char v = *(unsigned char*)(arg + 5);
-        int r12 = r3 + v;
-        
-        if (r12 > 256) {
-            r12 = 256;
-        } else {
-            r12 -= 1;
-        }
-        
-        while (r12 != 0) {
-            unsigned char tmp = *(unsigned char*)(arg + r3);
-            int accum_val = accum * r12;
-            
-            if (accum_val > 256) {
-                accum_val = 256;
-            } else {
-                accum_val -= 1;
+void func_02015988(u8 *out, u8 *a, u8 *b)
+{
+    u8 buf[68];
+    u8 *dst;
+    u8 *end;
+    u32 acc = 0;
+    int k;
+    int lo, hi, cnt;
+    int count;
+
+    out[0] = 0;
+    dst = buf + a[4] + b[4];
+    end = dst;
+    for (k = a[4] + b[4] - 1; k > 0; k--) {
+        lo = k - b[4];
+        if (lo < 0) lo = 0;
+        hi = k - 1 < b[4] - 1 ? k - 1 : b[4] - 1;
+        cnt = hi + 1;
+        if (a[4] - lo < cnt) cnt = a[4] - lo;
+        {
+            u8 *pa = a + 5 + lo;
+            u8 *pb = b + 5 + hi;
+            while (cnt > 0) {
+                acc += *pa * *pb;
+                pa++;
+                pb--;
+                cnt--;
             }
-            
-            accum = accum_val;
-            r12--;
         }
-        
-        r3--;
+        *--dst = (u8) (acc % 10);
+        acc = acc / 10;
     }
-    
-    func_02015c64(arg);
+    *(s16 *)(out + 2) = *(s16 *)(a + 2) + *(s16 *)(b + 2);
+    if (acc != 0) {
+        *--dst = (u8) acc;
+        *(u16 *)(out + 2) = *(u16 *)(out + 2) + 1;
+    }
+    count = 0;
+    while (dst < end) {
+        out[5 + count] = *dst++;
+        count++;
+        if (count >= 32) break;
+    }
+    out[4] = count;
+    if (dst >= end) return;
+    if (*dst < 5) return;
+    if (*dst == 5) {
+        u8 *q;
+        for (q = dst + 1; q < end; q++) {
+            if (*q != 0) {
+                func_02015c64(out, out[4]);
+                return;
+            }
+        }
+        if ((dst[-1] & 1) == 0) return;
+    }
+    func_02015c64(out, out[4]);
 }
 
 void func_02015b30(u8 *param_1, u32 param_2, u32 param_3)
 {
-    u64 v;
-    u32 lo;
-    u32 hi;
+    u8 *cnt;
     u8 *s;
     u8 *e;
     u8 t;
-    v = ((u64)param_3 << 32) | param_2;
+    u8 idx;
+    u32 lo;
+    u32 hi;
+    u64 q;
+    cnt = param_1 + 4;
     param_1[0] = 0;
-    param_1[4] = 0;
-    if (v != 0) {
+    *cnt = 0;
+    hi = param_3;
+    lo = param_2;
+    if (hi != 0 || lo != 0) {
         do {
-            u8 cnt = param_1[4];
-            param_1[4] = cnt + 1;
-            lo = (u32)v;
-            hi = (u32)(v >> 32);
-            param_1[cnt + 5] = func_020181a4(lo, hi, 10, 0);
-            v = func_02018198(lo, hi, 10, 0);
-        } while (v != 0);
+            idx = param_1[4];
+            *cnt = *cnt + 1;
+            param_1[idx + 5] = func_020181a4(lo, hi, 10, 0);
+            q = func_02018198(lo, hi, 10, 0);
+            hi = (u32)(q >> 32);
+            lo = (u32)q;
+        } while (hi != 0 || lo != 0);
     }
     s = param_1 + 5;
     e = s + param_1[4] - 1;
@@ -162,6 +267,7 @@ void func_02015b30(u8 *param_1, u32 param_2, u32 param_3)
 
 void func_02015c00(int *p, int n)
 {
+    volatile int pad;
     if (n <= 0)
         return;
     if (n >= *(unsigned char *)((char *)p + 4))
@@ -179,7 +285,7 @@ int func_02015c64(int p, int n)
     unsigned char *base = (unsigned char *)(p + 5);
     unsigned char *q = base + n - 1;
     for (;;) {
-        unsigned char v = *q;
+        unsigned int v = *q;
         if (v < 9) {
             *q = v + 1;
             return v + 1;
@@ -195,31 +301,39 @@ int func_02015c64(int p, int n)
 
 void func_02015cb0(void) { return; }
 
-s32 func_02015cb4(u8 *param_1, s32 param_2) {
-    u8 *p;
-    u8 *cur;
-    u8 *end;
-    u8 c;
-    p = param_1 + 5;
-    c = p[param_2];
-    if (c > 5) {
-        return 1;
-    }
-    if (c < 5) {
-        return -1;
-    }
-    cur = p + param_2 + 1;
-    end = p + param_1[4];
-    while (cur < end) {
-        if (*cur != 0) {
-            return 1;
-        }
-        cur++;
-    }
-    if (p[param_2 - 1 + 0] & 1) {
-        return 1;
-    }
+s32 func_02015cb4(u8 *param_1, s32 param_2)
+{
+  u8 *p;
+  u8 *cur;
+  u8 *end;
+  u8 c;
+  p = param_1;
+  p = p + 5;
+  c = p[param_2];
+  if (c > 5)
+  {
+    return 1;
+  }
+  if (c < 5)
+  {
     return -1;
+  }
+  cur = (p + param_2) + 1;
+  end = p + param_1[4];
+  while (cur < end)
+  {
+    if ((*cur) != 0)
+    {
+      return 1;
+    }
+    cur++;
+  }
+
+  if (p[(param_2 - 1) + 0] & 1)
+  {
+    return 1;
+  }
+  return -1;
 }
 
 int func_02015d24(u32 first, ...)

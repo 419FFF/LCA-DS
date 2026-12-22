@@ -3,7 +3,6 @@
 
 void func_02012970();
 void func_02012a50();
-u32 func_02012b14();
 u32 func_02012ac4();
 
 u32 func_020128d4(out,in,mode)
@@ -51,18 +50,46 @@ u8 *func_02012950(u8 *dst, u8 *src, s32 n) {
     return dst;
 }
 
-void func_02012970(u8 *dst, u32 value, s32 size)
+void func_02012970(u8 *dst, u32 value, u32 size)
 {
-    u32 fill = value & 0xFF;
-    s32 remaining_size = size;
-
-    while (remaining_size > 0) {
-        *dst++ = (u8)(fill & 0xFF);
-        if ((fill >> 8) & 0xFF) { // This logic is speculative but attempts to use the full u32 value repetitively
-            // If the assembly was doing word writes, we need to match that.
-            // For now, let's stick to simple byte filling and see if it compiles cleanly.
+    u32 c = value & 0xff;
+    u32 n;
+    u32 m;
+    if (size >= 32) {
+        n = (-(u32)dst) & 3;
+        if (n != 0) {
+            size -= n;
+            do {
+                *dst++ = c;
+                n--;
+            } while (n != 0);
         }
-        remaining_size--;
+        if (c != 0) {
+            c |= (c << 24) | (c << 16) | (c << 8);
+        }
+        m = size >> 5;
+        if (m != 0) {
+            do {
+                ((u32 *)dst)[0] = c;
+                ((u32 *)dst)[1] = c;
+                ((u32 *)dst)[2] = c;
+                ((u32 *)dst)[3] = c;
+                ((u32 *)dst)[4] = c;
+                ((u32 *)dst)[5] = c;
+                ((u32 *)dst)[6] = c;
+                ((u32 *)dst)[7] = c;
+                dst += 32;
+                m--;
+            } while (m != 0);
+        }
+        for (n = (size & 0x1f) >> 2; n != 0; n--) {
+            *(u32 *)dst = c;
+            dst += 4;
+        }
+        size &= 3;
+    }
+    for (; size > 0; size--) {
+        *dst++ = c;
     }
 }
 
@@ -88,7 +115,7 @@ u32 arg,size;
       return 1;
 }
 
-u32 func_02012b14(u8 *param_1, u32 param_2) { return 1; }
+u32 func_02012b14(u8 *param_1, u32 param_2, ...) { return 0; }
 
 void func_02012a50(buf, size)
 u8 *buf;
@@ -96,6 +123,7 @@ u32 size;
 {
     u32 ctx[3];
     u32 n;
+    u8 *end;
     ctx[0] = (u32)buf;
     ctx[1] = size;
     ctx[2] = 0;
@@ -105,5 +133,8 @@ u32 size;
         buf[n] = 0;
         return;
     }
-    if (size != 0) *(buf + size - 1) = 0;
+    if (size != 0) {
+        end = buf + size;
+        end[-1] = 0;
+    }
 }

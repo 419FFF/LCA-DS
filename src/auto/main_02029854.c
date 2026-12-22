@@ -53,14 +53,12 @@ void func_02029854(void) {
         p[1] = 0;
         p[2] = 0;
         p[3] = 0;
-        p += 4;
-        p[0] = 0;
-        p[1] = 0;
-        p[2] = 0;
-        p[3] = 0;
-        p += 4;
-        i--;
-    } while (i != 0);
+        p[4] = 0;
+        p[5] = 0;
+        p[6] = 0;
+        p[7] = 0;
+        p += 8;
+    } while (--i != 0);
     *p = 0;
 }
 
@@ -140,15 +138,15 @@ void func_02029b18(u8 f) {
             switch (k) {
             case 0:
                 func_0201980c(o, 0xBB, 0x1E);
-                *(u16 *)(o + 0x102) = func_020183a0(*(u16 *)(o + 0x100), o[0x12c]) << 8;
+                *(u16 *)(o + 0x102) = (u32)(func_020183a0(*(u16 *)(o + 0x100), o[0x12c]) >> 32) << 8;
                 break;
             case 1:
                 func_0201980c(o, 0xBD, 0x1E);
-                *(u16 *)(o + 0x102) = func_020183a0(*(u16 *)(o + 0x100), o[0x12c]) << 8;
+                *(u16 *)(o + 0x102) = (u32)(func_020183a0(*(u16 *)(o + 0x100), o[0x12c]) >> 32) << 8;
                 break;
             case 2:
                 func_0201980c(o, 0xBE, 0x1E);
-                *(u16 *)(o + 0x102) = func_020183a0(*(u16 *)(o + 0x100), o[0x12c]) << 8;
+                *(u16 *)(o + 0x102) = (u32)(func_020183a0(*(u16 *)(o + 0x100), o[0x12c]) >> 32) << 8;
                 break;
             default:
                 break;
@@ -313,27 +311,39 @@ void func_02029e20(u8 *r6) {
 
 void func_0202a154(void)
 {
-    u16 item_count = data_02075130;
-    u16 max_score = 0;
-    u16 current_score = 0;
+    u8 zeros = 0;
+    s32 best = 0;
+    u16 i;
+    u16 j;
+    u16 k;
 
-    // r1 = 0xa20 (data_02075130)
-    // r3 = [r1, #0]
-    // r2 = 0
-    // r5 = 0
-    u16 base_score = item_count;
+    if (*(s16 *)&data_02075130 > 0) {
+        for (i = 0; i < *(s16 *)&data_02075130; i++) {
+            if (*(u16 *)(*(u8 **)&data_0208b288 + (i << 1) + 0xe8) == 0) {
+                zeros++;
+            }
+        }
+    }
 
-    if (base_score > 0) {
-        // r1 = 0xa24 (data_0208b288)
-        u16 *items = (u16 *)data_0208b288;
-        u16 r4_val = *items;
-        
-        // r1 = r4_val + (r5 << 1)
-        // ldrh r1, [r1, #0xe8]
-        u16 *ptr1 = (u16 *)(r4_val + (0 << 1));
-        u16 val1 = *ptr1;
+    (*(s8 **)&data_0208b288)[0xe2] = -1;
 
-        
+    if (zeros != *(s16 *)&data_02075130 && *(s16 *)&data_02075130 > 0) {
+        for (j = 0; j < *(s16 *)&data_02075130; j++) {
+            for (k = 0; k < *(s16 *)&data_02075130; k++) {
+                if (j != k) {
+                    if (*(u16 *)(*(u8 **)&data_0208b288 + (j << 1) + 0xe8) > *(u16 *)(*(u8 **)&data_0208b288 + (k << 1) + 0xe8)) {
+                        if (*(u16 *)(*(u8 **)&data_0208b288 + (j << 1) + 0xe8) > best) {
+                            best = *(u16 *)(*(u8 **)&data_0208b288 + (j << 1) + 0xe8);
+                            (*(s8 **)&data_0208b288)[0xe2] = (s8)j;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if ((s8)(*(u8 **)&data_0208b288)[0xe2] != -1) {
+        (*(u8 **)&data_0208b288)[0xde + (s8)(*(u8 **)&data_0208b288)[0xe2]]++;
     }
 }
 
@@ -365,10 +375,7 @@ void func_0202a27c(u8 *param_1)
     if (*(u8 *)&data_0208ad0c != uVar2) {
         *(u32 *)(param_1 + 0x70) = 1;
     }
-    if (*(u32 *)(param_1 + 0x70) == 0) {
-        *(u16 *)(*(u8 **)(param_1 + 0x9c) + 0x112) = 0x100;
-        *(u16 *)(param_1 + 0x112) = *(u16 *)(*(u8 **)(param_1 + 0x9c) + 0x112);
-    } else {
+    if (*(u32 *)(param_1 + 0x70) != 0) {
         puVar6 = (u16 *)(param_1 + 0x100);
         iVar1 = ((s16 *)&data_02046678)[*puVar6 & 0xff];
         *(s16 *)(param_1 + 0x112) = 0x100 - (s16)((iVar1 * 0x80) >> 8);
@@ -378,6 +385,9 @@ void func_0202a27c(u8 *param_1)
             *puVar6 = 0;
         }
         *(u16 *)(*(u8 **)(param_1 + 0x9c) + 0x112) = *(u16 *)(param_1 + 0x112);
+    } else {
+        *(u16 *)(*(u8 **)(param_1 + 0x9c) + 0x112) = 0x100;
+        *(u16 *)(param_1 + 0x112) = *(u16 *)(*(u8 **)(param_1 + 0x9c) + 0x112);
     }
     uVar3 = uVar2 / 10;
     func_0201980c(param_1, (uVar3 - (uVar3 / 10) * 10) + 0x30, 0);
