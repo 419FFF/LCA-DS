@@ -28,7 +28,7 @@ extern u32 data_020754d8[2];
 extern u32 data_020754d4;
 extern u32 data_020754d0;
 extern u16 name;
-void func_02004778();
+void func_02004778(u32, u32, u32, u32, u32);
 extern u32 data_020754e8;
 void func_02003eb0(void)
 {
@@ -120,7 +120,10 @@ void func_02004078()
 void func_0200408c(u32 unused, u32 param)
 {
     extern unsigned char data_020754e4[];
-    if (((param & 0x7f00) << 8 >> 16) == 0x10) {
+    u32 v;
+    v = (param & 0x7f00) << 8;
+    v = v >> 16;
+    if (v == 0x10) {
         *(u16 *)data_020754e4 = 1;
         return;
     }
@@ -229,28 +232,44 @@ void func_02004338(s32 a, u32 b, u32 c, u32 d)
     }
 }
 
-void func_0200438c(int param_1, u32 param_2, u32 param_3, u32 param_4)
+void func_0200438c(int param_1, u32 param_2, int param_3, u32 param_4)
 {
+  int new_var4;
+  u32 *new_var2;
   volatile u32 *p;
+  int new_var5;
+  unsigned long long new_var;
   u32 token;
+  u32 new_var3;
   u32 *puVar2;
-  if (param_4 == 0)
+  if (!param_4)
   {
     return;
   }
-  p = (volatile u32 *)(0x40000b0 + (param_1 * 3 + 2) * 4);
-  while ((*p & 0x80000000) != 0)
+  new_var5 = 2 & 0xFFFFFFFFFFFFFFFFu;
+  p = (volatile u32 *) (0x40000b0 + ((2 * ((param_1 * 3) + 2)) * new_var5));
+  while (((*p) & 0x80000000) != 0)
   {
+    if (1)
+    {
+    }
   }
+
+  new_var2 = (u32 *) 0x40000e0;
+  new_var3 = param_4;
   token = func_02003ffc();
-  puVar2 = (u32 *)0x40000e0;
-  puVar2 += param_1;
+  puVar2 = new_var2;
   *puVar2 = param_3;
-  func_01ff81ac(param_1, (u32)puVar2, param_2, (param_4 >> 2) | 0x85000000);
-  ((void (*)(u32))func_02004010)(token);
-  while ((*p & 0x80000000) != 0)
+  new_var = (new_var3 >> 1) >> 1;
+  new_var4 = (u32) puVar2;
+  func_01ff81ac(param_1, new_var4, param_2, new_var | 0x85000000);
+  ((void (*)(u32)) func_02004010)(token);
+  puVar2 = puVar2 + param_1;
+  token = 0x80000000;
+  while (((*p) & token) != 0)
   {
   }
+
 }
 
 void func_02004410(u16 value, u8 *dest, s32 size) {
@@ -302,13 +321,17 @@ void func_02004470(u32 value, u32 *dst, s32 size) {
 
 void func_020044bc(const u32 *src, u32 *dst, s32 size) {
     u32 *end = (u32 *)((u8 *)dst + size);
-    u32 *limit = (u32 *)((u8 *)dst + ((u32)size >> 5 << 5));
-    while ((s32)dst < (s32)limit) {
-        *(Block32 *)dst = *(const Block32 *)src;
+    u32 *limit = (u32 *)((u8 *)dst + (((u32)size >> 5) << 5));
+    while (dst < limit) {
+        u32 t[8];
+        t[0] = src[0]; t[1] = src[1]; t[2] = src[2]; t[3] = src[3];
+        t[4] = src[4]; t[5] = src[5]; t[6] = src[6]; t[7] = src[7];
+        dst[0] = t[0]; dst[1] = t[1]; dst[2] = t[2]; dst[3] = t[3];
+        dst[4] = t[4]; dst[5] = t[5]; dst[6] = t[6]; dst[7] = t[7];
         src += 8;
         dst += 8;
     }
-    while ((s32)dst < (s32)end) {
+    while (dst < end) {
         *dst++ = *src++;
     }
 }
@@ -325,9 +348,11 @@ void func_020044f4(u8 *dst,u32 fill,u32 size) {
     if(n) { size-=n; limit=(u32*)(dst+n); do { *(u32*)dst=fill; dst+=4; } while((u32*)dst<limit); }
     if(size&2) { *(u16*)dst=fill; dst+=2; }
 finish:
-    if(!(size&1))return;
-    old=*(u16*)dst; old&=0xff00; fill&=0xff;
-    *(u16*)dst=old|fill;
+    if(size&1) {
+        old=*(u16*)dst; old&=0xff00; fill&=0xff;
+        *(u16*)dst=old|fill;
+        return;
+    }
 }
 
 int func_02004588(u32 a0, u32 b0, u32 param_3)
@@ -404,14 +429,12 @@ u32 func_020046b8(u32 value, u32 *ptr) {
 
 void func_020046c0(s32 index, u32 a, u32 b, s32 flag) {
     volatile u32 *base;
-    s32 idx;
     func_020041e0(index, -1);
     if (flag == 0) {
         return;
     }
-    idx = index * 3 + 2;
     base = (volatile u32 *)0x040000b0;
-    if ((base[idx] & 0x80000000) != 0) {
+    if ((base[index * 3 + 2] & 0x80000000) != 0) {
         return;
     }
     func_01ff8234(index, a, b, 0xaf000001);
@@ -434,11 +457,11 @@ void func_020047fc(u32 a,u32 b,u32 c,u32 d,u32 e) {
 }
 
 void func_02004830(void *a, unsigned int b, void *c, unsigned int d) {
-    func_02004778(3, a, b, c, d);
+    func_02004778(3, (u32)a, b, (u32)c, d);
 }
 
 void func_02004864(void *a, unsigned int b, void *c, unsigned int d) {
-    func_02004778(0x16, a, b, c, d);
+    func_02004778(0x16, (u32)a, b, (u32)c, d);
 }
 
 void func_02004898(u32 a,u32 b) { func_02004778(0x1e,a,b,0,0); }

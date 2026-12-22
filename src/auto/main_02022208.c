@@ -20,6 +20,7 @@ void func_02022918();
 extern char data_0208b954[];
 extern char data_02047e1c[], data_02047e20[], data_02047e28[];
 extern u32 data_02073100, data_0208b290;
+extern u32 data_020477c8[], data_0204783c[], data_020477f4[], data_0204780c[];
 extern u32 func_02034624(int);
 extern void func_02012a1c(char *buf, char *fmt, ...);
 extern void func_02033fac(char *buf, s16 x, int a, int b, u32 c, ...);
@@ -284,28 +285,58 @@ void func_02001364(void);
 void func_020012c0(u32);
 void func_020011cc(void);
 void func_020010c0(u32);
+extern u32 data_02047d3c[];
+void func_02026828();
+void func_0202309c();
+void func_02000fb4();
+void func_0203f3d4();
+void func_0203ef0c();
+void func_0203ee30();
+void func_020013c4();
+void func_02001204();
+void func_020011cc();
+void func_020010c0();
 void func_02022974(void)
 {
     s32 cur = 0;
     s32 prev = 0;
+    s32 sel;
     u32 moved = 0;
     u8 *obj;
-    obj = (u8 *)*(u32 *)data_0208b288;
+    u32 *tbl;
+    u16 keys;
+
     *(u32 *)data_0208b284 = 0;
-    func_02026828(*(u32 *)((u8 *)data_0208b288 + 0x80));
+    obj = (u8 *)*(u32 *)data_0208b288;
+    tbl = data_02047d3c;
+    func_02026828(tbl[obj[0x128]]);
     func_0202309c();
+    *(u32 *)data_0208b284 = (u32)func_0203f3d4;
     func_02000fb4(2);
+    obj = (u8 *)*(u32 *)data_0208b288;
     if (obj[0x1a] == 9) {
-        while (obj[0x1a] == 9) {
-            func_020013c4();
-            func_0203ef0c(0);
-            func_0203ee30();
-            if (func_0203ed94(0, 1) != -1) {
-                func_02001204(0x1e, 0x3f, 0);
-                obj[0x1a] = 0;
-                break;
-            }
+        func_020013c4();
+        func_0203ef0c(0);
+        func_0203ee30();
+        sel = func_0203ed94(0, 1);
+        keys = *(u16 *)data_0208b26c;
+        if (keys & 0x2) {
+            func_02001204(0x1e, 0x3f, 0);
+            obj[0x1a] = 0;
+        } else if (sel == -1) {
+            moved = 0;
+        } else {
+            cur = sel;
         }
+        if (keys & 0x80) {
+            cur = cur + 1;
+            if (cur >= 3) cur = 0;
+        }
+        if (keys & 0x40) {
+            cur = cur - 1;
+            if (cur < 0) cur = prev;
+        }
+        obj[0x22] = (u8)cur;
     }
     func_020011cc();
     func_020010c0(2);

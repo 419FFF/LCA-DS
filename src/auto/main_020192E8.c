@@ -165,6 +165,7 @@ void func_02019f18(u8 *p1, u32 param_2, u32 param_3)
   u32 cv;
   u16 i;
   u16 *h;
+  volatile u32 spill;
   i = 0;
   if (param_3 == 0)
   {
@@ -180,8 +181,8 @@ void func_02019f18(u8 *p1, u32 param_2, u32 param_3)
     while ((cnt--) != 0)
     {
       n = (*((u32 *) (obj + 0x68))) | func_0202857c(&local);
-      new_var2 = (u32)n;
-      if (((data_02078dd8 - 1) >= 0x400) || (data_02078dd4 > 0xf))
+      spill = n;
+      if ((data_02078dd8 > 0x400) || (data_02078dd4 > 0xf))
       {
         break;
       }
@@ -282,11 +283,12 @@ extern void func_02033a50(void *, u32);
 static const u32 data_02046518[] = { 0xFFFFFFFF, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
 static const u16 data_020464e8[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 extern u32 func_0201af50(u8 *);
+void func_0201962c(int param_1);
 void func_020192e8(int param_1)
 {
     typedef struct { u32 a, b, c; } Vec3;
     u8 *p = (u8 *)param_1;
-    u32 *rng;
+    u8 *st;
 
     *(u32 *)(p + 0x14) += *(u32 *)(p + 0x2c);
     *(u32 *)(p + 0x18) += *(u32 *)(p + 0x30);
@@ -318,10 +320,10 @@ void func_020192e8(int param_1)
         *(s32 *)(p + 0x2c) = (*(s32 *)(p + 0x2c) / 2) + (*(s32 *)(p + 0x2c) / 2) / 2;
         *(s32 *)(p + 0x34) = (*(s32 *)(p + 0x34) / 2) + (*(s32 *)(p + 0x34) / 2) / 2;
     }
-    if (*(u32 *)data_0208b288 == 0) {
+    if (*(u32 *)data_020799fc == 0) {
         return;
     }
-    if (((u8 *)*(u32 *)data_0208b288)[0x2a] == 0) {
+    if (((u8 *)*(u32 *)data_020799fc)[0x2a] == 0) {
         return;
     }
     if (p[0x12f] == 0) return;
@@ -331,19 +333,36 @@ void func_020192e8(int param_1)
     if (*(u32 *)(p + 0xd0) == 0) return;
     if ((*(u32 *)(p + 0x64) & 0x2000000) == 0) {
         func_0201adfc(param_1);
-    }
-    rng = (u32 *)0x02078e24;
-    if (*(s32 *)(p + 0xc) < *(s32 *)rng || *(s32 *)(p + 0xc) > *(s32 *)(rng + 2) ||
-        *(s32 *)(p + 0x10) < *(s32 *)(rng + 1) || *(s32 *)(p + 0x10) > *(s32 *)(rng + 3)) {
-        func_0201ab78(p);
+        if (*(s32 *)(p + 0xc) < (s32)data_02078e24[0] || *(s32 *)(p + 0xc) > (s32)data_02078e24[2] ||
+            *(s32 *)(p + 0x10) < (s32)data_02078e24[1] || *(s32 *)(p + 0x10) > (s32)data_02078e24[3]) {
+            goto out_of_range;
+        }
+        *(u32 *)(p + 0x68) &= ~0x300;
+        p[0x133] = 0;
+        func_02033a50(p + 0xe4, func_02019954(p, 0x47));
+        *(u32 *)(p + 0x34) = 0;
+        *(u32 *)(p + 0x30) = 0;
+        *(u32 *)(p + 0x2c) = 0;
         return;
     }
-    *(u32 *)(p + 0x68) &= ~0x300;
-    p[0x133] = 0;
-    func_02033a50(p + 0xe4, func_02019954(p, 0x47));
+    st = (u8 *)data_0208b288;
+    if ((*(u32 *)(st + 8) & 4) != 0) return;
+    *(u32 *)(p + 0x64) &= ~0x200;
+    if (st[0x1a] == 5) {
+        *(u16 *)(p + 0x118) = 0;
+        func_0201962c(param_1);
+        return;
+    }
+    func_0201962c(param_1);
+    func_0202fcb4(param_1);
     *(u32 *)(p + 0x34) = 0;
-    *(u32 *)(p + 0x30) = 0;
-    *(u32 *)(p + 0x2c) = 0;
+    *(u32 *)(p + 0x30) = *(u32 *)(p + 0x34);
+    *(u32 *)(p + 0x2c) = *(u32 *)(p + 0x30);
+    *(u32 *)(p + 0xd0) = 0;
+    *(u32 *)(p + 0x64) |= 2;
+    return;
+out_of_range:
+    func_0201ab78(p);
 }
 
 void func_0201962c(int param_1)

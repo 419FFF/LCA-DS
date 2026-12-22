@@ -6,7 +6,7 @@ extern u64 func_02014dd4(u32 a, u32 b, u32 c, u32 d);
 extern u64 func_02015da0(u32 a, u32 b, u32 c, u32 d);
 extern int func_02017b94(int a, int b, u32 c, u32 d);
 void func_02015c00(int *p, s32 n);
-u64 func_02014ee0(u32 param_1, u32 param_2, int param_3, int param_4)
+u64 func_02014ee0(u32 param_1, u32 param_2, int param_3)
 {
     u32 lo = param_1;
     u32 hi = param_2;
@@ -58,6 +58,8 @@ u64 func_02014ee0(u32 param_1, u32 param_2, int param_3, int param_4)
     hi = (hi & 0x800fffff) | ((u32)(e + 0x36) << 20);
     return func_02016778(0, 0x3c900000, lo, hi);
 }
+
+void func_0201528c();
 
 void func_020151c4(s16 *param_1, u32 param_2, u32 param_3, u8 *param_4) {
     u8 *p;

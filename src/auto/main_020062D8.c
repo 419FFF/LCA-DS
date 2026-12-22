@@ -64,19 +64,24 @@ void func_0200631c(void *argp, void *out, unsigned int size)
 extern u32 data_020400f4[];
 void func_0200657c(unsigned char *p, unsigned int value);
 int func_020063d8(void *p, int param_2) {
+    u8 *param_1 = (u8 *)p;
+    u32 flags;
     u32 *r7;
     u32 r5;
     int r6;
     int id;
-    int f;
+    int on;
+    u32 *pf;
 
-    r7 = *(u32 **)((u8 *)p + 8);
+    flags = *(u32 *)(param_1 + 0xc);
+    r7 = *(u32 **)(param_1 + 8);
     r5 = 1 << param_2;
-    f = (*(u32 *)((u8 *)p + 0xc) & 4) != 0;
-    if (f) {
-        r7[4] |= 0x200;
+    on = (flags & 4) != 0;
+    pf = r7 + 4;
+    if (on) {
+        pf[0] |= 0x200;
     } else {
-        r7[4] |= 0x100;
+        pf[0] |= 0x100;
     }
     if ((r7[0x13] & r5) != 0) {
         r6 = ((int (*)(void *, int))r7[0x12])(p, param_2);
@@ -84,7 +89,7 @@ int func_020063d8(void *p, int param_2) {
         case 1:
         case 2:
         case 5:
-            *(u32 *)((u8 *)p + 0x14) = r6;
+            *(u32 *)(param_1 + 0x14) = r6;
             break;
         case 0:
         case 3:
@@ -105,24 +110,20 @@ int func_020063d8(void *p, int param_2) {
         r6 = ((int (*)(void *))data_020400f4[param_2])(p);
     }
     if (r6 == 6) {
-        f = (*(u32 *)((u8 *)p + 0xc) & 4) != 0;
-        if (f) {
+        if (on) {
             id = func_02003ffc();
             while ((r7[4] & 0x200) != 0) {
                 func_02002a78(&r7[3]);
             }
-            r6 = *(int *)((u8 *)p + 0x14);
+            r6 = *(int *)(param_1 + 0x14);
             func_02004010((void *)id);
         }
+    } else if (!on) {
+        r7[4] &= ~0x100;
+        func_0200657c(param_1, r6);
     } else {
-        f = (*(u32 *)((u8 *)p + 0xc) & 4) != 0;
-        if (f == 0) {
-            r7[4] &= ~0x100;
-            func_0200657c(p, r6);
-        } else {
-            r7[4] &= ~0x200;
-            *(int *)((u8 *)p + 0x14) = r6;
-        }
+        r7[4] &= ~0x200;
+        *(int *)(param_1 + 0x14) = r6;
     }
     return r6;
 }
@@ -153,7 +154,7 @@ void func_020065c4(unsigned int *p, int a, int b)
 
 int func_020065e4(int *o, int a, int b, int c, int d, int e, int f, int g) {
     volatile int *v = o;
-    int *p;
+    int *sub;
     o[0x1c/4] = a;
     o[0x24/4] = c;
     o[0x30/4] = b;
@@ -165,8 +166,8 @@ int func_020065e4(int *o, int a, int b, int c, int d, int e, int f, int g) {
     o[0x40/4] = g ? g : (int)func_02006c6c;
     o[0x44/4] = o[0x3c/4];
     o[0x38/4] = 0;
-    p = (int *)((char *)o + 0x10);
-    *p = *p | 2;
+    sub = o + 4;
+    *sub = *sub | 2;
     return 1;
 }
 
@@ -175,107 +176,3 @@ typedef struct { Node660 *head; u16 a; u16 b; int c; } List660;
 extern Node660 *data_020770a8;
 extern List660 data_020770ac;
 int func_02006cc0(int, int);
-int func_02006660(Node660 *node, int param_2, int param_3)
-{
-  struct Node660 *new_var;
-  int ok = 0;
-  void *irq = (void *) func_02003ffc();
-  if (func_02006c1c(param_2, param_3) == 0)
-  {
-    Node660 *cur = data_020770a8;
-    if (cur == 0)
-    {
-      data_020770a8 = node;
-      data_020770ac.head = node;
-      data_020770ac.a = (data_020770ac.b = (data_020770ac.c = 0));
-    }
-    else
-    {
-      Node660 *n;
-      while ((n = (new_var = cur->next)) != 0)
-      {
-        cur = n;
-      }
-
-      cur->next = node;
-      node->prev = cur;
-    }
-    node->val = func_02006cc0(param_2, param_3);
-    ok = 1;
-  }
-  func_02004010(irq);
-  return ok;
-}
-
-void func_02006714(int param_1)
-{
-    func_020044f4(param_1, 0, 0x50);
-    *(unsigned short *)(param_1 + 0xc) = 0;
-    *(unsigned short *)(param_1 + 0xe) = 0;
-}
-
-void func_0200673c(void *self, int param_2) {
-    u8 *obj = (u8 *)self;
-    int hit;
-    hit = (*(u32 *)(obj + 0x10) & 0x100) != 0;
-    if (hit) {
-        *(u32 *)(obj + 0x10) &= ~0x100;
-        func_0200657c(*(u32 *)(obj + 0x18), param_2);
-        if (func_02006a24((int)obj)) {
-            func_02006984();
-        }
-    } else {
-        u32 *p = *(u32 **)(obj + 0x18);
-        int r = func_02003ffc();
-        p[5] = param_2;
-        *(u32 *)(obj + 0x10) &= ~0x200;
-        func_02002a04((int)(obj + 0xc));
-        func_02004010(r);
-    }
-}
-
-extern void func_02007258(void *, void *);
-int func_020067d4(u8 *param_1, u32 param_2) {
-    u8 *r6;
-    u32 r5;
-    int r4;
-    int b;
-
-    r6 = *(u8 **)(param_1 + 8);
-    *(u32 *)(param_1 + 0x10) = param_2;
-    *(u32 *)(param_1 + 0x14) = 2;
-    r5 = 1 << param_2;
-    *(u32 *)(param_1 + 0xc) |= 1;
-    r4 = func_02003ffc();
-    if ((*(u32 *)(r6 + 0x10) & 0x80) != 0) {
-        func_0200657c(param_1, 3);
-        func_02004010((void *)r4);
-        return 0;
-    }
-    if ((r5 & 0x1fc) != 0) {
-        *(u32 *)(param_1 + 0xc) |= 4;
-    }
-    func_02007258(param_1, r6 + 0x14);
-    b = (*(u32 *)(r6 + 0x10) & 0x10) != 0;
-    if (b) {
-        if ((*(u32 *)(param_1 + 0xc) & 4) == 0) {
-            func_02004010((void *)r4);
-            return 1;
-        }
-        do {
-            func_02002a78(param_1 + 0x18);
-        } while (param_1 != *(u8 **)(r6 + 0x18));
-        func_02004010((void *)r4);
-    } else {
-        *(u32 *)(r6 + 0x10) |= 0x10;
-        func_02004010((void *)r4);
-        if ((*(u32 *)(r6 + 0x4c) & 0x200) != 0) {
-            (*(void (**)(void *, int))(r6 + 0x48))(param_1, 9);
-        }
-        if ((*(u32 *)(param_1 + 0xc) & 4) == 0) {
-            func_02006984(param_1);
-            return 1;
-        }
-    }
-    return func_0200693c(param_1);
-}

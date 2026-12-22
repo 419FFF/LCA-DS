@@ -12,7 +12,10 @@ src/auto/main_02000FB4.c:
     .text start:0x02000fb4 end:0x02001dec
 
 src/auto/main_02001DEC.c:
-    .text start:0x02001dec end:0x02002dc0
+    .text start:0x02001dec end:0x0200240c
+
+src/auto/main_0200240C.c:
+    .text start:0x0200240c end:0x02002dc0
 
 src/auto/main_02002DC0.c:
     .text start:0x02002dc0 end:0x02003da0
@@ -36,7 +39,10 @@ src/auto/main_02006274.c:
     .text start:0x02006274 end:0x020062d8
 
 src/auto/main_020062D8.c:
-    .text start:0x020062d8 end:0x0200693c
+    .text start:0x020062d8 end:0x02006660
+
+src/auto/main_02006660.c:
+    .text start:0x02006660 end:0x0200693c
 
 src/auto/main_0200693C.c:
     .text start:0x0200693c end:0x02006a24
@@ -177,7 +183,10 @@ src/auto/main_0201EA30.c:
     .text start:0x0201ea30 end:0x0201eaac
 
 src/auto/main_0201EAAC.c:
-    .text start:0x0201eaac end:0x0201ed7c
+    .text start:0x0201eaac end:0x0201ec20
+
+src/auto/main_0201EC20.c:
+    .text start:0x0201ec20 end:0x0201ed7c
 
 src/auto/main_0201ED7C.c:
     .text start:0x0201ed7c end:0x0201effc
@@ -306,7 +315,10 @@ src/auto/main_02038F50.c:
     .text start:0x02038f50 end:0x02038f88
 
 src/auto/main_02038F88.c:
-    .text start:0x02038f88 end:0x02039080
+    .text start:0x02038f88 end:0x0203900c
+
+src/auto/main_0203900C.c:
+    .text start:0x0203900c end:0x02039080
 
 src/auto/main_02039080.c:
     .text start:0x02039080 end:0x020390b0
@@ -318,10 +330,19 @@ src/auto/main_02039A94.c:
     .text start:0x02039a94 end:0x0203aa84
 
 src/auto/main_0203AA84.c:
-    .text start:0x0203aa84 end:0x0203afc8
+    .text start:0x0203aa84 end:0x0203ac50
+
+src/auto/main_0203AC50.c:
+    .text start:0x0203ac50 end:0x0203ac8c
+
+src/auto/main_0203AC8C.c:
+    .text start:0x0203ac8c end:0x0203afc8
 
 src/auto/main_0203AFC8.c:
-    .text start:0x0203afc8 end:0x0203b9cc
+    .text start:0x0203afc8 end:0x0203b2c8
+
+src/auto/main_0203B2C8.c:
+    .text start:0x0203b2c8 end:0x0203b9cc
 
 src/auto/main_0203B9CC.c:
     .text start:0x0203b9cc end:0x0203bc50
@@ -348,7 +369,10 @@ src/auto/main_0203D8A0.c:
     .text start:0x0203d8a0 end:0x0203d91c
 
 src/auto/main_0203D91C.c:
-    .text start:0x0203d91c end:0x0203dce4
+    .text start:0x0203d91c end:0x0203d9b4
+
+src/auto/main_0203D9B4.c:
+    .text start:0x0203d9b4 end:0x0203dce4
 
 src/auto/main_0203DCE4.c:
     .text start:0x0203dce4 end:0x0203dd98

@@ -170,23 +170,21 @@ void func_02011bb0(void *unused, int *p) { int v = p[0]; if (v == 0) func_020024
 
 void func_02011bd8(void *a, u32 *p)
 {
-    void *base;
-    u32 one;
+    u32 base;
 
-    base = (void *)0x027fffe8;
-    one = 1;
+    base = 0x027fffe8;
     p[1] = func_02003ffc();
-    p[0] = func_02002480(base) & 0x40;
+    p[0] = func_02002480((void *)base) & 0x40;
     if (p[0] != 0) {
         return;
     }
     if (func_02002520(a) == 0) {
         return;
     }
-    do {
+    for (;;) {
         func_02004010(p[1]);
-        WaitByLoop(one);
-    } while (1);
+        WaitByLoop(1);
+    }
 }
 
 void func_02011c58(u32 *p)
@@ -231,11 +229,7 @@ u32 func_02011cd4(void) {
     if (s->w8 != *(u32 *)(rom + 0xac) && s->f0) {
 bad:
         ret = 0;
-        {
-            u8 *p = (u8 *)s;
-            p = p + 5;
-            p[0] = p[0] | 2;
-        }
+        s->f1 = 1;
     }
     func_02011c58(buf8);
     func_02011bb0((void *)((u16 *)data_02078794)[1], (int *)buf0);
@@ -328,35 +322,58 @@ u32 func_02012420(u32 a,u32 b,u32 c) { u32 out[3]; func_020124b4(out,a,b,c); ret
 
 int func_0201246c(int a, int b)
 {
-    struct { int a; int b; } pair;
     int result[2];
+    int temp[2];
 
-    pair.a = a;
-    pair.b = b;
-    func_020124b4(result, pair.a, pair.b, a);
+    temp[0] = a;
+    temp[1] = b;
+
+    func_020124b4(result, temp[0], temp[1], a);
+
     return result[0];
 }
 
-int func_020124b4(int a, S8 b, S8 c, u32 flags) {
-    void (*fn)(int, S8, long long, u32);
-    u32 *tbl = (u32 *)func_020192dc();
-    long long t;
-    if ((flags & 0xc00000) == 0) {
-        flags |= func_020190e4(0, 0) & 0xc00000;
-    }
-    switch (flags & 0x7c000000) {
-        case 0x40000000: fn = (void *)tbl[5]; break;
-        case 0x4000000: fn = (void *)tbl[1]; break;
-        case 0x10000000: fn = (void *)tbl[3]; break;
-        case 0x20000000: fn = (void *)tbl[4]; break;
-        case 0x8000000: fn = (void *)tbl[2]; break;
-        default: fn = 0; break;
-    }
-    if (fn == 0) {
-        func_020149b4(2);
-    }
-    t = *(long long *)&c;
-    fn(a, b, t, flags);
+int func_020124b4(int a, S8 b, S8 c, u32 flags)
+{
+  void (*fn)(int, S8, long long, u32);
+  u32 *tbl = (u32 *) func_020192dc();
+  if ((flags & 0xc00000) == 0)
+  {
+    flags |= func_020190e4(0, 0) & 0xc00000;
+  }
+  switch (flags & 0x7c000000)
+  {
+    case 0x40000000:
+      fn = (void *) tbl[5];
+      break;
+
+    case 0x4000000:
+      fn = (void *) tbl[1];
+      break;
+
+    case 0x10000000:
+      fn = (void *) tbl[3];
+      break;
+
+    case 0x20000000:
+      fn = (void *) tbl[4];
+      break;
+
+    case 0x8000000:
+      fn = (void *) tbl[2];
+      break;
+
+    default:
+      fn = 0;
+      break;
+
+  }
+
+  if (fn == 0)
+  {
+    func_020149b4(2);
+  }
+  fn(a, b, (*((long long *) (&c))) & 0xFFu, flags);
 }
 
 extern u8 data_020473dc[228];
@@ -415,17 +432,17 @@ void func_02012700(u32 a, u32 *b){(void)a;(void)b;}
 
 s32 func_02012704(Obj12704 *p) {
     u32 w;
-    u32 k;
+    u32 kind;
     if (p == 0) {
         return func_020125b4();
     }
     if (p->flagD == 0) {
         w = *(u32 *)((u8 *)p + 4);
-        k = (w << 22) >> 29;
-        if (k != 0) goto mode;
-        return -1;
+        kind = (w << 22) >> 29;
+        if (kind == 0) {
+            return -1;
+        }
     }
-mode:
     if (p->mode == 1) {
         return 0;
     }
