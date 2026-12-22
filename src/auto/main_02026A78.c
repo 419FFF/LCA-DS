@@ -1,5 +1,10 @@
 /* 16 functions from 0x02026A78 to 0x02027960 (main), found by ds-decomp. */
 #include "common.h"
+extern u32 data_02079a3c[];
+extern u32 data_020799cc;
+extern u32 data_020799d0;
+extern u32 data_020799d8;
+extern u32 data_02079a2c[];
 
 extern u32 data_020799e4;
 extern u32 data_0208b290;
@@ -63,14 +68,15 @@ unsigned int func_02026bdc(void *arg)
 {
     unsigned char i;
     unsigned char tmp[8];
+    unsigned char *src;
+    int k;
     extern unsigned char data_02079a94[80];
     extern unsigned int data_0208b288;
 
     for (i = 0; i < *(unsigned int *)(data_02079a94 + 0x28); i++) {
         unsigned char *ctx = (unsigned char *)data_0208b288;
-        unsigned char *src = (unsigned char *)(*(unsigned int *)(ctx + 0x178)
+        src = (unsigned char *)(*(unsigned int *)(ctx + 0x178)
                 + ((unsigned int *)*(unsigned int *)(ctx + 0x188))[i] + 0x20);
-        int k;
         for (k = 0; k < 8; k++) {
             tmp[k] = src[k];
         }
@@ -83,9 +89,9 @@ unsigned int func_02026bdc(void *arg)
 
 void func_02026c88(u32 index, u8 *dst)
 {
-    u8 *obj = (u8 *)data_0208b288;
+    u8 *obj = *(u8 **)&data_0208b288;
     u8 *src = (u8 *)*(u32 *)(obj + 0x178) + ((u32 *)*(u32 *)(obj + 0x188))[index & 7] + 0x20;
-    int i = 4;
+    u32 i = 4;
     do {
         u8 c0 = src[0];
         u8 c1 = src[1];
@@ -284,11 +290,11 @@ void func_02027584(void)
         *(s32 *)(*(u8 **)&data_0208b288 + 0x38) = 0;
     }
     v = (*(s32 *)(*(u8 **)&data_020799f8 + 0x10) - 0x20) * 8;
-    if (*(s32 *)(*(u8 **)&data_0208b288 + 0x34) > v) {
+    if (v < *(s32 *)(*(u8 **)&data_0208b288 + 0x34)) {
         *(s32 *)(*(u8 **)&data_0208b288 + 0x34) = v;
     }
     v = (*(s32 *)(*(u8 **)&data_020799f8 + 0x14) - 0x18) * 8;
-    if (*(s32 *)(*(u8 **)&data_0208b288 + 0x38) > v) {
+    if (v < *(s32 *)(*(u8 **)&data_0208b288 + 0x38)) {
         *(s32 *)(*(u8 **)&data_0208b288 + 0x38) = v;
     }
     if ((*(u8 **)&data_0208b288)[0x1b] == 0 && (*(u8 **)&data_0208b288)[0x15a] == 0

@@ -1,6 +1,9 @@
 /* 6 functions from 0x0201CC58 to 0x0201D5B8 (main), found by ds-decomp. */
 #include "common.h"
 extern u32 data_0204810c;
+extern u32 data_0208b280;
+extern u32 data_02079880;
+extern u8 data_0208b954[];
 
 extern u16 data_0208b288;
 extern u16 data_02079878;
@@ -14,7 +17,6 @@ void func_0201d07c(void);
 
 void func_0201d07c(void) {
     u16 i;
-    u16 m;
     *(s8 *)&data_02079878 = 0;
     func_02026c88(*(u8 *)(*(u32 *)&data_0208b288 + 0x14), (u8 *)(*(u32 *)&data_0208b288 + 0x152));
     i = 0;
@@ -31,11 +33,12 @@ void func_0201d07c(void) {
         *(s32 *)(o + 0x70) = v;
         i++;
     } while (i < 5);
-    m = data_02079874 & -0x3000;
-    i = 0;
-    *(u8 *)&data_02079878 = i;
-    *(u8 *)&data_0208b26c = i;
-    data_02079874 = m;
+    {
+        u32 m = data_02079874 & -0x3000;
+        *(u8 *)&data_02079878 = 0;
+        *(u8 *)&data_0208b26c = 0;
+        *(u16 *)&data_02079874 = (u16) m;
+    }
 }
 
 void func_0201d1a4(void) {
@@ -107,6 +110,58 @@ u32 *func_0201d380(u32 a, u32 b, u32 c, u32 d, u8 e, u32 f) {
     *(volatile u8 *)((u8 *)p + 0x138) = 4;
     return (u32 *)p;
 }
+
+u32 func_0201d3fc(void)
+{
+    u8 *base;
+    u8 *sub;
+    u8 old;
+    u8 buf1[8];
+    u8 buf2[8];
+    u16 i;
+    u16 k;
+    base = *(u8 **)&data_0208b288;
+    sub = *(u8 **)(base + 0x178);
+    old = base[0x14];
+    func_02026118(0);
+    i = 0;
+    while (i < *(u32 *)(sub + 0x38)) {
+        func_02026c88((u8)i, buf1);
+        if ((s8)buf1[0] - 0x30 == (*(u8 **)&data_0208b288)[0x152]) {
+            k = 0;
+            do {
+                k++;
+                if (k >= 5) {
+                    func_02026118(data_0204810c);
+                    (*(u8 **)&data_0208b288)[0x14] = old;
+                    return (u8)i;
+                }
+            } while ((s8)buf1[k] - 0x30 == (*(u8 **)&data_0208b288)[k + 0x152]);
+        }
+        i++;
+    }
+    func_02026118(1);
+    i = 0;
+    while (i < *(u32 *)(sub + 0x38)) {
+        func_02026c88((u8)i, buf2);
+        if ((s8)buf2[0] - 0x30 == (*(u8 **)&data_0208b288)[0x152]) {
+            k = 0;
+            do {
+                k++;
+                if (k >= 5) {
+                    func_02026118(data_0204810c);
+                    (*(u8 **)&data_0208b288)[0x14] = old;
+                    return (u8)i + 8;
+                }
+            } while ((s8)buf2[k] - 0x30 == (*(u8 **)&data_0208b288)[k + 0x152]);
+        }
+        i++;
+    }
+    func_02026118(data_0204810c);
+    (*(u8 **)&data_0208b288)[0x14] = old;
+    return 0xff;
+}
+
 extern u16 data_0208b288;
 extern u16 data_02079878;
 extern u16 data_0208b26c;

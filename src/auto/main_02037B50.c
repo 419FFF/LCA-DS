@@ -130,45 +130,55 @@ void func_020382a4(void) {
 
 void func_02038318(u32 param_1)
 {
-    extern u32 data_02090888;
-    extern u8 data_020909e0[];
-    extern u32 data_02090884;
-    extern u8 data_020908e0[];
-    extern u8 data_020908b4[];
-    extern u32 data_0208b26c;
-    extern u32 data_0208b264;
-    extern u16 data_020908a4[16];
-    u32 uVar7;
-    int iVar5;
-    int iVar4;
+  extern u32 data_02090888;
+  extern u8 data_020909e0[];
+  extern u32 data_02090884;
+  extern u8 data_020908e0[];
+  extern u8 data_020908b4[];
+  extern u32 data_0208b26c;
+  extern u32 data_0208b264;
+  extern u16 data_020908a4[16];
+  u32 uVar7;
+  int iVar5;
+  int iVar4;
+  data_02090888 = 0;
+  *((u32 *) ((u8 *) data_02090890)) = param_1;
+  *((u16 *) (((u8 *) data_02090890) + 4)) = *((u16 *) (&data_0208b26c));
+  *((u16 *) (((u8 *) data_02090890) + 6)) = *((u16 *) (&data_0208b264));
+  iVar4 = func_02034fc0();
+  switch (iVar4)
+  {
+    case 5:
+      if (func_02034aa8(data_020909e0) == 0)
+    {
+      data_02090884 = data_02090884 + 1;
+      data_02090888 = data_02090888 + 1;
+      return;
+    }
+      uVar7 = 0;
+      do
+    {
+      iVar5 = func_02034b20(uVar7);
+      if (!(iVar5 == 0))
+      {
+        func_02004588(iVar5, (u32) (data_020908e0 + (uVar7 * 8)), 8);
+        ((u32 *) data_020908a4)[uVar7] = 1;
+      }
+      else
+      {
+        ((u32 *) data_020908a4)[uVar7] = 0;
+      }
+      uVar7 = (u16) (uVar7 + 1);
+    }
+    while (uVar7 < 4);
+      return;
 
-    data_02090888 = 0;
-    *(u32 *)(u8 *)data_02090890 = param_1;
-    *(u16 *)((u8 *)data_02090890 + 4) = *(u16 *)&data_0208b26c;
-    *(u16 *)((u8 *)data_02090890 + 6) = *(u16 *)&data_0208b264;
-    iVar4 = func_02034fc0();
-    if (iVar4 == 5) {
-        if (func_02034aa8(data_020909e0) == 0) {
-            data_02090884 = data_02090884 + 1;
-            data_02090888 = data_02090888 + 1;
-            return;
-        }
-        uVar7 = 0;
-        do {
-            iVar5 = func_02034b20(uVar7);
-            if (iVar5 == 0) {
-                ((u32 *)data_020908a4)[uVar7] = 0;
-            } else {
-                func_02004588(iVar5, (u32)(data_020908e0 + uVar7 * 8), 8);
-                ((u32 *)data_020908a4)[uVar7] = 1;
-            }
-            uVar7 = (u16)(uVar7 + 1);
-        } while (uVar7 < 4);
-        return;
-    }
-    if (iVar4 == 6) {
-        func_02034b40(data_020908b4);
-    }
+    case 6:
+      func_02034b40(data_020908b4);
+      return;
+
+  }
+
 }
 
 void func_02038444(void) {
@@ -353,11 +363,11 @@ int func_020388ec(int param_1) {
 
 int func_02038928(int p) {
     int x;
-    int base = (int)data_02090b14;
-    x=func_0203acf0(base,0);
-    if (x != 0 && *(u8 *)(p+0x3d) >= *(u8 *)(x+0x3d)) {
-        x=func_0203acf0(base,0);
-        if (x == 0) func_0203ad78(base,x,p);
+    int y;
+    x = func_0203acf0((int)data_02090b14, 0);
+    if (x != 0 && *(u8 *)(p + 0x3d) >= *(u8 *)(x + 0x3d)) {
+        y = func_0203acf0((int)data_02090b14, x);
+        if (y == 0) func_0203ad78((int)data_02090b14, y, p);
     }
     return 0;
 }

@@ -123,12 +123,11 @@ void func_0200408c(u32 unused, u32 param)
     u32 v;
     v = (param & 0x7f00) << 8;
     v = v >> 16;
-    if (v == 0x10) {
-        *(u16 *)data_020754e4 = 1;
+    if (v != 0x10) {
+        func_02004078();
         return;
     }
-    func_02004078();
-    return;
+    *(u16 *)data_020754e4 = 1;
 }
 
 void func_020040d0(void)
@@ -151,13 +150,10 @@ void func_020041b4(u32 arg) {
 
 
 void func_02004138(u8 *p) {
-    u32 t;
     u8 *base = (u8 *)0x27ffc80;
 
-    t = *(u16 *)(base + 0x64);
-    p[0] = (t << 29) >> 29;
-    t = base[2];
-    p[1] = (t << 28) >> 28;
+    p[0] = (u8)((unsigned int)(*(u16 *)(base + 0x64) << 29) >> 29);
+    p[1] = (u8)((unsigned int)(base[2] << 28) >> 28);
     p[2] = base[3];
     p[3] = base[4];
     *(u16 *)(p + 0x18) = base[0x1a];
@@ -187,21 +183,20 @@ void func_020041e0(s32 count, u32 mode) {
     } while(++i <= count);
 }
 
-extern int func_02004588(u32, u32, u32);
 extern int func_02004078_cpsr(u32 *p, void *v, u8 size);
 extern u32 func_02003ffc(void);
 extern void func_02004010(u32, u16);
 void func_02004294(s32 index) {
-    u32 result=func_02003ffc();
-    s32 i=index*6;
-    volatile u16 *p=(volatile u16 *)(0x040000b0 + (i+5)*2);
-    u16 value=*p&~0x3a00;
-    *p=value;
-    value=*p&~0x8000;
-    *p=value;
-    value=*p;
-    value=*p;
-    func_02004010(result,value);
+    u32 result = func_02003ffc();
+    volatile u16 *p = (volatile u16 *)(0x040000b0 + (index * 6 + 5) * 2);
+    u16 value = *p;
+    value &= ~0x3a00;
+    *p = value;
+    value = *p & ~0x8000;
+    *p = value;
+    value = *p;
+    value = *p;
+    func_02004010(result, value);
 }
 
 void func_020042e4(int param_1, u32 param_2, u32 param_3, u32 param_4)
@@ -247,9 +242,10 @@ void func_0200438c(int param_1, u32 param_2, u32 param_3, u32 param_4)
   }
   token = func_02003ffc();
   puVar2 = (u32 *)0x40000e0;
-  *(puVar2 += param_1) = param_3;
+  puVar2 += param_1;
+  *puVar2 = param_3;
   func_01ff81ac(param_1, (u32)puVar2, param_2, (param_4 >> 2) | 0x85000000);
-  func_02004010(token, 0);
+  ((void (*)(u32))func_02004010)(token);
   while ((*p & 0x80000000) != 0)
   {
   }
@@ -273,6 +269,13 @@ void func_02004428(const unsigned char *src, unsigned char *dst, int size) {
     }
 }
 
+void func_02004444(u32 param_1, u32 *param_2, u32 param_3) {
+    u32 *end = (u32 *)((u8 *)param_2 + param_3);
+    if (param_2 < end) {
+        *param_2 = param_1;
+    }
+}
+
 u32 func_02003ffc(void);
 void func_01ff81ac(s32, u32, u32, u32);
 void func_02004458(u32 *src, u32 *dst, u32 bytes) {
@@ -283,25 +286,28 @@ void func_02004458(u32 *src, u32 *dst, u32 bytes) {
 }
 
 void func_02004470(u32 value, u32 *dst, s32 size) {
-    u32 *end=(u32 *)((u8*)dst+size);
-    u32 *bulk=(u32 *)((u8*)dst+((size>>5)<<5));
-    while((s32)dst < (s32)bulk) {
-        dst[0]=value; dst[1]=value; dst[2]=value; dst[3]=value;
-        dst[4]=value; dst[5]=value; dst[6]=value; dst[7]=value;
-        dst+=8;
+    u32 *end = (u32 *)((u8 *)dst + size);
+    u32 *bulk = (u32 *)((u8 *)dst + ((size >> 5) << 5));
+    while ((s32)dst < (s32)bulk) {
+        dst[0] = value; dst[1] = value; dst[2] = value; dst[3] = value;
+        dst[4] = value; dst[5] = value; dst[6] = value; dst[7] = value;
+        dst += 8;
     }
-    while((s32)dst < (s32)end) *dst++=value;
+    while ((s32)dst < (s32)end) {
+        *dst++ = value;
+    }
 }
 
 void func_020044bc(const u32 *src, u32 *dst, s32 size) {
-    u32 *limit = (u32 *)((u8 *)dst + ((size >> 5) << 5));
     u32 *end = (u32 *)((u8 *)dst + size);
-    while (dst < limit) {
-        *(Block32 *)dst = *(const Block32 *)src;
+    u32 *limit = (u32 *)((u8 *)dst + ((u32)size >> 5 << 5));
+    while ((s32)dst < (s32)limit) {
+        dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; dst[3] = src[3];
+        dst[4] = src[4]; dst[5] = src[5]; dst[6] = src[6]; dst[7] = src[7];
         src += 8;
         dst += 8;
     }
-    while (dst < end) {
+    while ((s32)dst < (s32)end) {
         *dst++ = *src++;
     }
 }
@@ -325,91 +331,68 @@ finish:
 
 int func_02004588(u32 a0, u32 b0, u32 param_3)
 {
-    u16 *param_1 = (u16 *)a0;
-    u16 *param_2 = (u16 *)b0;
-    u16 uVar1;
-    u16 uVar2;
-    u16 *puVar3;
-    u16 *puVar4;
-    u16 *puVar5;
-    u16 *puVar6;
-    u16 *puVar7;
+    u8 *s = (u8 *)a0;
+    u8 *d = (u8 *)b0;
+    u32 n = param_3;
+    u32 v;
+    u32 chunk;
+    u8 *end;
 
-    if (param_3 == 0) return 0;
-    if (((u32)param_2 & 1) != 0) {
-        if (((u32)param_1 & 1) == 0) {
-            uVar1 = *param_1;
+    if (n == 0) return 0;
+    if ((u32)d & 1) {
+        if ((u32)s & 1) {
+            v = *(u16 *)(s - 1) >> 8;
         } else {
-            uVar1 = *(u16 *)((u8 *)param_1 - 1) >> 8;
+            v = *(u16 *)s & 0xff;
         }
-        *(u16 *)((u8 *)param_2 - 1) = (*(u16 *)((u8 *)param_2 - 1) & 0xff) | (uVar1 << 8);
-        param_1 = (u16 *)((u8 *)param_1 + 1);
-        param_2 = (u16 *)((u8 *)param_2 + 1);
-        param_3 = param_3 - 1;
-        if (param_3 == 0) return 0;
+        *(u16 *)(d - 1) = (*(u16 *)(d - 1) & 0xff) | (v << 8);
+        s++;
+        d++;
+        n--;
+        if (n == 0) return 0;
     }
-    if ((((u32)param_2 ^ (u32)param_1) & 1) == 0) {
-        puVar3 = param_2;
-        if ((((u32)param_2 ^ (u32)param_1) & 2) == 0) {
-            if (param_3 > 1) {
-                puVar4 = param_1;
-                puVar6 = param_2;
-                if (((u32)param_2 & 2) != 0) {
-                    puVar4 = param_1 + 1;
-                    puVar6 = param_2 + 1;
-                    *param_2 = *param_1;
-                    param_3 = param_3 - 2;
-                    if (param_3 == 0) return 0;
+    if ((((u32)d ^ (u32)s) & 1) == 0) {
+        if ((((u32)d ^ (u32)s) & 2) == 0) {
+            if (n > 1) {
+                if ((u32)d & 2) {
+                    *(u16 *)d = *(u16 *)s;
+                    s += 2;
+                    d += 2;
+                    n -= 2;
+                    if (n == 0) return 0;
                 }
-                if ((param_3 & 0xfffffffc) != 0) {
-                    puVar7 = (u16 *)((param_3 & 0xfffffffc) + (u32)puVar6);
-                    puVar3 = puVar4;
-                    puVar5 = puVar6;
+                chunk = n & ~3;
+                if (chunk != 0) {
+                    n -= chunk;
+                    end = d + chunk;
                     do {
-                        puVar4 = puVar3 + 2;
-                        puVar6 = puVar5 + 2;
-                        *(u32 *)puVar5 = *(u32 *)puVar3;
-                        puVar3 = puVar4;
-                        puVar5 = puVar6;
-                    } while (puVar6 < puVar7);
+                        *(u32 *)d = *(u32 *)s;
+                        s += 4;
+                        d += 4;
+                    } while (d < end);
                 }
-                param_1 = puVar4;
-                puVar3 = puVar6;
-                if ((param_3 & 2) != 0) {
-                    param_1 = puVar4 + 1;
-                    puVar3 = puVar6 + 1;
-                    *puVar6 = *puVar4;
+                if (n & 2) {
+                    *(u16 *)d = *(u16 *)s;
+                    s += 2;
+                    d += 2;
                 }
             }
-        } else if ((param_3 & 0xfffffffe) != 0) {
-            puVar4 = param_1;
-            puVar6 = param_2;
-            do {
-                param_1 = puVar4 + 1;
-                puVar3 = puVar6 + 1;
-                *puVar6 = *puVar4;
-                puVar4 = param_1;
-                puVar6 = puVar3;
-            } while (puVar3 < (u16 *)((param_3 & 0xfffffffe) + (u32)param_2));
+        } else {
+            chunk = n & ~1;
+            if (chunk != 0) {
+                n -= chunk;
+                end = d + chunk;
+                do {
+                    *(u16 *)d = *(u16 *)s;
+                    s += 2;
+                    d += 2;
+                } while (d < end);
+            }
         }
-        if ((param_3 & 1) != 0) {
-            *puVar3 = (*puVar3 & 0xff00) | (*param_1 & 0xff);
+        if (n & 1) {
+            *d = *s;
         }
         return 0;
-    }
-    param_1 = (u16 *)((u32)param_1 & 0xfffffffe);
-    uVar1 = *param_1;
-    while (1) {
-        uVar2 = uVar1 >> 8;
-        if (param_3 < 2) break;
-        param_1 = param_1 + 1;
-        uVar1 = *param_1;
-        *param_2 = uVar2 | (uVar1 << 8);
-        param_2 = param_2 + 1;
-        param_3 = param_3 - 2;
-    }
-    if (((param_3 - 2) & 1) != 0) {
-        *param_2 = (*param_2 & 0xff00) | uVar2;
     }
     return 0;
 }
@@ -419,9 +402,11 @@ u32 func_020046b8(u32 value, u32 *ptr) {
 }
 
 void func_020046c0(s32 index, u32 a, u32 b, s32 flag) {
+    volatile u32 *reg;
     func_020041e0(index, -1);
     if (flag != 0) {
-        if ((*(volatile u32 *)(0x040000b0 + (index * 3 + 2) * 4) & 0x80000000) == 0) {
+        reg = (volatile u32 *)0x040000b0;
+        if ((reg[index * 3 + 2] & 0x80000000) == 0) {
             func_01ff8234(index, a, b, 0xaf000001);
         }
     }

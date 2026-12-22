@@ -10,6 +10,9 @@ extern unsigned short data_020907e4;
 
 extern unsigned char data_0208b268[4];
 extern unsigned char data_0208bd54[4];
+extern unsigned int data_0208e5b8;
+extern unsigned int data_0208e5d4;
+void func_02034a78(void);
 extern unsigned char data_0208b288[4];
 extern unsigned short data_0208e5b0;
 extern unsigned short data_0208e5ac;
@@ -175,6 +178,7 @@ int func_020342d8(char *param_1) {
         if (k + i >= 0x1e) {
             break;
         }
+        i--;
         for (; i != 0; i--) {
             param_1++;
             k++;
@@ -237,7 +241,7 @@ void func_020343b0(int param_1) {
 
 void func_0203450c(u8 *param_1)
 {
-    u32 i;
+    s32 i;
     if (*data_0208b268 != 0) return;
     for (i = 0; i < 0x1000; i++) {
         u8 c = param_1[i];
@@ -269,25 +273,25 @@ extern unsigned char data_0208bda8[10240];
 extern unsigned char data_020481d0[33851];
 int func_02034638(u16 param_1, u32 param_2)
 {
-    u32 uVar4;
-    u32 iVar5;
+    u32 i;
     u16 hash;
+    u32 iVar5;
 
     hash = (u16)(data_020464a4[*(unsigned char *)(*(u32 *)data_0208b288 + 0x128)] * 0x6a + param_1);
-    uVar4 = 0;
+    i = 0;
     do {
-        if (hash == *(u16 *)(data_0208bd54 + uVar4 * 8 + 4) && param_2 == *(u16 *)(data_0208bd54 + uVar4 * 8 + 6)) {
-            return *(u32 *)(data_0208bd5c + uVar4 * 8);
+        if (hash == *(u16 *)(data_0208bd54 + i * 8 + 4) && param_2 == *(u16 *)(data_0208bd54 + i * 8 + 6)) {
+            return *(u32 *)(data_0208bd5c + i * 8);
         }
-        uVar4 = (u16)(uVar4 + 1);
-    } while (uVar4 < 10);
-    iVar5 = (u32)(data_0208bda8 + data_0208bd54[0] * 0x400);
+        i = (u16)(i + 1);
+    } while (i < 10);
+    iVar5 = (u32)(data_0208bda8 + *(unsigned char *)data_0208bd54 * 0x400);
     func_020347ec(data_020481d0, hash, param_2, iVar5);
-    *(u16 *)(data_0208bd58 + data_0208bd54[0] * 8) = hash;
-    *(u16 *)(data_0208bd5a + data_0208bd54[0] * 8) = (u16)param_2;
-    *(u32 *)(data_0208bd5c + data_0208bd54[0] * 8) = iVar5;
-    data_0208bd54[0] = data_0208bd54[0] + 1;
-    if (data_0208bd54[0] == 10) data_0208bd54[0] = 0;
+    *(u16 *)(data_0208bd58 + *(unsigned char *)data_0208bd54 * 8) = hash;
+    *(u16 *)(data_0208bd5a + *(unsigned char *)data_0208bd54 * 8) = (u16)param_2;
+    *(u32 *)(data_0208bd5c + *(unsigned char *)data_0208bd54 * 8) = iVar5;
+    *(unsigned char *)data_0208bd54 = *(unsigned char *)data_0208bd54 + 1;
+    if (*(unsigned char *)data_0208bd54 == 10) *(unsigned char *)data_0208bd54 = 0;
     return iVar5;
 }
 
@@ -537,7 +541,6 @@ void func_02034dd4(void *p) {
 int func_02034e7c(u32 value) {
     u32 mask = func_0200a878();
     u32 bit;
-    int ret;
     if (mask == 0x8000) {
         func_02035a30(3); func_02035a54(9); return 3;
     }
@@ -548,10 +551,9 @@ int func_02034e7c(u32 value) {
     if (!((1 << (bit - 1)) & mask)) {
         bit = (u16)(bit + 1);
         if (bit > 0x10) return 0x18;
-        if (((1 << (bit - 1)) & mask) == 0) return 0x18;
+        if (!((1 << (bit - 1)) & mask)) return 0x18;
     }
-    ret = func_02034da8((int)func_02034dd4, bit);
-    return (u16)ret;
+    return (u16)func_02034da8((int)func_02034dd4, bit);
 }
 extern unsigned short data_020907e4;
 s32 func_02034ca8(void);

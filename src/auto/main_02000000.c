@@ -14,12 +14,14 @@ void Halt(void)
     return;
 }
 
-void func_02000900(u32 value, u32 *dst, u32 size) {
-    u8 *end = (u8 *)((u8 *)dst + size);
-    do {
-        *(u32*)dst = value;
-        dst++;
-    } while ((s32)(u8*)dst < (s32)end);
+void func_02000900(u32 value, u32 *dst, u32 size)
+{
+  do
+  {
+    *((u32 *) dst) = value;
+    dst++;
+  }
+  while (((s32) ((u8 *) dst)) < ((s32) dst));
 }
 
 void AutoloadCallback(void) { }
@@ -59,7 +61,7 @@ void func_02000bcc(void) {
 
 extern u32 data_0209a04c;
 extern void func_02033ee4(void);
-void func_02000d2c(void);
+int func_02000d2c(void);
 void func_02000c70(void) {
     u8 stack[12];
     u32 value;
@@ -76,7 +78,11 @@ void func_02000c70(void) {
     func_0203ef0c(0); func_02009e90(func_02000d2c); func_02001854(1);
 }
 extern u32 name;
-void func_02000d2c(void) { data_0207512c=1; *(volatile u32 *)&data_0207512c=1; }
+int func_02000d2c(void)
+{
+    *(volatile u32 *)&data_0207512c = 1;
+    return 0;
+}
 
 void func_02001dec(u32 x);
 void func_02001c80(u32 x);

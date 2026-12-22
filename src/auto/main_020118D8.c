@@ -43,38 +43,52 @@ static inline void read_u16(u16 *dst, u8 *s) {
     *dst = s[0] & 0xff;
     *dst |= (s[1] << 8) & 0xff00;
 }
-u8 *func_020118d8(u8 *src, u8 *dst, int n) {
-    u8 *r;
-    u16 *p;
-    dst[0] = src[0];
-    switch (dst[0]) {
+u8 *func_020118d8(u8 *src, u8 *dst, int n)
+{
+  u8 *r;
+  u16 *p;
+  u8 new_var;
+  dst[0] = src[0];
+  switch (dst[0])
+  {
+    p = (u16 *) (dst + 2);
     case 7:
-        if (func_020117c8(n)) {
-            return *(u8 **)&data_02078784 + ((n - 1) << 5);
-        }
-        dst[2] = src[1];
-        if (dst[2] > data_02078788[1]) return 0;
-        func_02004588(src + 2, dst + 3, data_02078788[0]);
-        r = (u8 *)func_02011828(dst, n);
-        break;
-    case 8:
-        p = (u16 *)(dst + 2);
-        r = src + 3;
-        *p = src[1] & 0xff;
-        *p |= (src[2] << 8) & 0xff00;
-        break;
-    case 9:
-        r = src + 3;
-        p = (u16 *)(dst + 2);
-        *(u16 *)(dst + 2) = src[1] & 0xff;
-        *p |= (src[2] << 8) & 0xff00;
-        func_02004588(r, dst + 4, data_02078788[0]);
-        r += data_02078788[0];
-        break;
-    default:
-        return 0;
+      if (func_020117c8(n))
+    {
+      return (*((u8 **) (&data_02078784))) + ((n - 1) << 5);
     }
-    return r;
+      dst[2] = src[1];
+      if (dst[2] > data_02078788[1])
+    {
+      return 0;
+    }
+      func_02004588(src + 2, dst + 3, data_02078788[0]);
+      r = (u8 *) func_02011828(dst, n);
+      break;
+
+    case 8:
+      p = (u16 *) (dst + 2);
+      r = src + 3;
+      *p = src[1];
+      *p = 0xff & (*p);
+      new_var = src[2];
+      *p |= (new_var << 8) & 0xff00;
+      break;
+
+    case 9:
+      r = src + 3;
+      *((u16 *) (dst + 2)) = src[1] & 0xff;
+      *p |= (new_var << 8) & 0xff00;
+      func_02004588(r, dst + 4, data_02078788[0]);
+      r += data_02078788[0];
+      break;
+
+    default:
+      return 0;
+
+  }
+
+  return r;
 }
 
 u8 *func_02011a1c(u8 *src, u8 *dst)
@@ -128,10 +142,9 @@ void func_02011af0(u32 param_1) {
 
 extern int data_02078788[3];
 void func_02011b10(int x) {
-    volatile int pad;
-    ((int *)&data_02078788)[0] = x - 2;
-    ((int *)&data_02078788)[1] = func_020183a0(0x1e);
-    ((int *)&data_02078788)[2] = 0x1e;
+    data_02078788[0] = x - 2;
+    data_02078788[1] = func_020183a0(0x1e);
+    data_02078788[2] = 0x1e;
 }
 
 void func_02011b4c(u32 x) {
@@ -149,21 +162,17 @@ void func_02011bb0(void *unused, int *p) { int v = p[0]; if (v == 0) func_020024
 
 void func_02011bd8(void *a, u32 *p) {
     u32 timer, flags, status;
-    u32 one;
-    void *base;
-    one = 1;
-    base = (void *)0x027fffe8;
     timer = func_02003ffc(a, p);
     p[1] = timer;
-    flags = func_02002480(base);
+    flags = func_02002480((void *)0x027fffe8);
     p[0] = flags & 0x40;
-    if (p[0]) return;
+    if (p[0] != 0) return;
     status = func_02002520(a);
-    if (!status) return;
-    do {
+    if (status == 0) return;
+    for (;;) {
         func_02004010(p[1]);
-        WaitByLoop(one);
-    } while (1);
+        WaitByLoop(1);
+    }
 }
 
 void func_02011c58(u32 *p)
@@ -191,7 +200,6 @@ u32 func_02011cd4(void) {
     u32 ret = 1;
     Shared11cd4 *s = (Shared11cd4 *)0x027ffc30;
     u8 *rom = (u8 *)0x08000000;
-    u8 *p;
     if (s->id == 0xffff) {
         return 0;
     }
@@ -209,8 +217,7 @@ u32 func_02011cd4(void) {
     if (s->w8 != *(u32 *)(rom + 0xac) && s->f0) {
 bad:
         ret = 0;
-        p = (u8 *)s + 5;
-        *p |= 2;
+        *(u8 *)((u32)s + 5) |= 2;
     }
     func_02011c58(buf8);
     func_02011bb0((void *)((u16 *)data_02078794)[1], (int *)buf0);
@@ -246,29 +253,31 @@ void func_02011e54(void *a, u32 b) {
  } else func_02004078();
 }
 
-void func_02011eb4(void *a,u32 b) {
- extern u32 data_02078794[];
- if ((b & 0x3f) == 1) {
-   *(u16 *)data_02078794 = 1;
-   return;
- }
- func_02004078();
+void func_02011eb4(void *a, u32 b)
+{
+    extern u32 data_02078794[];
+
+    if ((b & 0x3f) == 1) {
+        *(u16 *)data_02078794 = 1;
+        return;
+    }
+    func_02004078();
 }
 
 void func_020120ac(void) {
- extern u32 data_0207879c;
- extern u32 data_020787a0[];
- extern void func_02011eb4(void *,u32);
- if (data_0207879c) return;
- data_0207879c=1;
- func_02011df4();
- func_0200564c();
- while (!func_02005830(13,1)) {}
- func_02005858(13,(u32)func_02011eb4);
- func_02011ef0();
- func_02005858(13,0);
- func_02005858(13,(u32)func_02011e54);
- data_020787a0[0]=0;
+    extern u32 data_0207879c;
+    extern u32 data_020787a0[];
+    extern void func_02011eb4(void *,u32);
+    if (data_0207879c != 0) return;
+    data_0207879c = 1;
+    func_02011df4();
+    func_0200564c();
+    while (func_02005830(13, 1) == 0) {}
+    func_02005858(13, (u32)func_02011eb4);
+    func_02011ef0();
+    func_02005858(13, 0);
+    func_02005858(13, (u32)func_02011e54);
+    data_020787a0[0] = 0;
 }
 
 void func_0201227c(void *param_1)
@@ -283,23 +292,15 @@ void func_0201227c(void *param_1)
     func_02012148(param_1);
 }
 
-u32 func_020122d0(u32 a, u32 b, u32 c, u32 d, u32 e) {
-    S8 x;
-    S8 y;
-    u32 out[3];
-    x.x = a;
-    x.y = b;
-    y.x = c;
-    y.y = d;
-    func_020124b4(out, x, y, e);
-    return out[0];
-}
+u32 func_020122d0(u32 a, u32 b, u32 c, u32 d, u32 e) { P2 x; P2 y; u32 out[3]; x.a = a; x.b = b; y.a = c; y.b = d; func_020124b4(out, x, y, e); return out[0]; }
 
 u64 func_02012328(u32 a,u32 b,u32 c,u32 d,u32 e)
 {
   u64 out;
-  u64 tmp;
-  tmp = func_020124b4(&out, c, a, b, d, e);
+  struct { u32 x; u32 y; } pair;
+  pair.x = a;
+  pair.y = b;
+  func_020124b4(&out, c, pair.x, pair.y, d, e);
   return out;
 }
 
@@ -312,21 +313,36 @@ u32 func_02012384(u32 a, u32 b, u32 c) {
     return out[0];
 }
 
-u64 func_020123d0(u32 a,u32 b,u32 c) { P2 x; u32 out[2]; u32 d = c; x.a = a; x.b = b; func_020124b4(out, x, x); return *(u64 *)out; }
+u64 func_020123d0(u32 a, u32 b, u32 c) {
+    P2 x;
+    u32 out[2];
+    x.a = a;
+    x.b = b;
+    func_020124b4(out, x, x);
+    return *(u64 *)out;
+}
 
-u32 func_02012420(u32 a,u32 b,u32 c) { u32 out[3]; func_020124b4(out,a,b,c); return out[0]; }
+u32 func_02012420(u32 a, u32 b, u32 c) {
+    struct { u32 x; u32 y; u32 z; } trip;
+    u32 out[3];
+    trip.x = a;
+    trip.y = b;
+    trip.z = c;
+    func_020124b4(out, trip.x, trip.y, trip.z);
+    return out[0];
+}
 
 int func_0201246c(int a, int b)
 {
     int result[2];
-    int temp[4];
+    int temp[2];
+    int *p;
 
-    temp[2] = a;
-    temp[3] = b;
-    temp[0] = temp[2];
-    temp[1] = temp[3];
+    temp[0] = a;
+    temp[1] = b;
+    p = temp;
 
-    func_020124b4(result, temp[2], temp[3], temp[0]);
+    func_020124b4(result, p[0], p[1], a);
 
     return result[0];
 }
@@ -334,6 +350,7 @@ int func_0201246c(int a, int b)
 int func_020124b4(int a, S8 b, S8 c, u32 flags) {
     void (*fn)(int, S8, long long, u32);
     u32 *tbl = (u32 *)func_020192dc();
+    long long tmp;
     if ((flags & 0xc00000) == 0) {
         flags |= func_020190e4(0, 0) & 0xc00000;
     }
@@ -348,7 +365,8 @@ int func_020124b4(int a, S8 b, S8 c, u32 flags) {
     if (fn == 0) {
         func_020149b4(2);
     }
-    fn(a, b, *(long long *)&c, flags);
+    tmp = *(long long *)&c;
+    fn(a, b, tmp, flags);
 }
 
 extern u8 data_020473dc[228];
@@ -409,10 +427,8 @@ s32 func_02012704(Obj12704 *p) {
     if (p == 0) {
         return func_020125b4();
     }
-    if (p->flagD == 0) {
-        if (p->kind == 0) {
-            return -1;
-        }
+    if (p->flagD == 0 && p->kind == 0) {
+        return -1;
     }
     if (p->mode == 1) {
         return 0;
@@ -505,8 +521,9 @@ int func_02012148() {
         func_02003440(data_020789d8);
         data_02078990 = data_020751d4.p->v;
         data_020789b4 = 1;
-        for (; data_02078888 > 0; ) {
-            data_02078890[--data_02078888]();
+        while (data_02078888 > 0) {
+            data_02078888--;
+            data_02078890[data_02078888]();
         }
     }
     if (--data_020789b4 == 0) {

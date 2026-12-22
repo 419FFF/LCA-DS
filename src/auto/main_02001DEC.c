@@ -146,12 +146,16 @@ u32 func_02002280(u32 value)
 
 s32 func_020022b4(u32 value)
 {
-  u16 old;
-  old = *(volatile u16 *) 0x04000208;
-  *(volatile u16 *) 0x04000208 = 0;
-  *(volatile u32 *) 0x04000210 &= ~value;
-  *(volatile u16 *) 0x04000208 = old;
-  return 0;
+    volatile u16 *ime = (volatile u16 *)0x04000208;
+    u16 saved;
+    s32 prev;
+    saved = *ime;
+    *ime = 0;
+    prev = *(volatile u32 *)0x04000210;
+    *(volatile u32 *)0x04000210 = prev & ~value;
+    (void)*ime;
+    *ime = saved;
+    return prev;
 }
 
 s32 func_020022fc(u32 value) {
@@ -214,7 +218,7 @@ void func_020023f8(void) {
 void func_02002540(void *);
 void func_0200240c(void*a){((void(*)(void*,int))func_02002540)(a,0);}
 
-int func_02002418(void){unsigned int *p=(unsigned int*)0x027fffb0;unsigned int v=*p;int n=__clz(v);int base;if(n==32){p++;v=*p;n=__clz(v);if(n==32)return 0xfffffffd;base=0x60;}else base=0x40;*p &= ~(0x80000000u>>n);return base+n;}
+int func_02002418(void){unsigned int *p=(unsigned int*)0x027fffb0;unsigned int v=*p;int n;if(v==0){p++;v=*p;if(v==0)return 0xfffffffd;n=__clz(v);return 0x60+n;}n=__clz(v);*p&=~(0x80000000u>>n);return 0x40+n;}
 
 void func_02002470(void){func_0200406c(0x1000);}
 
@@ -316,17 +320,22 @@ int func_020025f0(u32 value, u32 *record, void (*callback)(void), int flag) {
     return 0;
 }
 
-int func_02002690(void *a,void *b,void(*callback)(void),int flag){int result=func_02002560(a,b,callback,flag);if(result<=0)return result;while(result>0){func_02002470();result=func_02002560(a,b,callback,flag);}return result;}
+int func_02002690(void *a,void *b,void(*callback)(void),int flag){int result=func_02002560(a,b,callback,flag);if(result<=0)return result;do{func_02002470();result=func_02002560(a,b,callback,flag);}while(result>0);return result;}
 
 extern u32 data_020751c4;
 extern void func_02004444(u32, void *, u32);
-void func_020026e8(void) {
+void func_020026e8(void)
+{
   volatile u32 zero;
+  volatile u16 *p;
   if (data_020751c4 != 0) return;
   data_020751c4 = 1;
   *(u32 *)0x027ffff0 = 0;
   func_02002680(0x7e, 0x027ffff0, 0);
-  while (*(u16 *)0x027ffff6 != 0) func_02002470();
+  p = (volatile u16 *)0x027ffff0;
+  while (p[3] != 0) {
+    func_02002470();
+  }
   *(u32 *)0x027fffb0 = 0xffffffff;
   *(u32 *)0x027fffb4 = 0xffff0000;
   zero = 0;
@@ -342,10 +351,12 @@ extern void func_02004060(void);
 extern void func_020009f8(void);
 void func_020027d8()
 {
-    while (1) {
-        func_02003ffc();
-        func_02004060();
-    }
+  func_02003ffc();
+  while (1)
+  {
+    func_02004060();
+  }
+
 }
 
 u32 func_020027ec(u32 value)
@@ -533,10 +544,13 @@ extern u32 data_020751d4[3];
 static void func_02003fe8(void) { }
 static void func_02004060(void) { }
 extern u32 data_02075228[3];
+void func_02002b38();
+void func_020027d8();
 void func_02002c40(void) {
     extern u32 data_020751d0;
     extern u32 data_020752bc[];
     extern u32 **data_020751cc;
+    extern u32 data_02075418;
     int i;
     u32 *stk;
     u32 sz = 0;
@@ -564,5 +578,8 @@ void func_02002c40(void) {
     ((u16 *)data_020751d4)[0] = 0;
     ((u16 *)data_020751d4)[2] = 0;
     func_020027ec(0);
+    func_02002b38(data_02075228, func_020027d8, 0, data_02075418, 0xc8, 0x1f);
+    data_02075228[0x70 / 4] = 0x20;
+    data_02075228[0x64 / 4] = 1;
 }
 

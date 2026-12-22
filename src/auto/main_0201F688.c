@@ -107,50 +107,53 @@ extern void func_02019a0c(u32);
 extern void func_0201bd18(void);
 extern void func_0201bcf4(void);
 extern void func_0201baf0(void);
+void func_0201bd18(void);
+void func_0201bcf4(void);
+void func_0201baf0(void);
 void func_0201f9c0(u8 *param_1)
 {
     u8 *ctx;
     switch (param_1[0]) {
-    case 0:
-    default:
-        *(u16 *)(*(u8 **)data_02078e18 + 0x116) = 0;
-        *(u16 *)(*(u8 **)data_02078e18 + 0x114) = 0;
-        *(*(u8 **)data_02078e18 + 0x133) = 0;
-        *(u16 *)(*(u8 **)data_02078e18 + 0x110) = 0;
-        *(u16 *)(*(u8 **)data_02078e18 + 0x112) = 0;
-        *(u32 *)(*(u8 **)data_02078e18 + 0x68) &= ~0x300;
-        func_02019a0c(*(u32 *)data_02078e18);
-        return;
     case 1:
-        *(u16 *)(*(u8 **)data_02078e18 + 0x116) = param_1[1];
-        *(*(u8 **)data_02078e18 + 0x133) = 1;
-        *(u32 *)(*(u8 **)data_02078e18 + 0x68) |= 0x300;
-        func_02019a0c(*(u32 *)data_02078e18);
+        *(u16 *)(*(u8 **)&data_02078e18 + 0x116) = param_1[1];
+        *(*(u8 **)&data_02078e18 + 0x133) = 1;
+        *(u32 *)(*(u8 **)&data_02078e18 + 0x68) |= 0x300;
+        ((void (*)(void *, void *))func_02019a0c)(*(void **)&data_02078e18, func_0201bd18);
         return;
     case 2:
-        *(u16 *)(*(u8 **)data_02078e18 + 0x114) = param_1[1];
-        *(u16 *)(*(u8 **)data_02078e18 + 0x112) = 0x100;
-        *(*(u8 **)data_02078e18 + 0x133) = 1;
-        *(u32 *)(*(u8 **)data_02078e18 + 0x68) |= 0x300;
-        func_02019a0c(*(u32 *)data_02078e18);
+        *(u16 *)(*(u8 **)&data_02078e18 + 0x114) = param_1[1];
+        *(u16 *)(*(u8 **)&data_02078e18 + 0x112) = 0x100;
+        *(*(u8 **)&data_02078e18 + 0x133) = 1;
+        *(u32 *)(*(u8 **)&data_02078e18 + 0x68) |= 0x300;
+        ((void (*)(void *, void *))func_02019a0c)(*(void **)&data_02078e18, func_0201bcf4);
         return;
     case 3:
-        *(u16 *)(*(u8 **)data_02078e18 + 0x114) = -param_1[1];
-        *(u16 *)(*(u8 **)data_02078e18 + 0x112) = 0x100;
-        *(*(u8 **)data_02078e18 + 0x133) = 1;
-        *(u32 *)(*(u8 **)data_02078e18 + 0x68) |= 0x300;
-        func_02019a0c(*(u32 *)data_02078e18);
+        *(u16 *)(*(u8 **)&data_02078e18 + 0x114) = -param_1[1];
+        *(u16 *)(*(u8 **)&data_02078e18 + 0x112) = 0x100;
+        *(*(u8 **)&data_02078e18 + 0x133) = 1;
+        *(u32 *)(*(u8 **)&data_02078e18 + 0x68) |= 0x300;
+        ((void (*)(void *, void *))func_02019a0c)(*(void **)&data_02078e18, func_0201bcf4);
         return;
     case 4:
         break;
+    case 0:
+    default:
+        *(u16 *)(*(u8 **)&data_02078e18 + 0x116) = 0;
+        *(u16 *)(*(u8 **)&data_02078e18 + 0x114) = 0;
+        *(*(u8 **)&data_02078e18 + 0x133) = 0;
+        *(u16 *)(*(u8 **)&data_02078e18 + 0x110) = 0;
+        *(u16 *)(*(u8 **)&data_02078e18 + 0x112) = 0;
+        *(u32 *)(*(u8 **)&data_02078e18 + 0x68) &= ~0x300;
+        ((void (*)(void *, void *))func_02019a0c)(*(void **)&data_02078e18, 0);
+        return;
     }
-    ctx = *(u8 **)data_02078e18;
-    if (*(u32 *)(ctx + 0xdc) == 0) {
+    ctx = *(u8 **)&data_02078e18;
+    if (*(u32 *)(ctx + 0xdc) == (u32)func_0201baf0) {
         return;
     }
     *(u16 *)(ctx + 0x112) = ctx[0x128];
     *(u16 *)(ctx + 0x114) = param_1[1];
-    func_02019a0c(*(u32 *)data_02078e18);
+    ((void (*)(void *, void *))func_02019a0c)(*(void **)&data_02078e18, func_0201baf0);
 }
 
 void func_0201fbac(u8 *p) { *(u8 *)(*(u32 *)&data_02078e18+0x128)=*p; }
@@ -199,15 +202,14 @@ void func_0201fcb8(void) {
     p[0x64/4] &= ~0x20000u;
 }
 
-void func_0201fcd4(u8 *p) {
-    if (*p == 0) {
-        u32 *q = *(u32 **)&data_02078e18;
-        q[25] &= 0xfeffffff;
-        return;
-    }
-    {
+void func_0201fcd4(u8 *p)
+{
+    if (*p != 0) {
         u32 *q = *(u32 **)&data_02078e18;
         q[25] |= 0x1000000;
+    } else {
+        u32 *q = *(u32 **)&data_02078e18;
+        q[25] &= ~0x1000000;
     }
 }
 

@@ -306,8 +306,7 @@ void func_02021bac(u32 param_1)
       {
         *((u32 *) (ctx + 0x14)) = func_02033b70();
         *((u32 *) (ctx + 0x20)) = *((u32 *) (ctx + 0x14));
-        *((u32 *) (ctx + 0x18)) = func_02033b70();
-        *((u32 *) (ctx + 0x24)) = *((u32 *) (ctx + 0x18));
+        *((u32 *) (ctx + 0x24)) = (*((u32 *) (ctx + 0x18)) = func_02033b70());
         func_02033b70();
         *((u32 *) (ctx + 0x2c)) = 1;
         *((u32 *) (ctx + 0x30)) = (func_02033b70() % 2) + 1;
@@ -330,7 +329,7 @@ void func_02021bac(u32 param_1)
       *((u16 *) (ctx + 0x102)) = (u16) (ctx[0x12c] << 8);
       ctx[0x128] = 13;
       ctx[0x138] |= 4;
-      ((u32 *) (&data_02079908))[i] = (u32) ctx;
+      ((u32 *) (&data_02079908))[i] = (((((u32) ctx) & 0xFFu) & 0xFFu) & 0xFFu) & 0xFFu;
       i = (i + 1) & 0xffff;
     }
     while (((((((i & 0xFFFFFFFFu) & 0xFFFFFFFFu) & 0xFFFFFFFFu) & 0xFFFFFFFFu) & 0xFFFFFFFFu) & 0xFFFFFFFFu) < 8);
@@ -370,25 +369,19 @@ extern void func_02022014(void);
 void func_02021e3c(void)
 {
     u8 state;
-    u8 *obj;
+    u8 one;
+    u8 zero;
     u16 *p;
     u8 *q;
     u8 *r;
-    u8 *s;
 
     func_02000d44();
-    obj = *(u8 **)&data_0208b288;
-    *(u32 *)(obj + 0x1a0) = (u32)&data_02045f54;
-    *(u32 *)(obj + 0x19c) = *(u32 *)(obj + 0x1a0);
-    obj[0x22] = 1;
-    obj[0x23] = 1;
+    *(u32 *)(*(u8 **)&data_0208b288 + 0x1a0) = (u32)&data_02045f54;
+    *(u32 *)(*(u8 **)&data_0208b288 + 0x19c) = *(u32 *)(*(u8 **)&data_0208b288 + 0x1a0);
+    (*(u8 **)&data_0208b288)[0x22] = 1;
+    (*(u8 **)&data_0208b288)[0x23] = 1;
     state = data_0208b2c4[0];
     switch (state) {
-    case 0:
-    case 1:
-    case 2:
-        (*(u8 **)&data_0208b288)[0x128] = 4;
-        break;
     case 3:
         (*(u8 **)&data_0208b288)[0x128] = 2;
         break;
@@ -398,21 +391,28 @@ void func_02021e3c(void)
     case 5:
         (*(u8 **)&data_0208b288)[0x128] = 0;
         break;
-    default:
+    case 0:
+    case 1:
+    case 2:
         (*(u8 **)&data_0208b288)[0x128] = 4;
+        break;
+    default:
+        (*(u8 **)&data_0208b288)[0x128] = 3;
         break;
     }
     func_020343b0((*(u8 **)&data_0208b288)[0x128]);
+    one = 1;
+    zero = 0;
     p = (u16 *)&data_02075120;
     q = (u8 *)&data_020477b4;
     r = (u8 *)&data_02047eb0;
-    (*(u8 **)&data_0208b288)[0x11] = 1;
-    *p = 0;
+    (*(u8 **)&data_0208b288)[0x11] = one;
+    *p = zero;
     (*(u8 **)&data_0208b288)[0x1a] = 6;
     func_020013c4();
-    *q = 1;
-    *r = 1;
-    (*(u8 **)&data_0208b288)[0x1b] = 0;
+    *q = one;
+    *r = one;
+    (*(u8 **)&data_0208b288)[0x1b] = zero;
     func_020345d0(*(u32 *)((*(u8 **)&data_0208b288) + 0x168), data_02045c34);
     *(u32 *)((*(u8 **)&data_0208b288) + 0xc) = 0;
     state = (*(u8 **)&data_0208b288)[0x1a];
@@ -471,51 +471,60 @@ extern void func_0201a220(void);
 extern void func_02019a1c(void);
 void func_02022014(void)
 {
-    extern u32 data_0208b284;
-    extern u32 data_02047de0;
-    extern u32 data_02047de8;
-    extern u32 data_02047a60[];
-    extern u32 data_02079950;
-    extern u32 data_020477b8[];
-    extern u16 data_0208b26c;
-    extern u8 data_02078dc8;
-    extern void func_0203f3d4(void);
-    u8 **pctx;
-    u32 r;
-    func_020010c0(1);
-    func_0203f70c();
-    func_020013c4();
-    data_0208b284 = 0;
-    func_0201ac90();
-    func_0202645c(func_02026bdc((u32)&data_02047de0), 0, 1);
-    func_02026900((u32)&data_02047de8);
-    func_02026828(data_02047a60[*(u8 *)(*(u8 **)&data_0208b288 + 0x128)]);
-    func_0203f370(0, 0x20, 6, 0xe, 0x14, 4);
+  extern volatile unsigned int data_0208b284;
+  extern u32 data_02047de0;
+  extern u32 data_02047de8;
+  extern u32 data_02047a60[];
+  extern u32 data_020477e0[];
+  extern u32 data_02079950;
+  extern u32 data_020477b8[];
+  extern u16 data_0208b26c;
+  extern u8 data_02078dc8;
+  extern void func_0203f3d4(void);
+  u8 **pctx;
+  u32 r;
+  int new_var;
+  func_020010c0(1);
+  func_0203f70c();
+  func_020013c4();
+  data_0208b284 = 0;
+  func_0201ac90();
+  func_0202645c(func_02026bdc((u32) (&data_02047de0)), 0, 1);
+  func_02026900((u32) (&data_02047de8));
+  func_02026828(data_02047a60[*((u8 *) ((*((u8 **) (&data_0208b288))) + 0x128))]);
+  func_0203f370(0, 0x20, 6, 0xe, 0x14, 4);
+  if (1)
+  {
     func_0201d07c();
-    data_02079950 = (u32)data_020477b8;
-    data_0208b284 = (u32)func_0203f3d4;
-    pctx = (u8 **)&data_0208b288;
+    data_02079950 = (u32) data_020477e0;
+    data_0208b284 = (u32) func_0203f3d4;
+    ;
     func_02000fb4(3);
-    while ((*pctx)[0x1a] == 8) {
-        func_020013c4();
-        func_0203ef0c(0);
-        func_0203ee30();
-        r = func_0203ed94(0, 1);
-        if (((data_0208b26c) & 2) != 0 || r != 0xFFFFFFFF) {
-            func_02001204(0x1e, 0x3f, 0);
-            func_0203f370(0, 0x2c, 6, 0xe, 0x14, 4);
-            (*pctx)[0x1a] = 0;
-        }
-        func_020013e8(0, *(u32 *)(*pctx + (*pctx)[0x17] * 0x34 + 0x80), 0x800);
-        func_0201cc58();
-        func_0201a744();
-        func_0201a220();
-        func_02019a1c();
-        data_02078dc8 = 1;
+    while ((*((u8 **) (&data_0208b288)))[0x1a] == 8)
+    {
+      func_020013c4();
+      func_0203ef0c(0);
+      func_0203ee30();
+      r = func_0203ed94((u32) data_020477b8, 1);
+      if (((data_0208b26c & 2) != 0) || (r != 0xFFFFFFFF))
+      {
+        new_var = 0x1e;
+        func_02001204(new_var, 0x3f, 0);
+        func_0203f370(0, 0x2c, 6, 0xe, 0x14, 4);
+        (*((u8 **) (&data_0208b288)))[0x1a] = 0;
+      }
+      func_020013e8(0, *((u32 *) (((*((u8 **) (&data_0208b288))) + ((*((u8 **) (&data_0208b288)))[0x17] * 0x34)) + 0x80)), 0x800);
+      func_0201cc58();
+      func_0201a744();
+      func_0201a220();
+      func_02019a1c();
+      data_02078dc8 = 1;
     }
+
     func_020010c0(3);
     func_020013c4();
     func_0203f70c();
-    data_02078dc8 = 1;
+  }
+  data_02078dc8 = 1;
 }
 

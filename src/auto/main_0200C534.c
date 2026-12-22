@@ -33,7 +33,7 @@ int func_0200c638(int (*callback)(void *))
     u32 manager;
     int status;
     u32 value;
-    u16 event[2];
+    u16 event[4];
     manager = func_0200a3a4();
     status = func_0200a284(2, 9, 10);
     if (status != 0) {
@@ -69,36 +69,4 @@ int func_0200c6cc(int (*callback)(void *)) {
     return 2;
 }
 
-int func_0200c774(u32 a, u16 b, u16 c, u16 d, u16 e) {
-    int status;
-    u32 manager;
-    u16 *record;
-    manager = func_0200a3a4();
-    status = func_0200a284(1, 2);
-    if (status != 0) return status;
-    func_0200a4d0(0x1e, a);
-    record = *(u16 **)(manager + 0xc);
-    record[0] = 0x1e;
-    record[1] = b;
-    record[2] = c;
-    record[3] = d;
-    record[4] = e;
-    status = func_0200a3b4(0x1e, 0);
-    if (status == 0) return 2;
-    return status;
-}
-
-int func_0200c7ec(u32 a, u32 b, u32 c, u32 d, u16 e) {
-    int result;
-    result = func_0200a32c();
-    if (result != 0) {
-        return result;
-    }
-
-    func_0200a4d0(0x1d, a);
-    result = func_0200a3b4(0x1d, 4, b, c, d, e);
-    if (result == 0) {
-        return 2;
-    }
-    return result;
-}
+int func_0200c774(u32 a, u16 b, u16 c, u16 d, u16 e) { int status; u32 manager; u16 *record; manager=func_0200a3a4(); status=func_0200a284(1,2); if(status)return status; func_0200a4d0(0x1e,a); record=*(u16**)(manager+0xc); record[0]=0x1e; record[1]=b; record[2]=c; record[3]=d; record[4]=e; status=func_0200a3b4(0x1e,0); return status==0?2:status; }

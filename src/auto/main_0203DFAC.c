@@ -146,19 +146,23 @@ int func_0203e40c(void) {
     return func_0203a030(data_020939f8);
 }
 
-void func_0203e444(void) {
-    int i;
-    for (i = 0; i < 16; i++) {
-        func_0203e2fc(i);
-    }
-    func_020384b0();
-    func_02038508();
-    VBlankIntrWait();
-    if (data_020939f0) {
-        func_0203a0d0();
-    }
+void func_0203e444(void)
+{
+  int i;
+  for (i = 0; i < 16; i++)
+  {
+    func_0203e2fc(i);
+  }
+
+  func_020384b0();
+  func_02038508();
+  VBlankIntrWait();
+  if (data_020939f0 != 0)
+  {
+    func_0203a0d0();
     func_0203a17c(data_020939f0);
-    data_020939f8 = 0;
+  }
+  data_020939f8 = 0;
 }
 
 extern u8 data_02093ad4[136];

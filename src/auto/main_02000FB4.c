@@ -133,15 +133,14 @@ void func_020013d0(void *a,void *b,void *c,void *d){func_020044bc(b,c,d);}
 void func_020013e8(int v, int *p, int n) {
     int i;
     int words = 0;
-    int zero[1];
     if (v) {
         words = n / 4;
         for (i = 0; i < words; i++) {
             *p++ = v;
         }
     } else {
-        zero[0] = 0;
-        func_02004470(zero[0]);
+        volatile int zero = 0;
+        func_02004470(zero);
     }
 }
 
@@ -384,7 +383,7 @@ void func_02001c80(int param_1) {
     data_02075148[0] = (data_02075148[0] | old) & ~param_1;
     switch (param_1) {
     case 0: break;
-    case 1: *(volatile unsigned char *)0x4000240 = 0x82; break;
+    case 1: *(volatile unsigned char *)0x4000241 = 0x82; break;
     case 2: *(volatile unsigned char *)0x4000241 = 0x82; break;
     case 3: *(volatile unsigned char *)0x4000241 = 0x8a; *(volatile unsigned char *)0x4000240 = 0x82; break;
     case 0x10: *(volatile unsigned char *)0x4000246 = 0x8a; *(volatile unsigned char *)0x4000245 = 0x82; break;

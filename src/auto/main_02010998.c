@@ -11,6 +11,14 @@ extern void func_020116ac();
 
 extern void func_02010998(u16 *param_1);
 extern u32 data_02078758;
+extern u32 data_02078754;
+typedef void (*S_VCall)(u32, u16 *);
+void func_02011194(void);
+void func_02010998(u16 *param_1)
+{
+    return;
+}
+
 void func_02011194(void) { u32 value=func_0200ab74(func_02010998); func_0200f544(0x80,value); value=func_0200c7ec(func_02010998,0xffff,0x28,5,0x28); func_0200f544(0x1d,value); }
 
 BOOL func_020111e8(void) {
@@ -190,8 +198,8 @@ void func_02011624(u32 *param_1, u32 param_2) {
 }
 
 void func_020116ac(B448 *p) {
-    volatile B448 *q = p;
     N448 *s = &p->sentinel;
+    volatile B448 *q = p;
     u32 z = 0;
     u32 lock, lock2, a, cur;
     N448 *n;

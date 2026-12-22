@@ -12,6 +12,7 @@ extern u16 data_02072c50;
 extern u16 data_02072c58;
 extern u8 data_0208b260;
 extern u32 data_0209087c;
+extern u32 data_02079a18, data_020907fc;
 extern void func_0203f3d4(void);
 void func_02036c70(u32 param_1);
 
@@ -27,33 +28,35 @@ typedef struct {
 
 void func_02036ba4(void)
 {
-    u16 *t;
+    u16 *base;
     u32 i;
     u32 bit;
-    u16 mask;
+    u32 mask;
+    u32 m;
     u16 v1, v2, v3, v4, v5, v6;
 
     func_020366f4(3);
-    t = (u16 *)&data_02090804;
+    base = (u16 *)&data_02090804;
     i = 1;
     do {
         bit = 1 << i;
-        if ((t[1] & bit) != 0 && (t[2] & bit) == 0) {
-            if ((t[3] & bit) == 0) {
-                mask = ~bit;
-                func_02003ffc();
-                v1 = t[1];
-                v2 = t[2];
-                v3 = t[3];
-                v4 = t[4];
-                v5 = t[5];
-                v6 = t[6];
-                t[1] = v1 & mask;
-                t[2] = v2 & mask;
-                t[3] = v3 & mask;
-                t[4] = v4 & mask;
-                t[5] = v5 & mask;
-                t[6] = v6 & mask;
+        if ((base[1] & bit) != 0 && (base[2] & bit) == 0) {
+            if ((base[3] & bit) == 0) {
+                mask = ~bit << 16;
+                func_02003ffc(mask);
+                m = mask >> 16;
+                v1 = base[1];
+                v2 = base[2];
+                v3 = base[3];
+                v4 = base[4];
+                v5 = base[5];
+                v6 = base[6];
+                base[1] = v1 & m;
+                base[2] = v2 & m;
+                base[3] = v3 & m;
+                base[4] = v4 & m;
+                base[5] = v5 & m;
+                base[6] = v6 & m;
                 func_02004010();
                 func_0200f798(i);
             } else {
@@ -68,7 +71,7 @@ void func_02036c70(u32 param_1) {
     u16 *b;
     u32 m;
     u32 bit;
-    u16 v1, v2, v3, v4, v5, v6;
+    u32 v1, v2, v3, v4, v5, v6;
     if (func_0200dc74(param_1, 2) == 0) {
         m = (~(1 << param_1)) << 16;
         func_02003ffc();
@@ -138,34 +141,44 @@ void func_02036e08(u32 a){u32 mask;u16 *p;u16 x0,x1,x2,x3,x4,x5;if(func_0200dc74
 void func_02036f68(u32 a,u32 b){func_020366f4(2);if(func_0200fa68(b)){func_020366f4(7);return;}if(func_02036ea4(a)==0)func_02004078();}
 
 void func_02036fcc(u32 param_1, u32 param_2) {
-    u8 sp_7c[0x7c];
-    u8 *sp = (u8 *)(&sp_7c);
-    
-    u8 byte_a;
-    u8 byte_b;
-    u8 combined;
-    u16 word_at_40;
-    
-    func_02004138(sp + 0x28);
-    
-    byte_a = sp[0x2a];
-    byte_b = sp[0x29];
-    combined = (byte_a & 0xf0) | (byte_b & 0xf);
-    sp[0x2a] = combined;
-    
-    word_at_40 = *(u16 *)(sp + 0x40);
-    sp[0x2f] = (u8)((word_at_40 << 1) & 0xff);
-    
-    func_02004588(sp + 0x2a, sp + 0x2e);
-    
-    if (func_0200fea8(0x100, param_1, sp, sp[0x2f], sp[0x2a]) == 0) {
+    u8 buf[0x78];
+    u32 ret;
+    s32 i;
+    u16 *s;
+    u16 *d;
+    u16 t0;
+    u16 t1;
+
+    func_02004138(buf + 0x24);
+    buf[0] = (buf[0] & ~0xf) | (buf[0x25] & 0xf);
+    buf[1] = (u8)*(u16 *)(buf + 0x3c);
+    func_02004588(buf + 0x28, buf + 2, (u32)(*(u16 *)(buf + 0x3c) << 1));
+    buf[0] &= ~0xf0;
+    s = (u16 *)(buf + 0x1a);
+    s[0] = 0;
+    s[1] = 0;
+    s[2] = 0;
+    s[3] = 0;
+    s[4] = 0;
+    s[5] = 0;
+    s[6] = 0;
+    d = (u16 *)&data_02090804;
+    for (i = 0; i < 3; i++) {
+        t1 = *s++;
+        t0 = *s++;
+        *d++ = t1;
+        *d++ = t0;
+    }
+    *d = *s;
+          data_02090800 = (u32)func_02003ab8(0, 0xffffffff, 0xa900);
+            ret = func_0200fea8((int)data_02090800, (u16 *)buf, param_1, param_2, 2);
+    if (ret == 0) {
         return;
     }
-    func_02004078(sp + 0x2a);
-    
+            func_02004078((void *)ret);
     func_0200fd94(0x100, 3);
-    
-    func_0200de74(word_at_40, sp + 0x2f);
+    func_0200de74(func_02036704);
+    func_020366f4(1);
 }
 
 void func_020370e0(void)
