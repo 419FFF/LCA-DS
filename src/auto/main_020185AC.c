@@ -22,16 +22,16 @@ void func_020190b0(void) {
 }
 
 u32 func_020190e4(u32 a, u32 b) {
-  register u32 *state = (u32 *)func_020192d0();
-  
-  // Load value from state, then do bit manipulation
-  register u32 old = state[0];
-  register u32 mask = ~(a);
-  register u32 result = (mask & b) ^ a;
-  
-  state[0] = result;
-  
-  return old;
+    register u32 *state = (u32 *)func_020192d0();
+    
+    // Load value from state, then do bit manipulation
+    u32 old = state[0];
+    u32 mask = ~(a);
+    u32 result = (mask & b) ^ a;
+    
+    state[0] = result;
+    
+    return old;
 }
 
 u32 func_0201910c(u32 a, u32 b) {
@@ -63,55 +63,44 @@ void func_02019158(void) { func_0201918c(); }
 
 u64 func_02019164(u32 a) { register u32 hi=3; return ((u64)a << 32) | hi; }
 
-u64 func_02019178(void) { register u32 hi=7; return (u64)hi << 32; }
+u64 func_02019178(void) { return ((u64)7 << 32); }
 
 extern void swi(void);
-void func_0201918c(void) { syscall(0x18); }
+void func_0201918c(void) { swi(); }
 
 unsigned int func_0201919c(void) { return 0; }
 
-u32 func_020191a4(u32 a, u32 b, u32 *count) {
-    // Target uses stmdb sp!, {r4, r5, r6, lr}
-    // We assume 'a' and other locals correspond to these pushed registers.
-    u32 r4 = a; 
-    u32 r5 = 0x0; // Based on mov r5, #0x0
-    u32 r6 = 0x0; // Placeholder for r6
-
-    u32 n = *count;
-
-    // The logic involves checks (cmp) and branches (bls/blo).
-    // Simulating the loop/check structure based on target flow.
-    while (r4 != 0) {
-        if (n > 0) {
-            func_02019164(b);
-            break; // Assuming early exit path
-        } else {
-            // Simulating the increment and check logic: add r5, r5, #0x1; cmp r5, r4; blo 0xc10
-            r5 += 1; 
-            if (r5 >= r4) {
-                break; // Corresponds to blo/branch if less than or equal
-            }
-        }
-    }
-    // Target ends with cleanup ldmia sp!, {r4, r5, r6, lr} and bx lr.
-
-    return 0; 
-}
-
-u32 func_020191dc(u32 a, u8 *buf, u32 *count) {
+u32 func_020191a4(u32 unused, u32 base, u32 *count) {
     u32 i;
     u32 n = *count;
-    u32 pos;
     for (i = 0; i < n; i++) {
-        buf[i] = func_02019178();
-        if (buf[i] == 13) continue;
-        if (buf[i] == 10) {
-            pos = i + 1;
-            *count = pos;
-            break;
-        }
+        func_02019164(base + i);
     }
     return 0;
+}
+
+u32 func_020191dc(u32 a, u8 *buf, u32 *count)
+{
+  u32 i;
+  u32 n = *count;
+  u8 new_var;
+  for (i = 0; i < n; i++)
+  {
+    buf[i] = func_02019178();
+    if (buf[i] == 13)
+    {
+      continue;
+    }
+    new_var = buf[i];
+    if (new_var == 10)
+    {
+      *count = (new_var = i) + 1;
+      break;
+    }
+  }
+
+  return 0;
+  i = i;
 }
 
 void func_02019298(void) {

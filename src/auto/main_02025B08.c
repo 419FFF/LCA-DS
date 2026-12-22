@@ -15,8 +15,81 @@ extern u16 data_02045972[];
 extern u16 data_02045964[];
 extern u8 *data_0208b288;
 extern u8 data_020480d4;
+extern u32 data_02048110[3];
+extern u32 data_0204811c[3];
+extern u32 data_02048128[4];
+extern s32 data_02079a18;
+void func_02026118(s32 param_1);
+extern u32 data_02079a94[20];
+extern s32 data_0208afd4;
+extern s32 data_0204810c;
+extern void func_020071f4(void *);
+extern void func_02006e98(void *, void *);
+extern void func_02006d90(void *, s32, s32);
+extern s32 func_02003ab8(s32, s32, s32);
+extern s32 func_0202857c(void *);
 void func_02025d90(void *p);
 volatile unsigned char func_0202600c(void);
+
+extern s32 data_020799a4;
+extern s32 func_020185ac(s32);
+extern u8 func_02033b70(void);
+extern s32 func_020183a0(u16, u8);
+extern void *func_0201a9cc(s32);
+void func_02025b08(s32 r0) {
+    s32 n;
+    s32 base;
+    u16 i;
+    u8 *o;
+    u8 b;
+
+    i = 0;
+    n = func_020185ac(r0 << 8);
+    n = n * 5;
+    base = (n / 2) * 0x20;
+    base = (s16)(0x88 - ((base + ((u32)(base >> 7) >> 0x18)) >> 8));
+    if (n < 0x80) {
+        base = (s16)(base - 0x10);
+    }
+    data_020799a4 = n;
+    if (n <= 0x80) {
+        o = func_0201a9cc(0);
+        *(s32 *)(o + 0x20) = base;
+        *(s32 *)(o + 0x24) = 0x68;
+        func_0201980c(o, 0x230, 0x1e);
+        func_02019a14(o, func_0202600c);
+        o[0x128] = 0xc;
+        o[0x138] |= 4;
+        return;
+    }
+    if (n >= 0x100) {
+        while (n >= 0x100) {
+            o = func_0201a9cc(0);
+            *(s32 *)(o + 0x20) = base + i * 0x20;
+            *(s32 *)(o + 0x24) = 0x68;
+            func_0201980c(o, 0x1a4, 0x1e);
+            b = o[0x12c];
+            func_020183a0(func_02033b70(), b);
+            *(u16 *)(o + 0x102) = b << 8;
+            func_02019a14(o, func_0202600c);
+            o[0x128] = 0xc;
+            i++;
+            o[0x138] |= 4;
+            n -= 0x100;
+            data_020799a4 = n;
+        }
+        if (n < 0x80) {
+            return;
+        }
+    }
+    o = func_0201a9cc(0);
+    *(s32 *)(o + 0x20) = base + i * 0x20;
+    *(s32 *)(o + 0x24) = 0x68;
+    func_0201980c(o, 0x230, 0x1e);
+    func_02019a14(o, func_0202600c);
+    o[0x128] = 0xc;
+    o[0x138] |= 4;
+}
 
 void func_02025cc0(void) {
     u16 off = 0xffc0;
@@ -55,6 +128,78 @@ void func_02025d90(void *p)
   }
 }
 
+extern u32 data_020799b0[7];
+extern u32 data_0208b290;
+extern u16 data_02079998;
+extern u16 data_0207999c;
+extern void func_02026040(void *);
+extern u16 data_02078df0;
+extern u16 data_02078dd4;
+void func_02025e04(void) {
+    u8 *o;
+    u16 i;
+    u16 j;
+    u16 idx;
+    u16 off;
+    u16 cnt;
+    u16 *p0;
+    u16 *p1;
+
+    data_020799a4 = 4;
+    idx = 0x65;
+    if (data_0208b288[0x14] != 7) {
+        off = 8;
+        i = 0;
+        do {
+            o = func_0201a9cc(0);
+            *(u32 *)(o + 0x20) = off;
+            *(u32 *)(o + 0x24) = 0xa0;
+            func_0201980c(o, 0xbe, 0x1e);
+            o[0x128] = 0xc;
+            *(u32 *)(o + 0x70) = i;
+            func_02033b70();
+            func_020183a0(0, o[0x12c]);
+            *(u16 *)(o + 0x102) = o[0x12c] << 8;
+            off = off + 0x20;
+            o[0x138] |= 4;
+            data_020799b0[i] = (u32)o;
+            i++;
+        } while (i < 7);
+    }
+    j = 0;
+    i = 0;
+    do {
+        o = func_0201a9cc(0);
+        *(u32 *)(o + 0x20) = i * 0x30 + 0x20;
+        *(u32 *)(o + 0x24) = 0x35;
+        *(u32 *)(o + 0x70) = j;
+        j++;
+        func_02019a14(o, func_02026040);
+        o[0x128] = 0xd;
+        o[0x138] |= 4;
+        i++;
+    } while (i < 5);
+    cnt = 0;
+    i = 0;
+    p0 = &data_02079998;
+    p1 = &data_0207999c;
+    do {
+        cnt++;
+        *p0 = *p0 + *(u32 *)(data_0208b290 + idx * 4);
+        *p1 = *p1 + *(u32 *)(data_0208b290 + (idx + 1) * 4);
+        idx = idx + 2;
+        i++;
+    } while (i < 5);
+    *(u32 *)(data_020799a4) = 0;
+    *(u8 *)&data_020480d4 = 0;
+    *(u16 *)&data_02078dd4 = 0;
+    *(u16 *)&data_02078df0 = 0;
+    *(u32 *)(data_0208b288 + 0x38) = 0;
+    *(u32 *)(data_0208b288 + 0x34) = *(u32 *)(data_0208b288 + 0x38);
+    *(u32 *)(data_0208b288 + 0x1b4) = 0;
+    *(u16 *)(data_0208b288 + 0x32) = 0;
+}
+
 volatile unsigned char func_0202600c(void)
 {
   if (data_02079988 == 1)
@@ -78,10 +223,85 @@ void func_02026098(void) {
     func_02026c88(data_0208b288[0x14], data_0208b288 + 0x152);
 }
 
+void func_02026118(s32 param_1)
+{
+    u8 pad[0x20];
+    u8 buf[0x20];
+    s32 local_38;
+    s32 local_34;
+    s32 len;
+
+    func_020071f4(buf);
+    switch (param_1) {
+    case 0:
+        func_02006e98(buf, data_02048110);
+        break;
+    case 1:
+        func_02006e98(buf, data_0204811c);
+        break;
+    case 2:
+        func_02006e98(buf, data_02048128);
+        break;
+    }
+    len = local_34 - local_38;
+    if (data_02079a18 == 0) {
+        data_02079a18 = func_02003ab8(0, -1, len);
+    }
+    func_02006d90(buf, data_02079a18, len);
+    *(s32 *)(data_0208b288 + 0x178) = data_02079a18;
+    *(s32 *)(data_0208b288 + 0x1bc) = data_02079a18;
+    data_02079a94[0] = func_0202857c(&data_02079a18);
+    data_02079a94[1] = func_0202857c(&data_02079a18);
+    data_02079a94[2] = func_0202857c(&data_02079a18);
+    data_02079a94[3] = func_0202857c(&data_02079a18);
+    data_02079a94[4] = func_0202857c(&data_02079a18);
+    data_02079a94[5] = func_0202857c(&data_02079a18);
+    data_02079a94[6] = func_0202857c(&data_02079a18);
+    data_02079a94[7] = func_0202857c(&data_02079a18);
+    data_02079a94[8] = func_0202857c(&data_02079a18);
+    data_02079a94[9] = func_0202857c(&data_02079a18);
+    data_02079a94[10] = func_0202857c(&data_02079a18);
+    data_02079a94[11] = func_0202857c(&data_02079a18);
+    data_02079a94[12] = func_0202857c(&data_02079a18);
+    data_02079a94[13] = func_0202857c(&data_02079a18);
+    data_02079a94[14] = func_0202857c(&data_02079a18);
+    data_02079a94[15] = func_0202857c(&data_02079a18);
+    data_02079a94[16] = func_0202857c(&data_02079a18);
+    data_02079a94[17] = func_0202857c(&data_02079a18);
+    data_02079a94[18] = func_0202857c(&data_02079a18);
+    data_02079a94[19] = func_0202857c(&data_02079a18);
+    *(s32 *)(data_0208b288 + 0x17c) = *(s32 *)(data_0208b288 + 0x178) + data_02079a94[1];
+    *(s32 *)(data_0208b288 + 0x180) = *(s32 *)(data_0208b288 + 0x178) + data_02079a94[3];
+    *(s32 *)(data_0208b288 + 0x184) = *(s32 *)(data_0208b288 + 0x178) + data_02079a94[5];
+    data_0208afd4 = *(s32 *)(data_0208b288 + 0x178) + data_02079a94[7];
+    *(s32 *)(data_0208b288 + 0x18c) = *(s32 *)(data_0208b288 + 0x178) + data_02079a94[9];
+    *(s32 *)(data_0208b288 + 0x190) = *(s32 *)(data_0208b288 + 0x178) + data_02079a94[11];
+    *(s32 *)(data_0208b288 + 0x188) = *(s32 *)(data_0208b288 + 0x178) + data_02079a94[13];
+    *(s32 *)(data_0208b288 + 0x194) = *(s32 *)(data_0208b288 + 0x178) + data_02079a94[16];
+    *(s32 *)(data_0208b288 + 0x198) = *(s32 *)(data_0208b288 + 0x178) + data_02079a94[18];
+    *(u8 *)(data_0208b288 + 0x14) = (u8)data_02079a94[15];
+    data_0204810c = param_1;
+}
+
 void func_02026410(int a) {
  (*(u32**)&data_0208b288)[3] |= 0x440;
  func_0202645c(a,1,0);
  (*(u32**)&data_0208b288)[3] &= ~0x440;
+}
+
+extern u16 data_020799e8;
+void func_020044bc(void *dst, u32 src, u32 size);
+void func_02026828(void) {
+    u16 v;
+    func_02026a78();
+    func_020044bc(data_0207ace4, 0x6210000, data_020799e8 << 6);
+    func_020044bc(data_02079ce4, 0x6201000, (data_020799ec * data_020799f0) * 2);
+    func_020044bc(data_02079ae4, 0x5000400, 0x1c0);
+    v = data_02079ae4[0];
+    data_020799dc = v & 0x1f;
+    data_020799e0 = (v & 0x3e0) >> 5;
+    data_020799d4 = (v & 0x7c00) >> 10;
+    *(s32 *)&data_02072c0c = -1;
 }
 
 void func_02026900(void) {

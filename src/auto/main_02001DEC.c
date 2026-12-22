@@ -11,6 +11,76 @@ extern u16 data_02047340[];
 extern u32 data_0207516c[];
 extern u32 data_027c0000[];
 extern u32 data_02075168[];
+void func_020028dc(void);
+extern u16 data_02075148[];
+void func_020020a4(u32 value);
+u32 func_020029a4(void);
+void func_02001dec(int param_1)
+{
+    u16 *p = data_02075148;
+    u16 uVar1 = p[1];
+    u16 uVar2 = p[0];
+    p[1] = (u16)param_1;
+    p[0] = (u16)(~param_1 & (uVar2 | uVar1));
+    if (param_1 > 0x40) {
+        if (param_1 < 0x61) {
+            if (param_1 < 0x60) {
+                if (param_1 == 0x50) {
+                    *(volatile u8 *)0x4000243 = 0x91;
+                    *(volatile u8 *)0x4000242 = 0x81;
+                }
+                goto done;
+            }
+            *(volatile u8 *)0x4000243 = 0x89;
+            *(volatile u8 *)0x4000241 = 0x81;
+            goto done;
+        }
+        if (param_1 != 0x70) goto done;
+        *(volatile u8 *)0x4000243 = 0x99;
+        *(volatile u8 *)0x4000242 = 0x91;
+        *(volatile u8 *)0x4000246 = 0x81;
+        goto done;
+    }
+    if (param_1 > 0x3f) {
+        *(volatile u8 *)0x4000243 = 0x81;
+        goto done;
+    }
+    if (param_1 > 0x20) {
+        if (param_1 != 0x30) goto done;
+        *(volatile u8 *)0x4000242 = 0x91;
+        *(volatile u8 *)0x4000246 = 0x81;
+        goto done;
+    }
+    switch (param_1) {
+    case 0:
+        break;
+    case 1:
+        *(volatile u8 *)0x4000241 = 0x81;
+        break;
+    case 2:
+        *(volatile u8 *)0x4000242 = 0x81;
+        break;
+    case 3:
+        *(volatile u8 *)0x4000242 = 0x89;
+        *(volatile u8 *)0x4000241 = 0x81;
+        break;
+    case 4:
+        *(volatile u8 *)0x4000243 = 0x81;
+        break;
+    case 8:
+        *(volatile u8 *)0x4000240 = 0x81;
+        break;
+    case 0x10:
+        *(volatile u8 *)0x4000240 = 0x81;
+        break;
+    case 0x20:
+        *(volatile u8 *)0x4000241 = 0x81;
+        break;
+    }
+done:
+    func_020020a4(p[0]);
+}
+
 void func_020020a4(u32 value) {
     u32 t;
     if (t = value & 0x1) *(volatile u8 *)0x04000240 = 0x80;
@@ -52,17 +122,21 @@ s32 func_020021dc(s32 index) {
     if (*(u32 *)((u8 *)data_02075168 + off) == 0) {
         func_020022b4(bit);
     }
+    return 0;
 }
 
 void func_0200227c(void) {}
 
-u32 func_02002280(u32 value) {
-    volatile u16 *ime = (volatile u16*)0x04000208;
-    u16 old = *ime;
-    u32 previous;
+u32 func_02002280(u32 value)
+{
+    volatile u16 *ime;
     volatile u32 *reg;
+    u16 old;
+    u32 previous;
+    ime = (volatile u16 *)0x04000208;
+    old = *ime;
     *ime = 0;
-    reg = (volatile u32*)(0x04000200 + 0x14);
+    reg = (volatile u32 *)0x04000214;
     previous = *reg;
     *reg = value;
     (void)*ime;
@@ -70,37 +144,67 @@ u32 func_02002280(u32 value) {
     return previous;
 }
 
-s32 func_020022b4(u32 value) { volatile u16 *ime=(volatile u16*)0x04000208; volatile u32 *reg=(volatile u32*)0x04000210; u16 old=*ime; *ime=0; *reg &= ~value; *ime=old; return 0; }
+s32 func_020022b4(u32 value)
+{
+  u16 old;
+  old = *(volatile u16 *) 0x04000208;
+  *(volatile u16 *) 0x04000208 = 0;
+  *(volatile u32 *) 0x04000210 &= ~value;
+  *(volatile u16 *) 0x04000208 = old;
+  return 0;
+}
 
-s32 func_020022fc(u32 value) { volatile u16 *ime; volatile u32 *reg; u16 old; u32 previous; ime=(volatile u16*)0x4000208; reg=(volatile u32*)0x4000210; old=*ime; *ime=0; previous=*reg; *reg=previous|value; (void)*ime; *ime=old; return previous; }
+s32 func_020022fc(u32 value) {
+    volatile u16 *ime = (volatile u16 *)0x4000208;
+    volatile u32 *ie = (volatile u32 *)0x4000210;
+    u16 old = *ime;
+    u32 previous;
+    *ime = 0;
+    previous = *ie;
+    *ie = previous | value;
+    (void)*ime;
+    *ime = old;
+    return previous;
+}
 
 int func_02002560(void *, void *, void (*)(void), int);
-u32 func_02002334(u32 input) { volatile u16 *ime = (volatile u16*)0x04000208; volatile u32 *ie = (volatile u32*)0x04000210; u16 saved_state = *ime; u32 previous_value = *ie; *ime = 0; *ie = input; *ime = saved_state; return previous_value; }
+u32 func_02002334(u32 input)
+{
+    volatile u16 *ime = (volatile u16 *)0x04000208;
+    u16 saved;
+    u32 prev;
+    saved = *ime;
+    *ime = 0;
+    prev = *(volatile u32 *)0x04000210;
+    *(volatile u32 *)0x04000210 = input;
+    (void)*ime;
+    *ime = saved;
+    return prev;
+}
 
 
-void func_02002368(s32 param_1, s32 param_2) {
-    extern u32 data_02047350[];
-    extern u32 data_020751e8[];
-    
-    u8 i = 0;
-    
-    // Call function pointer from table
-    u32 (*callback)(s32) = (u32 (*)(s32))data_02047350[0];
-    s32 result = 0;
-    
-    if (callback) {
-        result = callback(param_1);
-    }
-    
-    // Loop through bits of param_1, accumulating from table
-    while (i < 0x16) {
-        if ((param_1 >> i) & 1) {
-            result += (s32)data_020751e8[i];
+void func_02002368(u32 param_1, u32 param_2)
+{
+    u32 i;
+    u32 *rec;
+    u32 flags = param_1;
+    for (i = 0; i < 0x16; i++) {
+        rec = 0;
+        if (flags & 1) {
+            if (i < 8) {
+                if (i >= 3 && i <= 6) rec = (u32 *)((u8 *)data_02075164 + (i + 1) * 12);
+            } else if (i <= 0xb) {
+                rec = (u32 *)((u8 *)data_02075164 + (i - 8) * 12);
+            }
         }
-        i++;
+        data_02047350[i] = param_2;
+        if (rec) {
+            rec[0] = param_2;
+            rec[2] = 0;
+            rec[1] = 1;
+        }
+        flags = flags >> 1;
     }
-    
-    result += param_2;
 }
 
 void func_020023f8(void) {
@@ -108,7 +212,7 @@ void func_020023f8(void) {
 }
 
 void func_02002540(void *);
-void func_0200240c(void*a){func_02002540(a);}
+void func_0200240c(void*a){((void(*)(void*,int))func_02002540)(a,0);}
 
 int func_02002418(void){unsigned int *p=(unsigned int*)0x027fffb0;unsigned int v=*p;int n=__clz(v);int base;if(n==32){p++;v=*p;n=__clz(v);if(n==32)return 0xfffffffd;base=0x60;}else base=0x40;*p &= ~(0x80000000u>>n);return base+n;}
 
@@ -153,41 +257,41 @@ void func_02002508(void) {
 }
 
 void func_02002508(void);
-void func_02002520(void *a){func_02002560(a,0x027fffe8,func_02002508,1);}
+void func_02002520(void *a){func_02002560(a,(void *)0x027fffe8,func_02002508,1);}
 
 void func_02002540(void *a){func_020025f0(a,0x027fffe8,func_020024f0,1);}
 
 int func_02002560(void *a, void *b, void (*callback)(void), int flag) {
-    volatile int temp_val;
-    int cb_res;
+    int saved;
+    int result;
 
     if (flag) {
-        temp_val = func_02004028();
+        saved = func_02004028();
     } else {
-        temp_val = func_02003ffc();
+        saved = func_02003ffc();
     }
 
-    cb_res = func_020046b8(a, b);
+    result = func_020046b8(a, b);
 
-    if (cb_res == 0) {
+    if (result == 0) {
         if (callback != NULL) {
             callback();
         }
-        *(u16*)((u8*)b + 4) = (u16)a;
+        *(u16 *)((u8 *)b + 4) = (u16)a;
     }
 
     if (flag) {
-        func_0200403c(temp_val);
+        func_0200403c(saved);
     } else {
-        func_02004010(temp_val);
+        func_02004010(saved);
     }
-    return cb_res;
+    return result;
 }
 
 
 
 int func_020025f0(u32 value, u32 *record, void (*callback)(void), int flag) {
-    volatile u32 saved;
+    int saved;
     if (value != *(u16*)((u8*)record + 4)) return -2;
 
     if (flag) {
@@ -214,52 +318,132 @@ int func_020025f0(u32 value, u32 *record, void (*callback)(void), int flag) {
 
 int func_02002690(void *a,void *b,void(*callback)(void),int flag){int result=func_02002560(a,b,callback,flag);if(result<=0)return result;while(result>0){func_02002470();result=func_02002560(a,b,callback,flag);}return result;}
 
+extern u32 data_020751c4;
+extern void func_02004444(u32, void *, u32);
+void func_020026e8(void) {
+  volatile u32 zero;
+  if (data_020751c4 != 0) return;
+  data_020751c4 = 1;
+  *(u32 *)0x027ffff0 = 0;
+  func_02002680(0x7e, 0x027ffff0, 0);
+  while (*(u16 *)0x027ffff6 != 0) func_02002470();
+  *(u32 *)0x027fffb0 = 0xffffffff;
+  *(u32 *)0x027fffb4 = 0xffff0000;
+  zero = 0;
+  func_02004444(zero, (void *)0x027fffc0, 0x28);
+  *(volatile u16 *)0x04000204 |= 0x800;
+  *(volatile u16 *)0x04000204 |= 0x80;
+  func_020025e0(0x7e, 0x027ffff0, 0);
+  func_02002680(0x7f, 0x027ffff0, 0);
+}
+
 extern void func_02003fe8(void);
 extern void func_02004060(void);
 extern void func_020009f8(void);
-void func_020027d8(void)
+void func_020027d8()
 {
-    func_02003fe8();
-    func_02004060();
-    func_020009f8();
+    while (1) {
+        func_02003ffc();
+        func_02004060();
+    }
 }
 
-u32 func_020027ec(u32 value) {
-    u32 irq = func_02003ffc();
-    u32 previous = *(u32 *)((u8 *)&data_020751d4 + 0x10);
-    *(u32 *)((u8 *)&data_020751d4 + 0x10) = value;
+u32 func_020027ec(u32 value)
+{
+    u32 irq;
+    u32 *base;
+    u32 prev;
+    irq = func_02003ffc();
+    base = (u32 *)&data_020751d4;
+    prev = base[4];
+    base[4] = value;
     func_02004010(irq);
-    return previous;
+    return prev;
 }
 
 u32 func_02002820(void *a){return *(volatile u32*)((u32)a+0x70);}
 
-u32 func_02002828(void *a, void *b, void *c, void *d, u32 e) { return 0; }
+u32 func_02002828(void *a, void *b, void *c, void *d, u32 e) {
+    struct N { char pad[0x68]; struct N *next; char pad2[4]; int v; };
+    extern u32 data_02075228[];
+    struct N *t = (struct N *)a;
+    struct N *prev = 0;
+    struct N *cur = *(struct N **)((char *)data_020751d4 + 0xc);
+    int irq = func_02003ffc();
+    while (cur != 0 && cur != t) {
+        prev = cur;
+        cur = cur->next;
+    }
+    if (cur == 0 || cur == (struct N *)data_02075228 || cur->v == (int)b) {
+        func_02004010(irq);
+        return 0;
+    }
+    if (prev == 0) {
+        *(struct N **)((char *)data_020751d4 + 0xc) = t->next;
+    } else {
+        prev->next = t->next;
+    }
+    t->v = (int)b;
+    func_02002e08(t);
+    func_020028dc();
+    func_02004010(irq);
+    return 1;
+}
 
-extern u32 name;
-void func_020029a4(void) {
-    u32 *p;
-    // Initial load (from data_020751d4 + 0x0C)
-    p = *(u32 **)((u8 *)&data_020751d4 + 0x0C);
+void func_020028dc(void)
+{
+    extern u32 *data_020751cc;
+    extern u32 data_020751c8;
+    u8 *puVar1;
+    int iVar5;
+    int iVar2;
+    int iVar3;
 
-    while (1) {
-        // Update pointer: p = Memory[p + 0x68]
-        p = *(u32 **)((u8 *)p + 0x68); 
-
-        // Check termination: If p == 0, break
-        if (p == 0) {
-            break;
+    puVar1 = (u8 *)data_020751d4;
+    if (*(u16 *)(puVar1 + 4) != 0) {
+        goto rest;
+    }
+    if (func_02004054() != 0x12) {
+        goto rest;
+    }
+    iVar2 = func_020029a4();
+    *(u16 *)puVar1 = 1;
+    return;
+rest:
+    iVar5 = *(int *)data_020751cc;
+    iVar2 = func_020029a4();
+    if (iVar5 == iVar2) {
+        return;
+    }
+    if (iVar2 != 0) {
+        iVar3 = func_02002f04(iVar5);
+        if (iVar3 != 0) {
+            return;
         }
-
-        // Check condition: Load value V from Memory[p + 0x64] and check if it equals 1.
-        if (*(u32 *)((u8 *)p + 0x64) != 1) {
-            // Continue loop/next iteration
-            continue;
+        if (data_020751c8 != 0) {
+            ((void (*)(int, int))data_020751c8)(iVar5, iVar2);
         }
+        if (*(u32 *)(puVar1 + 0x10) != 0) {
+            ((void (*)(int, int))*(u32 *)(puVar1 + 0x10))(iVar5, iVar2);
+        }
+        *(int *)((u8 *)data_020751d4 + 8) = iVar2;
+        func_02002f50(iVar2);
     }
 }
 
-void func_020029d0(u8 *ptr) {
+extern u32 name;
+u32 func_020029a4(void)
+{
+    u32 *p = *(u32 **)((u8 *)&data_020751d4 + 0x0C);
+    while (p != 0 && *(u32 *)((u8 *)p + 0x64) != 1) {
+        p = *(u32 **)((u8 *)p + 0x68);
+    }
+    return (u32)p;
+}
+
+void func_020029d0(u8 *ptr)
+{
+    u32 pad;
     u32 result = func_02003ffc();
     *(u32 *)(ptr + 0x64) = 1;
     func_020028dc();
@@ -268,9 +452,10 @@ void func_020029d0(u8 *ptr) {
 
 void func_02002a04(u16 *mask) {
     u32 result = func_02003ffc();
-    u16 bits = *mask;
+    u32 bits = *mask;
+    u32 *node;
     if (bits != 0) {
-        u32 *node = *(u32 **)((u8 *)&data_020751d4 + 0x0C);
+        node = *(u32 **)((u8 *)&data_020751d4 + 0x0C);
         while (node != 0) {
             if (bits & (1 << node[0x6C / 4]))
                 node[0x64 / 4] = 1;
@@ -283,16 +468,14 @@ void func_02002a04(u16 *mask) {
 }
 
 void func_02002a78(u16 *param_1) {
-    extern u32 **data_020751cc;
+    extern u32 *data_020751cc;
     int result = func_02003ffc();
-    u32 *obj = *data_020751cc;
+    u32 *dev = (u32 *)data_020751cc[0];
 
-    if (result != 0) {
-        if (param_1 != 0) {
-            *param_1 |= (u16)(1 << obj[0x6c / 4]);
-        }
+    if (param_1 != 0) {
+        *param_1 |= (u16)(1 << dev[0x6c / 4]);
     }
-    obj[0x64 / 4] = 0;
+    dev[0x64 / 4] = 0;
     func_020028dc();
     func_02004010(result);
 }
@@ -300,21 +483,50 @@ void func_02002a78(u16 *param_1) {
 void func_02002ae0(void) {
     extern u32 **data_020751cc;
     extern u32 data_020751e8[16];
+    u32 *p;
 
-    int ignored = func_02003ffc();
-    u32 *p = *data_020751cc;
-
+    func_02003ffc();
+    p = *data_020751cc;
     func_0200337c(p);
     func_02002dc0(p);
-
-    // p[(0x6c) / 4] == p[27]
     data_020751e8[p[27]] = 0;
-
-    // p[(0x64) / 4] == p[25]
     p[25] = 2;
-
-    func_02002a04((u8*)p + 0x90);
+    func_02002a04((u16 *)((u8*)p + 0x90));
     func_020028dc();
+}
+
+void func_02002b38(int param_1, u32 param_2, u32 param_3, int param_4, int param_5, u32 param_6) {
+    u32 uVar3;
+    int iVar4;
+    volatile u32 zero;
+
+    uVar3 = func_02003ffc();
+    iVar4 = func_02002e70();
+    if (iVar4 < 0) {
+        func_02004010(uVar3);
+        return;
+    }
+    *(u32 *)(param_1 + 0x70) = param_6;
+    *(int *)(param_1 + 0x6c) = iVar4;
+    *(u32 *)(param_1 + 0x64) = 0;
+    *(u32 *)(param_1 + 0x74) = 0;
+    data_020751e8[iVar4] = (u32)param_1;
+    func_02002e08((void *)param_1);
+    *(int *)(param_1 + 0x88) = param_4;
+    *(int *)(param_1 + 0x84) = param_4 - param_5;
+    *(u32 *)(param_1 + 0x8c) = 0;
+    *(u32 *)(*(u32 *)(param_1 + 0x88) - 4) = 0xfddb597d;
+    **(u32 **)(param_1 + 0x84) = 0x7bf9dd5b;
+    *(u16 *)(param_1 + 0x90) = 0;
+    func_02002ea0((void *)param_1, param_2, param_4 - 4);
+    *(u32 *)(param_1 + 4) = param_3;
+    *(u32 *)(param_1 + 0x3c) = (u32)func_02002ae0;
+    zero = 0;
+    func_02004444(zero, (void *)((param_4 - param_5) + 4), param_5 - 8);
+    *(u32 *)(param_1 + 0x78) = 0;
+    *(u32 *)(param_1 + 0x7c) = 0;
+    *(u32 *)(param_1 + 0x80) = 0;
+    func_02004010(uVar3);
 }
 
 extern u32 data_020751d4[3];

@@ -1,33 +1,36 @@
 /* 31 functions from 0x0203AA84 to 0x0203B9CC (main), found by ds-decomp. */
 #include "common.h"
+extern u8 data_020914a8[1296];
+extern const s16 data_0203fd20[128];
 extern u8 data_020919b8[];
 extern u8 data_020919bc[];
 
 
 int func_0203adec();
 int func_0203ae54();
+void func_0203a9d8(void *param_1);
+void func_020390b0(void *p);
+void func_0203900c(void *p, s32 v);
+void func_0203ac30(u32 *p);
+s32 func_0203ac50(s32 *p);
+int func_0203ac18(int param_1);
 void func_0203aba0(void *param_1) {
+    unsigned char *p = data_020914a8;
     int i;
-    extern unsigned char data_020914a8[];
-    // Initial pointer p points to the start of the data array.
-    int *p = (int *)data_020914a8; 
-
-    for (i=0; i<4; ++i) {
-        // Call func_0203aa1c with the current address pointed to by p, and param_1
-        func_0203aa1c((int)p, param_1);
-        // Advance pointer by 0x144 bytes for the next iteration
-        p = (int *)((char *)p + 0x144);
+    for (i = 0; i < 4; i++) {
+        func_0203aa1c(p, param_1);
+        p += 0x144;
     }
 }
 
 int func_0203abd8(int param_1, int param_2) {
     int *p;
-    unsigned int n;
+    unsigned int idx;
     if (param_2 < 0) return 0;
-    n=(unsigned int)param_2;
-    if (n >= *(unsigned int *)(param_1+0x1c)) return 0;
-    p=(int*)(param_1+0x20+n*12);
-    if (*p == (int)0xffffffff) return 0;
+    if ((unsigned)param_2 >= (unsigned)*(int *)(param_1+0x1c)) return 0;
+    idx = (unsigned)param_2 * 12;
+    p = (int *)(param_1 + 0x20 + idx);
+    if (*p == -1) return 0;
     return (int)p;
 }
 
@@ -35,33 +38,39 @@ int func_0203ac18(int param_1) {
     return *(int *)(param_1+8) >= *(int *)(param_1+0xc);
 }
 
-void func_0203ac30(u32 *p) {
-    int current=p[2];
-    int limit=p[3];
-    if(current<limit) {
-        int *q=(int *)((char *)p+8);
-        int x=*q;
-        x=x+1;
-        *q=x;
-    }
+void func_0203ac30(u32 *p)
+{
+  int current = p[2];
+  int *new_var2;
+  int limit = p[3];
+  int new_var;
+  new_var = 1;
+  new_var2 = (int *) (((char *) p) + 8);
+  if (current < limit)
+  {
+    int *q = new_var2;
+    unsigned long long x = *q;
+    x = x + new_var;
+    *q = x;
+  }
 }
 
 s32 func_0203ac50(s32 *p)
 {
     if (p[3] < p[2]) {
-        s32 start_addr = p[0];
-        return start_addr + func_020183a0(p[3] * (p[1] - start_addr));
-    } else {
-        return p[1];
+        s32 start=p[0];
+        return start + func_020183a0(p[3]*(p[1]-start));
     }
+    return p[1];
 }
 
 void func_0203ac8c(s32 *p, s32 a, s32 b)
 {
-    p[0]=func_0203ac50(p);
-    p[1]=a;
-    p[3]=b;
-    p[2]=0;
+    volatile s32 *v = p;
+    v[0]=func_0203ac50(p);
+    v[1]=a;
+    v[3]=b;
+    v[2]=0;
 }
 
 void func_0203acbc(volatile u32 *p) {
@@ -84,46 +93,43 @@ u32 func_0203acf0(void *param_1, int param_2)
 
 void func_0203ad08(void *p, u32 *base)
 {
-    u32 off=*(u16 *)((u8 *)p+0xa);
+    u16 off=*(u16 *)((u8 *)p+0xa);
     u32 *node=(u32 *)((u8 *)base+off);
     u32 next=node[0];
-    u32 prev=node[1];
+    u16 *cnt;
     if (next==0) {
-        *(u32 *)p=prev;
+        *(u32 *)p=node[1];
     } else {
-        *(u32 *)(next+off+4)=prev;
+        *(u32 *)(next+off+4)=node[1];
     }
     next=node[1];
     if (next==0) {
         *(u32 *)((u8 *)p+4)=node[0];
     } else {
-        off=*(u16 *)((u8 *)p+0xa);
-        *(u32 *)(next+off)=node[0];
+        *(u32 *)(next+*(u16 *)((u8 *)p+0xa))=node[0];
     }
     node[0]=0;
     node[1]=0;
-    *(u16 *)((u8 *)p+8) -= 1;
+    cnt=(u16 *)((u8 *)p+8);
+    *cnt = (u16)(*cnt - 1);
 }
 
 void func_0203ad78(u32 *p, u32 *node, u32 *replacement)
 {
-    u32 off;
+    u16 *count;
+    u16 off;
     if(node==0) { func_0203ae54(p,replacement); return; }
     if(node==(u32 *)p[0]) { func_0203adec(p,replacement); return; }
     off=*(u16 *)((u8 *)p+0xa);
+    count=(u16 *)((u8 *)p+8);
     {
-        u32 *tail=(u32 *)((u8 *)node+off);
-        u32 successor=tail[0];
-        u32 *newnode=(u32 *)((u8 *)replacement+off);
-        newnode[0]=successor;
-        newnode[1]=(u32)node;
-        ((u32 *)((u8 *)successor+off))[1]=(u32)replacement;
-        tail[0]=(u32)replacement;
+        u32 following=*(u32 *)((u8 *)node+off);
+        *(u32 *)((u8 *)replacement+off)=following;
+        *(u32 *)((u8 *)replacement+off+4)=(u32)node;
+        *(u32 *)((u8 *)following+off+4)=(u32)replacement;
+        *(u32 *)((u8 *)node+*(u16 *)((u8 *)p+0xa))=(u32)replacement;
     }
-    {
-        u16 *count=(u16 *)((u8 *)p+8);
-        *count=*count+1;
-    }
+    *count=*count+1;
 }
 
 int func_0203adec(int p, int node)
@@ -135,12 +141,12 @@ int func_0203adec(int p, int node)
     if (*(int *)p == 0) { func_0203aec0((u32 *)p,(u32 *)node); return 0; }
     off=*(u16 *)(p+0xa);
     head=(u32 *)p;
+    count=(u16 *)(p+8);
     item=(u32 *)(node+off);
     item[0]=0;
     item[1]=head[0];
     *(u32 *)(head[0]+off)=node;
     head[0]=node;
-    count=(u16 *)(p+8);
     *count=*count+1;
     return 0;
 }
@@ -161,13 +167,19 @@ int func_0203ae54(int p, int node)
 
 int func_0203aec0(u32 *p, u32 *node)
 {
-    u16 off = *(u16 *)((u8 *)p + 0xa);
-    u16 *count = (u16 *)((u8 *)p + 8);
-    *(u32 *)((u8 *)node + off + 4) = 0;
-    *(u32 *)((u8 *)node + off) = 0;
+    volatile int pad;
+    u32 off = *(u16 *)((u8 *)p + 0xa);
+    u32 *item = (u32 *)((u8 *)node + off);
+    item[1] = 0;
+    item[0] = 0;
     p[0] = (u32)node;
     p[1] = (u32)node;
-    (*count)++;
+    {
+        u16 *cnt = (u16 *)(p + 2);
+        *cnt += 1;
+    }
+    pad = 0;
+    return (int)p;
 }
 
 void func_0203af00(u32 *p, u16 x)
@@ -185,20 +197,27 @@ void func_0203af18(void)
     func_0203ad08(q, p);
 }
 
-void func_0203af34(u32 *p, u32 a, u32 b, u32 c, u16 d) {
-    p[0]=a; p[6]=b; p[7]=c; p[8]=0;
-    p[8]=(p[8]&~0xffu)|(d&0xff);
-    func_0203af00(p+3,4);
+void func_0203af34(u32 *p, u32 a, u32 b, u32 c, u16 d)
+{
+    volatile u32 *w;
+    p[0] = a;
+    p[6] = b;
+    p[7] = c;
+    w = &p[8];
+    *w = 0;
+    *w = *w & ~0xffu;
+    *w = *w | (d & 0xff);
+    func_0203af00(p + 3, 4);
     if (*(u32 *)data_020919b8 == 0) {
-        func_0203af00((u32 *)data_020919bc,4);
-        *(u32 *)data_020919b8=1;
+        func_0203af00((u32 *)data_020919bc, 4);
+        *(u32 *)data_020919b8 = 1;
     }
-    func_0203ae54(func_0203afc8(p),p);
+    func_0203ae54(func_0203afc8(p), p);
 }
 
 int func_0203afc8(unsigned int v)
 {
-    int p = (int)data_020919bc;
+    int p = (int)&data_020919bc;
     int n = func_0203aff4(p, v);
     if (n) {
         p = n + 0xc;
@@ -207,14 +226,14 @@ int func_0203afc8(unsigned int v)
 }
 
 int func_0203aff4(int p, unsigned int v) {
-    int n=func_0203acf0(p, 0);
+    int n = func_0203acf0(p, 0);
     while (n != 0) {
         if (*(unsigned int *)(n + 0x18) <= v && v < *(unsigned int *)(n + 0x1c)) {
             int r = func_0203aff4(n + 0xc, v);
-            if (r == 0) {
-                return n;
+            if (r != 0) {
+                return r;
             }
-            return r;
+            return n;
         }
         n = func_0203acf0(p, n);
     }
@@ -223,17 +242,13 @@ int func_0203aff4(int p, unsigned int v) {
 
 int func_0203b064(int p, int v) {
     unsigned int n = func_02012624(v) - 1;
-
-    // q[0] is at offset 0 from p+0x24. We calculate this first.
-    unsigned int q0 = *(unsigned int *)(p + 0x24);
-    // q[1] is at offset 4 bytes (sizeof(unsigned int)) from p+0x24.
-    unsigned int q1 = *(unsigned int *)(p + 0x28);
-
-    // Calculate x = (n + q0) & ~n
-    unsigned int x = (n + q0) & (~n);
-    unsigned int end = q1;
-
-    return x > end ? 0 : end - x;
+    unsigned int *q = (unsigned int *)(p + 0x24);
+    unsigned int x = (n + q[0]) & ~n;
+    unsigned int end = q[1];
+    if (x > end) {
+        return 0;
+    }
+    return end - x;
 }
 
 
@@ -259,35 +274,30 @@ void func_0203b0e4(int p, int size, int count) {
 void func_0203b12c(void) { func_0203af18(); }
 
 int func_0203b138(unsigned int p, unsigned int size) {
-    unsigned int end = (p + size) & ~3u;
+    unsigned int end = (size + p) & ~3u;
     unsigned int start = (p + 3) & ~3u;
-    unsigned int available;
-    if (start <= end) {
-        available = end - start;
-        if (available < 0x30) return 0;
-        return func_0203b2c8();
+    if (start > end || end - start < 0x30) {
+        return 0;
     }
-    return 0;
+    return func_0203b2c8();
 }
 
 int func_0203b184(int p) {
     int *base = (int *)(p + 0x24);
-    int node = base[2];
+    int *node = (int *)base[2];
     if (node != 0) {
         do {
-            *(int *)(node + 8) = *(int *)(p + 0x1c);
-            node = *(int *)(node + 0xc);
+            node[2] = *(int *)(p + 0x1c);
+            node = (int *)node[3];
         } while (node != 0);
     }
     base[1] = *(int *)(p + 0x1c);
-    return 0;
 }
 
 int func_0203b1b4(int p) {
-    int *base = (int *)(p + 0x24);
-    int value = *(int *)(p + 0x18);
-    *base = value;
-    *(volatile int *)(p + 0x2c) = 0;
+    int *q = (int *)(p + 0x24);
+    *q = *(int *)(p + 0x18);
+    q[2] = 0;
     return 0;
 }
 
@@ -298,8 +308,8 @@ int func_0203b1cc(int p, int a, int n) {
     unsigned int gap;
     if (x < *(unsigned int *)p) return 0;
     gap = top - x;
-    mode = (*(unsigned int *)(p - 4) & 0xff00) >> 8;
-    if (mode & 1) {
+    mode = (*(unsigned int *)(p - 4) & 0xff) << 16;
+    if (mode & 0x10000) {
         func_02004444(0, x, gap);
     }
     *(unsigned int *)(p + 4) = x;
@@ -311,14 +321,14 @@ int func_0203b248(int *p, int size, int count) {
     unsigned int aligned = ~((unsigned int)(count - 1)) & ((unsigned int)(count - 1) + old);
     unsigned int end = aligned + (unsigned int)size;
     unsigned int top = p[1];
-    unsigned int flags;
     unsigned int gap;
+    unsigned short flags;
     if (end > top) return 0;
     gap = end - old;
-    flags = (*(unsigned int *)(p - 1) & 0xff) << 24;
-    flags = flags >> 16;
-    if (flags & 1) {
-        int zero = 0;
+    flags = (unsigned short)(*(unsigned int *)(p - 1));
+    flags = (unsigned short)(flags & 0xff);
+    if ((flags & 1) != 0) {
+        volatile int zero = 0;
         func_02004444(zero, old, gap);
     }
     p[0] = end;
@@ -326,11 +336,42 @@ int func_0203b248(int *p, int size, int count) {
 }
 
 int func_0203b2c8(int p, int a, int b) {
-    int *base = (int *)(p + 0x24);
-    func_0203af34(p, 0x46524d48, base + 3, a, b);
-    *base = *(int *)(p + 0x18);
-    *(base + 1) = *(int *)(p + 0x1c);
-    *(base + 2) = 0;
+    int base;
+    base = p + 0x24;
+    func_0203af34(p, 0x46524d48, base + 0xc, a, b);
+    *(int *)(base + 0) = *(int *)(p + 0x18);
+    *(int *)(base + 4) = *(int *)(p + 0x1c);
+    *(int *)(base + 8) = 0;
     return p;
+}
+
+extern u32 data_020919cc;
+extern u32 data_020919d0[4];
+void func_0203b318(u8 *param_1, u8 *param_2, u32 param_3)
+{
+    u8 bVar6;
+    u8 bVar7;
+    u8 bVar3;
+    u16 uVar2;
+    u8 uVar8;
+
+    uVar2 = *(u16 *)param_1;
+    bVar6 = param_1[4];
+    bVar3 = param_1[2];
+    bVar7 = param_1[5];
+    *(u32 *)(param_2 + 0x90) = param_1[3];
+    uVar8 = bVar6 & 0xf;
+    if (uVar8 == 3) {
+        *(u16 *)(param_2 + 0x68) = uVar2;
+    }
+    if (bVar3 != 0) {
+        *(u32 *)(param_2 + 0x18) = bVar3;
+    }
+    *(u32 *)(param_2 + 0x4c) = 0xffffffff;
+    *(u16 *)(param_2 + 0x58) = 0;
+    if (bVar6 != 4) {
+        *(u16 *)(param_2 + 0x58) = 0;
+    }
+    (void)param_3;
 }
 

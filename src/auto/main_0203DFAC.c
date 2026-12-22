@@ -3,12 +3,18 @@
 #include "common.h"
 extern void func_0203daec(void);
 extern u32 data_020939f8;
+extern u32 data_020939f0;
 extern void func_0203db3c(void);
 extern volatile u32 *data_027c0000;
 extern u32 data_020939e8;
 extern u32 data_020919cc;
 extern u8 data_020919d0[];
 extern u16 data_02047340;
+extern u32 data_020952bc;
+extern u32 data_020952d0;
+extern u32 data_020952b0;
+extern void func_0203d8a0(void);
+extern void func_02003a44(u32, u32);
 void func_0203e0e4(int index,int a1,int a2,int a3,int a4,int a5);
 
 extern u32 data_02046bd8[];
@@ -81,10 +87,11 @@ void func_0203e17c(void) {
 }
 
 void func_0203e298(void) {
-    extern u16 data_020939fc;
-    u16 i = *(u16 *)&data_020939fc;
+    extern s32 data_020939fc;
+    s32 i = data_020939fc;
     while (i < 16) {
-        func_0203e2fc(i++);
+        func_0203e2fc(i);
+        i++;
     }
 }
 
@@ -115,7 +122,23 @@ void func_0203e35c(int a, int b, int c) {
     func_02038c1c(&data_02093a14[a * 2], func_0203dd98(b, c));
 }
 
-void func_0203e38c(void){volatile u32 pad;if(data_020939f8!=0)data_020939e8=func_0203a500();(void)pad;}
+volatile short func_0203e38c(void)
+{
+  volatile u32 pad;
+  if (data_020939f8 == 0)
+  {
+    return;
+  }
+  data_020939e8 = func_0203a500();
+}
+
+volatile unsigned long func_0203e3cc(int arg)
+{
+  if ((data_020939f8 != 0) & 0xFFFFFFFFFFFFFFFFu)
+  {
+    data_020939e8 = func_0203a5a8();
+  }
+}
 
 int func_0203e40c(void) {
     extern u32 data_020939f8;
@@ -123,14 +146,19 @@ int func_0203e40c(void) {
     return func_0203a030(data_020939f8);
 }
 
-void func_0203e444(u32 a1) {
-    u32 temp = 0;
-    if (a1 > 100) {
-        temp = 1;
-    } else {
-        temp = 0;
+void func_0203e444(void) {
+    int i;
+    for (i = 0; i < 16; i++) {
+        func_0203e2fc(i);
     }
-    data_020939f8 = temp;
+    func_020384b0();
+    func_02038508();
+    VBlankIntrWait();
+    if (data_020939f0) {
+        func_0203a0d0();
+    }
+    func_0203a17c(data_020939f0);
+    data_020939f8 = 0;
 }
 
 extern u8 data_02093ad4[136];
@@ -175,14 +203,88 @@ void func_0203e4a8(int a, int b, int c, int d, int e, int f) {
         p[12] = 0;
         p += 13;
     }
-    p = (u32 *)data_02093b5c;
+    ((u32 *)data_02093b5c)[6] = 1;
+    ((u32 *)data_02093b5c)[32] = 1;
+    ((u32 *)data_02093b5c)[19] = 1;
+    ((u32 *)data_02093b5c)[45] = 1;
     data_020939f0 = 1;
-    p[6] = 1;
-    p[32] = 1;
-    p[19] = 1;
-    p[45] = 1;
+}
+
+void func_0203e620(void) {
+    if (data_020952bc != 0) {
+        func_0203d8a0();
+        func_0203e444();
+    }
+    if (data_020952d0 != 0) {
+        func_02003a44(0, 0xffffffff);
+    }
+    if (data_020952b0 != 0) {
+        func_02003a44(0, 0xffffffff);
+    }
+    data_020952bc = 0;
+}
+
+extern u32 data_020952b4;
+extern u32 data_020952a4;
+extern u32 data_020952d4;
+void func_0203d644(u32 value);
+void func_0203e69c(void) {
+    u32 limit;
+    u32 flag;
+    flag = data_020952b4;
+    if (flag == 0) {
+        limit = data_020952a4;
+    } else {
+        limit = (data_020952a4 >> 4) * 0xe;
+    }
+    if (data_020952d4 < limit) {
+        data_020952d4++;
+    } else if (data_020952d4 > limit) {
+        data_020952d4--;
+    }
+    if (data_020952bc != 0) {
+        func_0203d644(data_020952d4);
+    }
+}
+
+void func_0203e734(u32 param_1) {
+    extern u32 data_020952bc;
+    extern u32 data_020952d0;
+    extern u32 data_020952c0;
+    extern void func_0203e808(u32);
+    extern void func_0203d888(u32);
+    extern u32 func_0203e40c(void);
+    if (param_1 > 9) {
+        param_1 = 0;
+    }
+    func_0203e808(param_1);
+    if (data_020952bc != 0) {
+        func_0203d888(data_020952d0);
+        data_020952c0 = func_0203e40c();
+    }
+}
+
+extern u32 data_020952bc;
+extern void func_0203c7a4(void);
+extern void func_0203e298(void);
+void func_0203e790(void)
+{
+    if (data_020952bc != 0) {
+        func_0203c7a4();
+        func_0203e298();
+    }
+}
+
+void func_0203e7c8(void)
+{
+    extern unsigned int data_020952bc, data_020952d0;
+    extern void func_0203d888(unsigned int);
+    if (data_020952bc != 0) {
+        func_0203d888(data_020952d0);
+    }
 }
 
     
 
     
+extern u32 data_020939f0;

@@ -6,7 +6,7 @@ extern void func_02035a30(s32);
 extern void func_02035a54(u32);
 extern s32 func_0200b0f0(const void *);
 extern s32 func_02034e7c(s32);
-extern u8 func_02035038[];
+void func_02035038(u16 *param_1);
 extern u16 data_0208e5ac;
 extern u16 data_0208e5b0;
 extern u8 data_0208e5e0[64];
@@ -28,18 +28,21 @@ extern u8 data_0208f0e0[5888];
 extern s32 func_0200a55c(const void *, s32);
 extern s32 func_020364f4(s32);
 extern s32 data_020907f0[3];
-s32 func_02034f30(s32 param_1) {
-    s32 iVar1;
-    
-    if (param_1 == 0x18) {
-        func_02035a30(param_1);
+s32 func_02034f30(void)
+{
+    s32 r;
+    data_0208e5ac = 0;
+    data_0208e5b0 = 0x65;
+    func_02035a54(3);
+    r = func_02034e7c(1);
+    if (r == 0x18) {
+        func_02035a30(0x18);
         func_02035a54(9);
-    } else {
-        param_1 = 0x18;
-        func_02035a30(param_1);
-        func_02035a54(9);
+        return 0;
     }
-
+    if (r == 2) return 1;
+    func_02035a30(r);
+    func_02035a54(9);
     return 0;
 }
 
@@ -55,6 +58,15 @@ void func_02034fec(u32 value) { *(u32 *)(data_0208e5e0 + 8) = value; }
 void func_02034ffc(u16 *ptr) {
     if (*((u16*)((u8*)ptr + 2)) != 0) func_02035a54(10);
     else func_02035a54(0);
+}
+
+void func_02035038(u16 *param_1) {
+    if (param_1[1] != 0) {
+        func_02035a54(9);
+        func_02035a30(param_1[1]);
+        return;
+    }
+    func_02035a54(1);
 }
 
 s32 func_02035074(void) {
@@ -87,24 +99,17 @@ s32 func_020350f0(void) {
     return 0;
 }
 
-s32 func_0203513c(s32 param_1) {
-    s32 local_var;
-
-    // ldrh r0, [r0, #0x2] -> check if value at offset 2 is non-zero
-    if (*((u16*)(param_1 + 2)) != 0) {
-        func_02035a30(0);
+void func_0203513c(u8 *param_1)
+{
+    u16 val = *((u16 *)(param_1 + 2));
+    if (val != 0) {
+        func_02035a30(val);
         func_0203495c();
-        return 0;
+        return;
     }
-
-    // Second block of logic
-    local_var = func_020350f0();
-    if (local_var == 0) {
-        func_02035a54(9);
-        return 0;
-    }
-
-    return 0;
+    if (func_020350f0())
+        return;
+    func_02035a54(9);
 }
 
 extern s32 func_0200b24c(const void *);
@@ -148,6 +153,7 @@ s32 func_0203526c(void) {
     return 0;
 }
 
+int func_0203526c(void);
 void func_020352a8(u16 *arg)
 {
   u16 v = arg[1];
@@ -182,7 +188,7 @@ s32 func_02035384(void) {
 
 void func_020353c0(u16 *arg) {
     if (arg[1] == 0) return;
-    func_02035a30(0);
+    func_02035a30(arg[1]);
     func_02035a54(9);
 }
 
@@ -224,16 +230,16 @@ void func_02035440(int param_1) {
     }
 }
 
-s32 func_02035568(void) { 
-    s32 result; 
-    u32 value; 
-    if ((u32)(data_0208e5d4-4) <= 2) return 1; 
-    func_02035a54(4); 
-    value = data_0208e5d8; 
-    result = ((s32 (*)(const void *, u32, u32, const void *, u32, u32))func_0200b5ec)(
-        func_02035440, data_0208e5d0, data_0208e5c0, (const void *)data_0208e5bc, value & 0xffff, 1); 
-    if(result == 2) return 1; 
-    func_02035a30(result); 
+s32 func_02035568(void) {
+    s32 result;
+    u32 value;
+    if ((u32)(data_0208e5d4 - 4) <= 2) return 1;
+    func_02035a54(4);
+    value = data_0208e5d8;
+    result = ((s32 (*)(const void *, u32, u32, u32, u32, u32))func_0200b5ec)(
+        func_02035440, data_0208e5bc, (u16)data_0208e5c0, data_0208e5d0, (u16)value, 1);
+    if (result == 2) return 1;
+    func_02035a30(result);
     return 0;
 }
 
@@ -250,7 +256,18 @@ success:
     return 1;
 }
 
-void func_02035800(u16 *arg){u16 v=arg[1];if(v){func_02035a30(v);func_02035a54(9);return;}if(func_02035780()!=0)return;func_02035a54(9);}
+void func_02035800(u16 *arg) {
+    u16 v = arg[1];
+    if (v != 0) {
+        func_02035a30(v);
+        func_02035a54(9);
+        return;
+    }
+    if (func_02035780() != 0) {
+        return;
+    }
+    func_02035a54(9);
+}
 
 s32 func_02035854(void) {
     s32 result;
@@ -295,7 +312,20 @@ s32 func_02035980(void) {
     return 0;
 }
 
-s32 func_020359c4(void) { s32 r; r = func_0200a55c(data_0208f0e0, 2); if (r != 0) { func_02035a30(r); return 0; } func_02035a54(3); if (func_02035980() != 0) return 1; func_02035a54(10); return 0; }
+s32 func_020359c4(void) {
+    s32 r;
+    r = func_0200a55c(data_0208f0e0, 2);
+    if (r != 0) {
+        func_02035a30(r);
+        return 0;
+    }
+    func_02035a54(3);
+    if (func_02035980() != 0) {
+        return 1;
+    }
+    func_02035a54(10);
+    return 0;
+}
 
 void func_02035a30(int param) { extern u32 data_0208e5d4; extern u32 data_0208e5c4; if ((u32)(data_0208e5d4-9)>1) data_0208e5c4=param; }
 
@@ -308,23 +338,21 @@ extern unsigned int * _L_02035bec;
 void func_02035b54(u8 *text, s32 row) {
     s16 count = 0;
     s16 col;
-    u8 first = *text;
     u8 *s = text + 1;
     u16 *buffer;
-    if (first != 0) {
+    if (*text != 0) {
         do {
             count++;
             if (count > 12) break;
         } while (*s++ != 0);
     }
     col = 16 - (count >> 1);
-    if (first == 0) return;
+    if (*text == 0) return;
     buffer = (u16 *)data_02073100;
     do {
-        buffer[col + (row << 5)] = *text + 0x40 | 0xe000;
+        buffer[col + row * 32] = *text + 0x40 | 0xe000;
         col++;
-        text++;
-    } while (*text != 0);
+    } while (*++text != 0);
 }
 
 extern u8 data_0208f0e0[5888];

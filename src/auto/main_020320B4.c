@@ -22,6 +22,11 @@ extern u16 data_0208af20;
 extern void func_02001204();
 extern void func_0201ab78();
 
+typedef struct {
+    u32 a;
+    u16 *b;
+} Ent;
+
 void func_020320b4(void) {
  register u32 pad=0;
  data_0208af2c=func_02032d18(0xd5,0); data_0208af28=func_02032d18(0xd6,0);
@@ -50,6 +55,55 @@ void func_020321d0(u8 *p) {
   data_0208aefc=1; func_02001204(55,63,0); data_0208af30=data_0208af5c;
  }
  func_0201ab78(p);
+}
+
+void func_02032280(u8 *p)
+{
+  u16 i;
+  unsigned char new_var;
+  for (i = 0; i < data_0208af60; i++)
+  {
+    new_var = data_0208af2c;
+    if ((*((u32 *) (p + 0x50))) == new_var)
+    {
+      func_0201980c(i, *((u16 *) (((u32 *) (((u8 *) data_0208af80) + (i * 8)))[1] + 2)), 0x19);
+    }
+    if ((*((u32 *) (p + 0x50))) == data_0208af28)
+    {
+      func_0201980c(i, *((u16 *) (((u32 *) (((u8 *) data_0208af80) + (i * 8)))[1] + 4)), 0x19);
+    }
+    if ((*((u32 *) (p + 0x50))) == data_0208af24)
+    {
+      func_0201980c(i, *((u16 *) (((u32 *) (((u8 *) data_0208af80) + (i * 8)))[1] + 6)), 0x19);
+    }
+    if ((*((u32 *) (p + 0x50))) == data_0208af4c)
+    {
+      func_0201980c(i, *((u16 *) (((u32 *) (((u8 *) data_0208af80) + (i * 8)))[1] + 8)), 0x19);
+    }
+    if ((*((u32 *) (p + 0x50))) == data_0208af1c)
+    {
+      func_0201980c(i, *((u16 *) (((u32 *) (((u8 *) data_0208af80) + (i * 8)))[1] + 10)), 0x19);
+    }
+    if ((*((u32 *) (p + 0x50))) == data_0208af54)
+    {
+      func_0201980c(i, *((u16 *) (((u32 *) (((u8 *) data_0208af80) + (i * 8)))[1] + 12)), 0x19);
+    }
+    else
+      if ((*((u32 *) (p + 0x50))) == data_0208af18)
+    {
+      func_0201980c(i, *((u16 *) ((u32 *) (((u8 *) data_0208af80) + (i * 8)))[1]), 0x19);
+      if (1)
+      {
+      }
+    }
+    i = new_var;
+  }
+
+  if ((*((u32 *) (p + 0x50))) == data_0208af18)
+  {
+    new_var = 0;
+    func_0201980c(data_0208af78[new_var], *((u16 *) data_0208af78[1]), 0x19);
+  }
 }
 
 void func_020329f8(void) { return; }

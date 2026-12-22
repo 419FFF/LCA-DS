@@ -1,5 +1,6 @@
 /* 36 functions from 0x02039A94 to 0x0203AA84 (main), found by ds-decomp. */
 #include "common.h"
+typedef struct { u32 lo; u32 hi; } DecompPair8;
 typedef struct { void *first; u16 ids[4]; } Func0203a500Item;
 void func_0203a270(u32 a, u32 b, u32 c, u32 d);
 
@@ -10,6 +11,9 @@ extern void func_020054a4(u32);
 
 extern u32 data_02091478;
 extern u32 data_0209147c[3];
+extern u32 data_02091488[3];
+extern void func_02006e4c(void *);
+extern u32 func_0203acf0(void *, u32);
 extern u32 func_02003ffc(void);
 extern void func_02004010(u32);
 extern void func_0203ae54(void *, u32);
@@ -70,6 +74,32 @@ u32 func_02039c24(void) { return data_02091478; }
 
 unsigned int func_02039c34(unsigned int v) { extern unsigned int data_02091478; unsigned int old=data_02091478; data_02091478=v; return old; }
 
+void func_02039c4c(u8 *obj, u32 base)
+{
+    u32 i;
+    u32 off;
+    u8 *cur;
+    u8 *e;
+    func_02004458(base, obj, 0x30);
+    *(u32 *)(obj + 0x84) = *(u32 *)(obj + 0x18) ? base + *(u32 *)(obj + 0x18) : 0;
+    *(u32 *)(obj + 0x7c) = *(u32 *)(obj + 0x20) ? base + *(u32 *)(obj + 0x20) : 0;
+    *(u32 *)(obj + 0x80) = *(u32 *)(obj + 0x10) ? base + *(u32 *)(obj + 0x10) : 0;
+    cur = *(u8 **)(obj + 0x7c);
+    i = 0;
+    off = 0;
+    while (i < *(u32 *)(cur + 8)) {
+        u32 val;
+        e = cur + 0xc;
+        val = *(u32 *)(e + off);
+        e += off;
+        *(u32 *)(e + 8) = val ? base + val : 0;
+        cur = *(u8 **)(obj + 0x7c);
+        i++;
+        off += 16;
+    }
+    *(u32 *)&data_02091478 = (u32)obj;
+}
+
 extern void *func_0203a060(u32 *, u32, u32, u32, u32);
 extern void func_02039998(void);
 extern void func_0203998c(void);
@@ -127,18 +157,15 @@ void func_02039ef0(void *a, void *b, int c, void *d) {
     extern unsigned int data_02091478;
     extern void func_02006fc4(void *);
     extern void func_020071f4(void *);
-    extern void func_02006ee8(void *,unsigned int,unsigned int);
+    extern void func_02006ee8(void *, DecompPair8);
     extern void func_02006d90(void *,void *,int);
     extern void func_02039d10(void *,int,void *);
-    u32 *pair;
-    *(unsigned int *)((char *)a+0x84)=0;
-    *(unsigned int *)((char *)a+0x7c)=0;
-    pair=(u32 *)((char *)a+0x80);
-    *pair=0;
+    ((u32 *)a)[0x21] = 0;
+    ((u32 *)a)[0x1f] = 0;
+    ((u32 *)a)[0x20] = 0;
     func_02006fc4((char *)a+0x74);
     func_020071f4((char *)a+0x30);
-    pair=(u32 *)((char *)a+0x74);
-    func_02006ee8((char *)a+0x30,pair[0],pair[1]);
+    func_02006ee8((char *)a+0x30, *(DecompPair8 *)((char *)a+0x74));
     func_02006d90((char *)a+0x30,a,0x30);
     if(c) func_02039d10(a,c,d);
     data_02091478=(unsigned int)a;
@@ -149,10 +176,10 @@ void func_02039f6c(void) { extern unsigned int func_02004da8(void); extern void 
 int func_02039f90(u32 *p) { extern void *func_0203b0e4(u32,int,int); extern void func_0203a020(void *); extern void func_0203ae54(void *,void *); void *r=func_0203b0e4(*p,20,4); if(!r) return 0; func_0203a020(r); func_0203ae54(p+1,r); return 1; }
 
 int func_02039fe0(u32 *p, u32 value) {
-    extern void func_0203af00(void *,int);
+    extern void func_0203af00(void *, int);
 
-    func_0203af00((u8 *)p+4,0xc);
-    p[0]=value;
+    func_0203af00((u8 *)p + 4, 0xc);
+    p[0] = value;
     return func_02039f90(p) != 0;
 }
 
@@ -192,10 +219,11 @@ void func_0203a0d0(u32 *p) {
 }
 
 void func_0203a17c(u32 *p) {
+    extern void func_0203a0d0(void *);
     extern void func_0203b12c(u32);
 
     func_0203a0d0(p);
-    func_0203b12c(*p);
+    func_0203b12c(p[0]);
 }
 
 u32 func_0203a198(u32 start, u32 size) {
@@ -239,7 +267,7 @@ void func_0203a2ac(u32 a, u32 b, u32 c, u32 d) {
     func_020048f0(a, a + b);
 }
 
-static void func_0203a2e0(u32 a,u32 b,u32 c) {
+void func_0203a2e0(u32 a,u32 b,u32 c) {
     extern int func_02003ffc(u32);
     extern int func_02039c34(u32);
     extern int func_020399c0(u32);
@@ -409,32 +437,44 @@ static void func_0203a8ac(u32 param_1)
   func_02039110();
 }
 
-void func_0203a9d8(void *param_1){
-extern void func_02003440(void*);
-extern void func_02039080(void*);
-extern void func_0203a8fc(void*);
-extern void func_020033cc(void*);
-extern u32 data_02091494[5];
-u32 flag;
-func_02003440(data_02091494);
-flag=*(u32*)((u8*)param_1+0x108);
-if(((s32)(flag<<30)>>31)!=0){
-func_02039080(param_1);
-func_0203a8fc(param_1);
-}
-func_020033cc(data_02091494);
+static void func_0203a9d8(void *param_1)
+{
+  extern void func_02003440(void *);
+  extern void func_02039080(void *);
+  extern void func_0203a8fc(void *);
+  extern void func_020033cc(void *);
+  extern u32 data_02091494[5];
+  u32 flag;
+  func_02003440(data_02091494);
+  flag = *((u32 *) (((u8 *) param_1) + 0x108));
+  if ((((s32) (flag << 30)) >> 31) != 0)
+  {
+    func_02039080(param_1);
+  }
+  func_0203a8fc(param_1);
+  func_020033cc(data_02091494);
 }
 
-static void func_0203aa1c(void *param_1,u32 param_2){
-    extern void func_0203a9d8(void*);
-    extern void func_0203ac8c(char*,u32);
-    u32 value=*(u32*)((char*)param_1+0x108);
-    u32 arg=param_2;
-    if(((s32)(value<<30)>>31)!=0){func_0203a9d8(param_1);return;}
-    if(arg==0){func_0203a9d8(param_1);return;}
-    func_0203ac8c((char*)param_1+0xe0,0);
-    {u32 *p=(u32*)((char*)param_1+0x108);
-    *p|=8;}
-    *(u32*)((char*)param_1+0x130)=0;
+static void func_0203aa1c(void *param_1, u32 param_2)
+{
+  extern void func_0203a9d8(void *);
+  extern void func_0203ac8c(char *, u32);
+  unsigned char value = *((u32 *) (((char *) param_1) + 0x108));
+  if ((((s32) (value << 30)) >> 31) != 0)
+  {
+    func_0203a9d8(param_1);
+    return;
+  }
+  if (param_2 == 0)
+  {
+    func_0203a9d8(param_1);
+    return;
+  }
+  func_0203ac8c(((char *) param_1) + 0xe0, 0);
+  {
+    u32 *p = (u32 *) (((char *) param_1) + 0x108);
+    *p |= 8;
+  }
+  *((u32 *) (((char *) param_1) + 0x130)) = 0;
 }
 

@@ -57,7 +57,12 @@ void func_02020194(u8 *p) {
     func_02033908((u32)data_02078e18 + 0xe4, p[2]);
 }
 
-void func_020201e8(u8 *arg) { u32 out[5]; u32 value=*(u32 *)(*(u32 *)data_0208b28c+(*arg)*4); func_02012a1c(out,(u32)&data_020478a4,value); func_02033af0(out); }
+void func_020201e8(u8 *arg) {
+    u32 out[5];
+    u32 value = ((u32 *)*(u32 *)&data_0208b28c)[*arg];
+    func_02012a1c(out, (u32)&data_020478a4, value);
+    func_02033af0(out);
+}
 
 extern u32 data_02078e18;
 extern u32 data_0208b28c;
@@ -75,26 +80,25 @@ extern u32 func_02034638(u32, u32);
 extern void func_0201980c(u32, u32, u32);
 void func_0201fe64(u8 *p) {
     u8 *g = *(u8 **)&data_0208b288;
+    u32 type = *(u8 *)(g + 0x158);
     u32 val = 0;
-    u32 type;
     if (*(u16 *)(g + 0x30) != 0) return;
-    type = *(u8 *)(g + 0x158);
     switch (p[0]) {
     case 0: val = p[1]; break;
-    case 1: val = (u16)*(u32 *)(data_02078e18 + 0x78); break;
-    case 2: val = (u16)*(u32 *)(data_02078e18 + 0x7c); break;
+    case 1: val = (u16)*(u32 *)(*(u8 **)&data_02078e18 + 0x78); break;
+    case 2: val = (u16)*(u32 *)(*(u8 **)&data_02078e18 + 0x7c); break;
     case 3: val = (u16)(*(u32 **)&data_0208b290)[p[1]]; break;
     }
     if (type == 0x68 && val == 0x5d) val = 0x24;
     *(u32 *)(*(u8 **)&data_0208b288 + 0x1a8) = func_02034638(type, val);
-    *(u32 *)(*(u8 **)&data_0208b288 + 0x1ac) = data_02078e18;
+    *(u32 *)(*(u8 **)&data_0208b288 + 0x1ac) = *(u32 *)&data_02078e18;
     *(u32 *)(*(u8 **)&data_0208b288 + 0xc) |= 8;
     if (*(u32 *)(*(u8 **)&data_0208b288 + 0x8) & 0x100) return;
-    switch (*(u8 *)(data_02078e18 + 0x13d)) {
-    case 0: func_0201980c(data_02078e18, 1, 0xf); break;
-    case 1: func_0201980c(data_02078e18, 0x14, 0xf); break;
-    case 2: func_0201980c(data_02078e18, 0x51, 0xf); break;
-    case 3: func_0201980c(data_02078e18, 0x6d, 0xf); break;
-    case 4: func_0201980c(data_02078e18, 0x78, 0xf); break;
+    switch (*(u8 *)(*(u8 **)&data_0208b294 + 0x13d)) {
+    case 0: func_0201980c(*(u32 *)&data_0208b294, 1, 0xf); break;
+    case 1: func_0201980c(*(u32 *)&data_0208b294, 0x14, 0xf); break;
+    case 2: func_0201980c(*(u32 *)&data_0208b294, 0x51, 0xf); break;
+    case 3: func_0201980c(*(u32 *)&data_0208b294, 0x6d, 0xf); break;
+    case 4: func_0201980c(*(u32 *)&data_0208b294, 0x78, 0xf); break;
     }
 }

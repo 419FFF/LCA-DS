@@ -1,6 +1,47 @@
 /* 25 functions from 0x0200A8A4 to 0x0200B890 (main), found by ds-decomp. */
 #include "common.h"
 
+int func_0200a9a8(void)
+{
+    u8 *p;
+    int zero;
+    u32 val;
+    p = (u8 *)func_0200a3a4();
+    if (func_0200a284(2, 7, 8) != 0) {
+        return 0;
+    }
+    func_02003514(*(u8 **)(p + 4) + 0x10, 4);
+    if (*(s32 *)(*(u8 **)(p + 4) + 0x10) == 1) {
+        return 0;
+    }
+    func_02003514(*(u8 **)(p + 4) + 0x184, 2);
+    zero = (*(u16 *)(*(u8 **)(p + 4) + 0x184) == 0);
+    func_02003514(*(u8 **)(p + 4) + 0x190, 2);
+    val = *(u16 *)(*(u8 **)(p + 4) + 0x190);
+    if (zero != 1) {
+        return ((val + 0x51) & ~0x1f) << 1;
+    }
+    func_02003514(*(u8 **)(p + 4) + 0xf4, 2);
+    return (((val + 0xc) * *(u16 *)(*(u8 **)(p + 4) + 0xf4)) + 0x29 & ~0x1f) << 1;
+}
+
+int func_0200aa94(void)
+{
+  int *p;
+  p = (int *)func_0200a3a4();
+  if (func_0200a284(2, 7, 8) != 0)
+  {
+    return 0;
+  }
+  func_02003514((void *)(*(u8 **)(p + 1) + 0x10), 4);
+  if (((int *)p[1])[4] == 1)
+  {
+    return 0;
+  }
+  func_02003514((void *)(p[1] + 0x18e), 4);
+  return (*(u16 *)(p[1] + 0x18e) + 0x1f) & ~0x1f;
+}
+
 int func_0200ab18(int param_1, int param_2, int param_3) {
     s32 iVar1;
     s32 iVar2;
@@ -122,8 +163,34 @@ int func_0200b4b4(int a, int b, unsigned int c, int d, unsigned short e, unsigne
     return rc;
 }
 
-int func_0200b5ec(int a, int b, unsigned int c, int d, unsigned short e, unsigned short f) {
-    return func_0200b4b4(a, b, c, d, e, f, 0, 0, 0, 0, 0);
+void func_0200b5ec(int a, int b, unsigned int c, int d, unsigned short e, unsigned short f) {
+    func_0200b4b4(a, b, c, d, e, f, 0, 0, 0, 0, 0);
+}
+
+s32 func_0200b62c(u8 *p, u32 mask, s32 sum, s32 n)
+{
+    s32 i;
+    u32 bit = 1;
+    for (i = 0; i < n; i++) {
+        if (mask & bit) {
+            sum += *(u16 *)(p + 0x810);
+        }
+        bit = (bit << 17) >> 16;
+    }
+    return sum;
+}
+
+s32 func_0200b670(u8 *param_1, u16 *param_2, u32 param_3) {
+    if (param_1 == NULL) {
+        return 0;
+    }
+    if (param_2 == NULL) {
+        return 0;
+    }
+    if ((param_2[1] & (1 << param_3)) == 0) {
+        return 0;
+    }
+    return func_0200b62c(param_1, param_2[0], (s32)(param_2 + 2), param_3);
 }
 
 void func_0200b6e0(u8 *buf, int flag) {
@@ -253,13 +320,13 @@ int func_0200ae84(int param_1) {
     
 int func_0200aecc(int param_1) {
     s32 iVar1;
-    
-    iVar1 = func_0200a284(param_1);
+
+    iVar1 = func_0200a284(1, 2);
     if (iVar1 != 0) {
         return iVar1;
     }
-    iVar1 = func_0200a4d0(param_1);
-    iVar1 = func_0200a3b4(0, iVar1);
+    iVar1 = func_0200a4d0(8, param_1);
+    iVar1 = func_0200a3b4(8, 0);
     if (iVar1 == 0) {
         return 2;
     }

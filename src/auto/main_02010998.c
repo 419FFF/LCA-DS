@@ -9,7 +9,7 @@ extern u32 data_02078784;
 extern u32 data_02078788[3];
 extern void func_020116ac();
 
-extern u32 func_02010998(void);
+extern void func_02010998(u16 *param_1);
 extern u32 data_02078758;
 void func_02011194(void) { u32 value=func_0200ab74(func_02010998); func_0200f544(0x80,value); value=func_0200c7ec(func_02010998,0xffff,0x28,5,0x28); func_0200f544(0x1d,value); }
 
@@ -78,7 +78,10 @@ void func_0201136c(u8 *base, u32 a, u32 b, u32 c, u32 d)
   u32 new_var;
   for (;;)
   {
- do { if (p >= end) { break; } func_02004078(); } while (0);
+    if (p < end) {
+    } else {
+      func_02004078();
+    }
     if (p[3] == 0)
     {
       p[0] = a;
@@ -254,8 +257,8 @@ u32 func_02011828(u8 *param_1, u32 param_2)
   {
     return 0;
   }
-  index = param_2 - 1;
   new_var2[0] = new_var2[1] * data_02078788[0];
+  index = param_2 - 1;
   func_02004588(param_1 + 3, (data_02078784 + (index * 0x20)) + new_var2[0]);
   *((u32 *) ((data_02078784 + 0x1E0) + (index * 4))) |= 1 << new_var2[1];
   if (!func_020117c8(param_2))

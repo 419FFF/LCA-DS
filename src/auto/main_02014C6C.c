@@ -24,9 +24,9 @@ u32 func_02014dd4(Pair_02014dd4 a, Pair_02014dd4 b) {
     return a.x;
 }
 u64 func_02014dfc(Pair_02014dd4 a, Pair_02014dd4 b) {
-    volatile Pair_02014dd4 *p = &a;
-    u32 t = p->y;
-    p->y = t & 0x7fffffff;
+    volatile u32 *q = (volatile u32 *)&a;
+    u32 t = q[1];
+    q[1] = t & 0x7fffffff;
     return *(volatile u64 *)&a;
 }
 

@@ -3,6 +3,7 @@
 
 typedef struct { int key; int val; } SortEnt;
 void func_02019f18(u8 *, u32, u32);
+void func_02019b74();
 
 extern void func_02001204(u32, u32, u32);
 extern void *func_0201a9cc(void *);
@@ -62,6 +63,70 @@ void func_02019a1c(void) {
         data_0208b554[i + 3].v = data_02078e34[i + 3];
     }
 }
+
+void func_02019f18(u8 *p1, u32 param_2, u32 param_3)
+{
+  int new_var3;
+  extern u16 data_02078dd4;
+  extern u16 data_02078dd8;
+  extern SortEnt *data_02078dfc;
+  extern u32 *data_0208b288;
+  u32 *param_1 = (u32 *) p1;
+  SortEnt *ents = (SortEnt *) param_2;
+  u8 *obj;
+  int new_var2;
+  int new_var;
+  u32 cnt;
+  u32 local;
+  u32 n;
+  u32 cv;
+  u16 i;
+  u16 *h;
+  i = 0;
+  if (param_3 == 0)
+  {
+    return;
+  }
+  do
+  {
+    obj = (u8 *) ents[i].val;
+    local = *((u32 *) (obj + 0xcc));
+    cnt = func_0202857c(&local);
+    func_02028554(&local);
+    func_02028554(&local);
+    while ((cnt--) != 0)
+    {
+      n = (*((u32 *) (obj + 0x68))) | func_0202857c(&local);
+      if ((data_02078dd8 > 0x400) || (data_02078dd4 > 0xf))
+      {
+        break;
+      }
+      *param_1 = n;
+      cv = func_02028568(&local);
+      new_var2 = (*((u32 *) (obj + 0xc))) - (*((u32 *) (((u8 *) data_0208b288) + 0x34)));
+      *param_1 = ((*param_1) & 0xfe00ffff) | (((new_var2 + cv) & 0x1ff) << 16);
+      cv = func_02028568(&local);
+      new_var3 = (*((u32 *) (obj + 0x10))) - (*((u32 *) (((u8 *) data_0208b288) + 0x38)));
+      *((u8 *) param_1) = (u8) (new_var3 + cv);
+      h = (u16 *) (param_1 + 1);
+      new_var = (obj[0x128] & 0xf) << 12;
+      *((u16 *) (param_1 + 1)) = ((*((u16 *) (param_1 + 1))) & (~0xf000)) | new_var;
+      *((u16 *) (param_1 + 1)) = ((*((u16 *) (param_1 + 1))) & (~0xc00)) | ((obj[0x122] & 3) << 10);
+      *h = ((~0x3ff) & (*h)) | (data_02078dd8 & 0x3ff);
+      n = func_02028554(&local);
+      param_1 += 2;
+      data_02078dfc[data_02078dd4].key = local;
+      *((u16 *) (&data_02078dfc[data_02078dd4].val)) = n;
+      local += n;
+      data_02078dd8 = data_02078dd8 + (((s32) n) >> 5);
+      data_02078dd4++;
+    }
+
+    i = (u16) (i + 1);
+  }
+  while (i < param_3);
+}
+
 void func_0201a114(void) {
     extern u16 data_02078dec;
     extern SortEnt *data_02078df8;
@@ -101,9 +166,10 @@ void func_02019930(void *a, u32 index) {
     *(u32 *)((u8 *)a + 0xcc) = arraybase[index] + (u32)offsets;
 }
 u32 func_02019954(void *p, u32 index) {
-    register unsigned int base = *(unsigned int *)&data_0208b288;
-    *(unsigned char *)(p + 0x58) = (unsigned char)index;
-    return *(u32*)(base + 0x184) + *(u32*)((*(u32*)(base + 0)) + ((index << 2)));
+    u32 *obj;
+    *(u32 *)((u8 *)p + 0x58) = index;
+    obj = data_0208b288;
+    return obj[0x178 / 4] + ((u32 *)obj[0x184 / 4])[index];
 }
 extern void func_02001204(u32, u32, u32);
 extern void *func_0201a9cc(void *);
@@ -113,6 +179,80 @@ extern void func_02033a50(void *, u32);
 static const u32 data_02046518[] = { 0xFFFFFFFF, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
 static const u16 data_020464e8[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 extern u32 func_0201af50(u8 *);
+void func_020192e8(int param_1)
+{
+    u8 *p = (u8 *)param_1;
+    u32 *q;
+    u32 r;
+
+    *(u32 *)(p + 0x14) += *(u32 *)(p + 0x2c);
+    *(u32 *)(p + 0x18) += *(u32 *)(p + 0x30);
+    *(u32 *)(p + 0x1c) += *(u32 *)(p + 0x34);
+    if (*(u32 *)(p + 0xa0) != 0 && (*(u32 *)(p + 0x64) & 0x2000000) != 0) {
+        q = *(u32 **)(p + 0xa0);
+        *(u32 *)(p + 0x14) += q[0x2c / 4];
+        *(u32 *)(p + 0x18) += q[0x30 / 4];
+        *(u32 *)(p + 0x1c) += q[0x34 / 4];
+    }
+    if (*(u32 *)(p + 0x20) == *(u32 *)(p + 0x14) &&
+        *(u32 *)(p + 0x24) == *(u32 *)(p + 0x18) &&
+        *(u32 *)(p + 0x28) == *(u32 *)(p + 0x1c) &&
+        (*(u32 *)(p + 0x64) & 0x2000000) == 0 && p[0x139] == 0) {
+        p[0x131] = 0;
+        p[0x139] = 0;
+        return;
+    }
+    if (*(u32 *)(p + 0xd0) == 0) {
+        *(u32 *)(p + 0x20) = *(u32 *)(p + 0x14);
+        *(u32 *)(p + 0x24) = *(u32 *)(p + 0x18);
+        *(u32 *)(p + 0x28) = *(u32 *)(p + 0x1c);
+    } else {
+        func_02027960(param_1, param_1 + 0x20, param_1 + 0x14, *(u32 *)(p + 0xbc) + 0x10);
+    }
+    if (p[0x12f] == 0 && (*(u32 *)(p + 0x64) & 0x10000) != 0 && *(u32 *)(p + 0xd0) != 0) {
+        func_02016738(*(u32 *)(p + 0x30));
+        func_02015da0(0, 0, 0, 0);
+        *(u32 *)(p + 0x30) = func_0201633c();
+    }
+    if ((*(u32 *)(p + 0x64) & 0x2000000) != 0) {
+        r = *(s32 *)(p + 0x2c) / 2;
+        *(s32 *)(p + 0x2c) = r + r / 2;
+        r = *(s32 *)(p + 0x34) / 2;
+        *(s32 *)(p + 0x34) = r + r / 2;
+    }
+    if (*(u32 *)data_0208b288 == 0) {
+        return;
+    }
+    if (p[0x12f] == 0) return;
+    if (*(u32 *)(p + 0x60) != 0) return;
+    r = *(u32 *)(p + 0x64);
+    if ((r & 0x10000000) == 0) {
+        if ((r & 2) != 0) return;
+        if (*(u32 *)(p + 0xd0) != 0) {
+            if ((r & 0x2000000) == 0) {
+                func_0201adfc(param_1);
+            }
+        }
+        *(u32 *)(p + 0x64) = r | 2;
+    }
+}
+
+void func_0201962c(int param_1)
+{
+    extern u32 data_02078e18;
+    u32 old;
+    void *p;
+    u32 r;
+
+    func_02001204(0x22, 0x3f, 0);
+    p = func_0201a9cc((void *)(param_1 + 0x20));
+    old = data_02078e18;
+    data_02078e18 = (u32)p;
+    r = func_02019954(p, 0x47);
+    func_02033a50((u8 *)p + 0xe4, r);
+    data_02078e18 = old;
+}
+
 void func_0201968c(u8 *p) {
     u8 *q = *(u8 **)(p + 0xd0);
     u8 old = (*(u16 *)(p + 0x102)) >> 8;

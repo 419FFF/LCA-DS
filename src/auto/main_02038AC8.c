@@ -67,12 +67,13 @@ extern u8 data_02090b14[];
 extern u8 data_02090b08[];
 extern u8 data_020912e0[];
 void func_02038c50(void *arg) {
-    register u8 *p = data_02090ea0;
-    int i = 0;
-    while (i < 16) {
-        if (p[0x2c]) func_02038a2c(p, arg);
-        p += 0x44;
-        i++;
+    u8 *p;
+    int i;
+    p = (u8 *)data_02090ea0;
+    for (i = 0; i < 16; i++, p += 0x44) {
+        if (p[0x2c]) {
+            func_02038a2c(p, arg);
+        }
     }
 }
 
@@ -84,8 +85,9 @@ void *func_02038784(void);
 int func_02038ca4(int a, void *b, int c) {
     void *x;
     u32 y;
+    u32 pad[2];
 
-    x = func_0203a060(b, (u8*)c + 0x14, func_02038784, 0, 0);
+          x = (void *)func_0203a060(b, (u8*)c + 0x14, func_02038784, 0, 0);
     if (!x) return 0;
 
     *(u32*)((u8*)x + 0xc) = 0;
@@ -106,15 +108,45 @@ void func_02038d44(int i, u32 v) {
     *(u32 *)(data_02090b38 + i * 0x1c) = v & 0xffff;
 }
 
+extern s16 data_0203fd20[];
+u32 func_020053fc(void);
+int func_02004d6c(u32);
+void func_02004b74(u32, int);
+void func_020387e0(void *);
+void func_0203ac30(void *);
+int func_0203ac50(void *);
+int func_0203ac18(void *);
 void func_02038d64(void) {
-    u32 *entry;
-    u32 count;
-    
-    entry = *(u32**)data_02090b14;
-    if (entry != 0) {
-        count = func_020053fc(entry);
-        if (count == 0) return;
-    }
+    u32 mask = func_020053fc();
+    u8 *cur = (u8 *)func_0203acf0(data_02090b14, 0);
+    u8 *next;
+    int one = 1;
+    int zero = 0;
+    if (cur == 0) return;
+    do {
+        s32 vol;
+        next = (u8 *)func_0203acf0(data_02090b14, (int)cur);
+        if (cur[0x2d] == 0) {
+            if (func_02004d6c(*(u32 *)(cur + 0x30)) != 0) cur[0x2d] = one;
+        }
+        if (cur[0x2d] != 0 && (mask & (one << cur[0x3c])) == 0) {
+            func_020387e0(cur);
+        } else {
+            s16 a, b;
+            func_0203ac30(cur + 0x1c);
+            a = data_0203fd20[cur[0x41]];
+            b = data_0203fd20[cur[0x40]];
+            vol = b + a + data_0203fd20[func_0203ac50(cur + 0x1c) >> 8];
+            if (vol < -723) vol = -723;
+            else if (vol > 0) vol = zero;
+            if (vol != *(s16 *)(cur + 0x3e)) {
+                func_02004b74(cur[0x3c], vol);
+                *(s16 *)(cur + 0x3e) = vol;
+            }
+            if (cur[0x2c] == 2 && func_0203ac18(cur + 0x1c) != 0) func_020388ec(cur);
+        }
+        cur = next;
+    } while (cur != 0);
 }
 
 void func_02038ea8(void) {
@@ -136,20 +168,20 @@ void func_02038ea8(void) {
 }
 
 void func_02038f50(u8 *p) {
+    u32 *flags = (u32 *)(p + 0x24);
     func_020385c4(*(u32 *)(p + 0x40));
-    func_0203ad08(data_020912e0, p);
-    *(u32 *)(p + 0x24) &= 0xFFFFFFFE;
+    func_0203ad08(&data_020912e0, p);
+    *flags = *flags & ~1;
 }
 
 void func_02038f88(u8 *p) {
-    volatile u32 pad;
     register u32 *q;
     u32 value = *(u32 *)(p + 0x24);
+    q = (u32 *)(p + 0x24);
     if (((s32)(value << 30) >> 31) != 0) {
         func_02004a90(*(u32 *)(p + 0x44), 0, 1 << *(u32 *)(p + 0x40), 0);
         func_02007ff8(p + 8);
         func_02007fe0(p + 0x14);
-        q = (u32 *)(p + 0x24);
         *q &= ~2;
         {
             u32 x = func_02004da8();
@@ -165,12 +197,11 @@ void func_0203900c(void *arg, void *arg2) {
     extern unsigned char data_020912ec[];
     int i;
 
-    *(void **) ((char *)p + 0x3c) = arg2;
-
-    for (i = 0; i < *((int *)( (char *)p + 0x48 )); i++) {
+    *(void **)(p + 0x3c) = arg2;
+    for (i = 0; i < *(int *)(p + 0x48); i++) {
         unsigned int v = p[i + 0x4c];
-        // The complex memory access here is critical:
-        unsigned int x = func_02005430((int)*((void **) ((char *)p + 0x3c)) + *((int *)(data_020912ec + v * 8 + 4)));
+        unsigned int x = func_02005430((int)*(void **)(p + 0x3c) + *(int *)(data_020912ec + v * 8 + 4));
         func_02004974(1u << v, x & 255, (int)x >> 8);
     }
+    return;
 }

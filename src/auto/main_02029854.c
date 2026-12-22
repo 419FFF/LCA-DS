@@ -1,6 +1,7 @@
 /* 11 functions from 0x02029854 to 0x0202A75C (main), found by ds-decomp. */
 #include "common.h"
 
+typedef struct { u32 a, b, c, d; } Quad4;
 extern u16 data_0208ad4c;
 extern u8 data_0208acfc;
 void func_0201980c(void *, int, int);
@@ -14,10 +15,11 @@ extern u16 data_0208b288;
 extern u32 data_02046678[512];  // main data structure in .rodata at offset 0x46678
 extern u32 data_0208ad20;  // output address at offset 0xad20  
 extern u8 data_02048140;
-int func_020183a0(u16, u8);
+s64 func_020183a0(u16, u8);
 extern u32 data_0208b280;  // flags address at offset 0xb280
 
 extern signed char data_02045a9c;
+extern u32 data_0208b290;
 
 /* Literal pools */
 extern u32 data_0208b28c;  // address to load from (offset 0x5ac)
@@ -34,6 +36,34 @@ void *func_0201a9cc(int);
 u16 func_02033b70(void);
 void func_02019a14(void *, void *);
 void func_02029968(u8 *r5);
+void func_02029854(void) {
+    extern void func_0202a75c(void);
+    extern u8 *func_0201a9cc(int);
+    extern void func_02019a14(u8 *, void *);
+    u8 *o;
+    u32 *p;
+    u32 i;
+    o = func_0201a9cc(0);
+    func_02019a14(o, func_0202a75c);
+    o[0x138] = 4;
+    p = (u32 *) &data_0208ad4c;
+    i = 0xb;
+    do {
+        p[0] = 0;
+        p[1] = 0;
+        p[2] = 0;
+        p[3] = 0;
+        p += 4;
+        p[0] = 0;
+        p[1] = 0;
+        p[2] = 0;
+        p[3] = 0;
+        p += 4;
+        i--;
+    } while (i != 0);
+    *p = 0;
+}
+
 void func_020298b0(void)
 {
     u16 i;
@@ -64,7 +94,7 @@ void func_02029968(u8 *r5) {
     }
     if (*(u8 *)(r5 + 0x127) != 0) {
         func_0201980c(r5, 0xbb, 0x1e);
-        *(u16 *)(r5 + 0x102) = func_020183a0(*(u16 *)(r5 + 0x100), *(u8 *)(r5 + 0x12c)) << 8;
+        *(u16 *)(r5 + 0x102) = (u32)(func_020183a0(*(u16 *)(r5 + 0x100), *(u8 *)(r5 + 0x12c)) >> 32) << 8;
     }
     if (*(u8 *)(r5 + 0x132) != 0 && func_02033b70() < 0x20 && *(u32 *)(r5 + 0x50) != 3 && *(u32 *)(r5 + 0x50) >= 1) {
         func_0201980c(r5, 0xbc, 0x1e);
@@ -78,19 +108,19 @@ void func_02029968(u8 *r5) {
         case 0:
             if (k != (u32)s) {
                 func_0201980c(r5, 0xbb, 0x1e);
-                *(u16 *)(r5 + 0x102) = func_020183a0(*(u16 *)(r5 + 0x100), *(u8 *)(r5 + 0x12c)) << 8;
+                *(u16 *)(r5 + 0x102) = (u32)(func_020183a0(*(u16 *)(r5 + 0x100), *(u8 *)(r5 + 0x12c)) >> 32) << 8;
             }
             break;
         case 1:
             if (k != (u32)s) {
                 func_0201980c(r5, 0xbd, 0x1e);
-                *(u16 *)(r5 + 0x102) = func_020183a0(*(u16 *)(r5 + 0x100), *(u8 *)(r5 + 0x12c)) << 8;
+                *(u16 *)(r5 + 0x102) = (u32)(func_020183a0(*(u16 *)(r5 + 0x100), *(u8 *)(r5 + 0x12c)) >> 32) << 8;
             }
             break;
         case 2:
             if (k != (u32)s) {
                 func_0201980c(r5, 0xbe, 0x1e);
-                *(u16 *)(r5 + 0x102) = func_020183a0(*(u16 *)(r5 + 0x100), *(u8 *)(r5 + 0x12c)) << 8;
+                *(u16 *)(r5 + 0x102) = (u32)(func_020183a0(*(u16 *)(r5 + 0x100), *(u8 *)(r5 + 0x12c)) >> 32) << 8;
             }
             break;
         }
@@ -99,7 +129,6 @@ void func_02029968(u8 *r5) {
 }
 
 extern u8 data_02048140;
-int func_020183a0(u16, u8);
 void func_02029b18(u8 f) {
     u16 i;
     u32 k = *(u32 *)((u8 *)data_0208ad30[0] + 0x50);
@@ -188,6 +217,100 @@ void func_02029c80(void) {
     }
 }
 
+void func_02029e20(u8 *r6) {
+    extern void func_0202a474(void);
+    extern void func_0202a27c(void);
+    extern void func_02001204(int, int, int);
+    extern void func_0202a154(void);
+    extern u16 func_0202a5a8(u32);
+    extern u8 data_0208ad00;
+    extern u8 data_0208ad0c;
+    u8 *o;
+    u8 *s;
+    u32 *P;
+    u32 sec;
+    u32 k;
+    u32 d;
+    u32 x;
+    s32 v;
+    s32 t;
+    s32 a;
+    u16 *pu;
+    u32 fl;
+    u32 cnt;
+
+    P = *(u32 **)&data_0208b28c;
+    x = P[1];
+    sec = (x / 60) % 60;
+    k = x / 600;
+
+    if (r6[0x127] != 0) {
+        r6[0x133] = 1;
+        *(u32 *)(r6 + 0x68) |= 0x300;
+        *(u32 *)(r6 + 0x20) = 0xba;
+        *(u32 *)(r6 + 0x24) = 0x14;
+        r6[0x128] = 0xd;
+        *(u8 **)(r6 + 0x9c) = func_0201a9cc(0);
+        *(u32 *)(*(u8 **)(r6 + 0x9c) + 0x20) = 0xd2;
+        *(u32 *)(*(u8 **)(r6 + 0x9c) + 0x24) = 0x14;
+        o = *(u8 **)(r6 + 0x9c);
+        o[0x138] |= 4;
+        *(u8 *)(*(u8 **)(r6 + 0x9c) + 0x128) = 0xd;
+        func_0201980c(*(u8 **)(r6 + 0x9c), 0x1d6, 0);
+        o = func_0201a9cc(0);
+        func_02019a14(o, (void *)func_0202a474);
+        o[0x138] |= 4;
+        o = func_0201a9cc(0);
+        func_02019a14(o, (void *)func_0202a27c);
+        o[0x138] |= 4;
+    }
+
+    s = *(u8 **)&data_0208b288;
+    if (*(u32 *)(s + 0xc) & 0x100) {
+        pu = (u16 *)(r6 + 0x100);
+        v = ((s16 *)data_02046678)[*pu & 0xff] * 0x60;
+        t = v >> 7;
+        a = v + (s32)((u32)t >> 24);
+        *(s16 *)(r6 + 0x112) = 0x100 - (a >> 8);
+        *pu += 0xc;
+        if (*pu >= 0x80) {
+            *pu = 0;
+            *(u32 *)(s + 0xc) &= ~0x100;
+        }
+    } else {
+        *(u16 *)(r6 + 0x112) = 0x100;
+    }
+
+    fl = *(u32 *)(s + 0xc);
+    if (*(u16 *)(s + 0x30) == 0 && !(fl & 0x8) && !(fl & 0x10) && (fl & 0x200) != 0 &&
+        *(u32 *)(*(u8 **)&data_0208b290 + 0x190) == 0 && !(*(u32 *)(s + 0x8) & 0x10)) {
+        P = *(u32 **)&data_0208b28c;
+        cnt = P[1];
+        if (cnt == 0) {
+            if (s[0x1a] == 5) {
+                s[0xd9] = 4;
+                *(u16 *)(s + 0xf0) = 0x78;
+            } else {
+                s[0x1a] = 2;
+            }
+        } else if (s[0x1a] == 5) {
+            if (!(data_0208b280 & 1)) {
+                P[1] = cnt - 1;
+                v = P[1];
+                if (v == 0x12c || v == 0x64 || v == 5) func_02001204(2, 0x3f, 0);
+            }
+            if (P[1] == 0) func_0202a154();
+        } else {
+            if ((data_0208b280 & s[0x23]) == 0) P[1] = cnt - 1;
+        }
+    }
+
+    d = sec % 10;
+    func_0201980c(r6, func_0202a5a8(d), 0x40);
+    data_0208ad00 = d;
+    data_0208ad0c = k;
+}
+
 void func_0202a154(void)
 {
     u16 item_count = data_02075130;
@@ -218,7 +341,6 @@ extern u32 data_0208b28c;
 extern u32 data_0208ad0c;
 void func_0202a27c(u8 *param_1)
 {
-    u8 *sub;
     u32 uVar2;
     u32 uVar3;
     u16 *puVar6;
@@ -231,14 +353,13 @@ void func_0202a27c(u8 *param_1)
         param_1[0x128] = 0xd;
         param_1[0x133] = 1;
         *(u32 *)(param_1 + 0x68) |= 0x300;
-        sub = (u8 *)func_0201a9cc(0);
-        *(u8 **)(param_1 + 0x9c) = sub;
-        *(u32 *)(sub + 0x20) = 0xe8;
-        *(u32 *)(sub + 0x24) = 0x14;
-        sub[0x128] = 0xd;
-        sub[0x138] |= 4;
-        sub[0x133] = 1;
-        *(u32 *)(sub + 0x68) |= 0x300;
+        *(u8 **)(param_1 + 0x9c) = (u8 *)func_0201a9cc(0);
+        *(u32 *)(*(u8 **)(param_1 + 0x9c) + 0x20) = 0xe8;
+        *(u32 *)(*(u8 **)(param_1 + 0x9c) + 0x24) = 0x14;
+        (*(u8 **)(param_1 + 0x9c))[0x128] = 0xd;
+        (*(u8 **)(param_1 + 0x9c))[0x138] |= 4;
+        (*(u8 **)(param_1 + 0x9c))[0x133] = 1;
+        *(u32 *)(*(u8 **)(param_1 + 0x9c) + 0x68) |= 0x300;
         *(u8 *)&data_0208ad0c = (u8)uVar2;
     }
     if (*(u8 *)&data_0208ad0c != uVar2) {
@@ -290,6 +411,23 @@ void func_0202a474(u8 *obj) {
         *(u16 *)(obj + 0x112) = 0x100;
     }
     func_0201980c(obj, digit + 0x1cc, 0);
+}
+
+extern u32 data_0208ad1c;
+extern void func_0202a65c();
+u16 func_0202a5a8(u32 param_1)
+{
+  u8 *o;
+  u32 idx;
+  idx = (param_1 >> 1) & 0xff;
+  if (param_1 == 9 && data_0208acfc == 0 && !(*(u32 *)(*(u8 **)&data_0208b288 + 0xc) & 0x10) && !(*(u32 *)(*(u8 **)&data_0208b288 + 0x8) & 0x10) && param_1 != data_0208ad1c) {
+    o = func_0201a9cc(0);
+    func_02019a14(o, func_0202a65c);
+    o[0x138] |= 4;
+    data_0208acfc = 1;
+  }
+  data_0208ad1c = param_1;
+  return ((u16 *)&data_02045a9c)[idx];
 }
 
 void func_0202a65c(u8 *p) {

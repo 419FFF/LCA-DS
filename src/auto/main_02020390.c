@@ -133,11 +133,84 @@ void func_020207e4(u8 *p) {
     } while (o != 0);
 }
 
-void func_020209d0(u8 *p){u32 sel=p[0];if(sel==0){func_02019a04(data_02078e18,0);}else if(sel==1){func_02019a04(data_02078e18,(u32)0x0201cb74);}else if(sel==2){func_02019a04(data_02078e18,(u32)0x0201caf8);}else{func_02019a04(data_02078e18,0);}if(p[1])*(u32 *)(data_02078e18+0x64)|=0x80000000;}
+void func_020208d4(u8 *p)
+{
+    u8 *o = *(u8 **)&data_02078e20;
+    u32 old = data_02078e18;
+    u16 key = (u16)((p[2] << 8) | p[1]);
+    if (o == 0) return;
+    do {
+        if (*(u32 *)(o + 0xb4) == data_02078e18) {
+            switch (p[0]) {
+                case 1:
+                    *(Vec3W *)o = *(Vec3W *)(data_02078e18 + 0x20);
+                    *(Vec3W *)(o + 0x14) = *(Vec3W *)o;
+                    *(Vec3W *)(o + 0x20) = *(Vec3W *)(o + 0x14);
+                    break;
+                case 0:
+                case 2:
+                    break;
+            }
+            *(u8 *)(o + 0x13a) = 0;
+            *(u32 *)(o + 0xb4) = 0;
+            func_0201aef4(o);
+            if (key != 0) {
+                data_02078e18 = func_0201a9cc(o + 0x20);
+                func_02033a50(data_02078e18 + 0xe4, func_02019954(data_02078e18, key));
+                data_02078e18 = old;
+            }
+            *(u8 *)(o + 0x127) = 1;
+        }
+        o = *(u8 **)(o + 0x98);
+    } while (o != 0);
+}
+
+void func_0201cb74(void);
+void func_0201caf8(void);
+void func_020209d0(u8 *p)
+{
+    switch (p[0]) {
+    case 0:
+        func_02019a04(data_02078e18, 0);
+        break;
+    case 1:
+        func_02019a04(data_02078e18, (u32) func_0201cb74);
+        break;
+    case 2:
+        func_02019a04(data_02078e18, (u32) func_0201caf8);
+        break;
+    default:
+        func_02019a04(data_02078e18, 0);
+        break;
+    }
+    if (p[1]) {
+        *(u32 *) (data_02078e18 + 0x64) |= 0x80000000;
+    }
+}
 
 void func_02020a74(void){u32 *g=*(u32 **)&data_0208b288;*(Vec3W *)((u8 *)g+0x64)=*(Vec3W *)(*(u8 **)(*(u32 *)&data_02078e18+0xc8)+0xc);g[3]|=3;}
 
-void func_02020ab0(u8 *p){u32 *g=(u32 *)&data_0208b288;u32 node=*(u32 *)&data_02078e20;*(u8 *)(*g+0x1f)=0;*(u32 *)(*g+0x1b8)=*(u32 *)(*g+0x1b4);if(node){do{if(*(u16 *)(node+0x106)==p[0]){*(u32 *)(*g+0x1b4)=node;break;}node=*(u32 *)(node+0x98);}while(node);}*(u16 *)(*g+0x26)=p[1]<<2;if(*(u16 *)(*g+0x26)==0)*(u16 *)(*g+0x26)=0xffff;}
+void func_02020ab0(u8 *p)
+{
+    extern u32 data_02078e20;
+    extern u32 data_0208b288;
+    u32 node = data_02078e20;
+    *(u8 *)(*(u32 *)&data_0208b288 + 0x1f) = 0;
+    *(u32 *)(*(u32 *)&data_0208b288 + 0x1b8) = *(u32 *)(*(u32 *)&data_0208b288 + 0x1b4);
+    if (node) {
+        do {
+            if (*(u16 *)(node + 0x106) == p[0]) {
+                *(u32 *)(*(u32 *)&data_0208b288 + 0x1b4) = node;
+                break;
+            }
+            node = *(u32 *)(node + 0x98);
+        } while (node);
+    }
+    ((u16 *)*(u32 *)&data_0208b288)[0x13] = p[1] << 2;
+    if (((u16 *)*(u32 *)&data_0208b288)[0x13] == 0) {
+        ((u16 *)*(u32 *)&data_0208b288)[0x13] = 0xffff;
+    }
+}
 
 void func_02020b40(u8 *p){*(u8 *)(*(u32 *)&data_02078e18+0x121)=p[0];}
 
@@ -165,6 +238,34 @@ void func_02020b88(u8 *p){
     func_02034604();
 }
 
+void func_02020c90(u8 *p)
+{
+    u8 *node;
+    u8 *base;
+    node = *(u8 **)&data_02078e20;
+    if (node == 0) return;
+    base = *(u8 **)&data_02078e18;
+    do {
+        if ((u32)*(u8 **)&data_02078e18 == *(u32 *)(node + 0xa8)) {
+            switch (p[2]) {
+            case 0:
+                *(u32 *)(node + p[0] * 4 + 0x78) = *(u32 *)(*(u8 **)&data_02078e18 + p[1] * 4 + 0x78);
+                break;
+            case 1:
+                *(u32 *)(node + p[0] * 4 + 0x78) = (*(u32 **)&data_0208b290)[p[1]];
+                break;
+            case 2:
+                *(u32 *)(node + p[0] * 4 + 0x78) = (*(u32 **)&data_0208b28c)[p[1]];
+                break;
+            case 3:
+                *(u32 *)(node + p[0] * 4 + 0x78) = *(u32 *)(*(u8 **)(*(u8 **)&data_02078e18 + 0xa8) + p[1] * 4 + 0x78);
+                break;
+            }
+        }
+        node = *(u8 **)(node + 0x98);
+    } while (node != 0);
+}
+
 void func_02020d84(u8 *p)
 {
   RegBank *base = *(RegBank **)&data_02078e18;
@@ -186,6 +287,82 @@ void func_02020d84(u8 *p)
   }
 }
 
+void func_02020e3c(u8 *p)
+{
+    switch (p[2]) {
+    case 0:
+        (*(RegBank **)&data_02078e18)->r[p[0]] = (*(RegBank **)&data_02078e18)->r[p[1]];
+        return;
+    case 1:
+        (*(RegBank **)&data_02078e18)->r[p[0]] = (*(u32 **)&data_0208b290)[p[1]];
+        return;
+    case 2:
+        (*(RegBank **)&data_02078e18)->r[p[0]] = (*(u32 **)&data_0208b28c)[p[1]];
+        return;
+    case 3:
+        {
+            RegBank *next = (*(RegBank **)&data_02078e18)->next;
+            if (next == 0) return;
+            (*(RegBank **)&data_02078e18)->r[p[0]] = next->r[p[1]];
+        }
+        return;
+    }
+}
+
+void func_02020f0c(u8 *p)
+{
+  switch (p[2]) {
+  case 0:
+    (*(u32 **)&data_0208b28c)[p[0]] = (*(RegBank **)&data_02078e18)->r[p[1]];
+    return;
+  case 1:
+    (*(u32 **)&data_0208b28c)[p[0]] = (*(u32 **)&data_0208b290)[p[1]];
+    return;
+  case 2:
+    (*(u32 **)&data_0208b28c)[p[0]] = (*(u32 **)&data_0208b28c)[p[1]];
+    return;
+  case 3:
+    {
+      RegBank *dst = (*(RegBank **)&data_02078e18)->next;
+      if (dst == 0) return;
+      (*(u32 **)&data_0208b28c)[p[0]] = dst->r[p[1]];
+    }
+    return;
+  }
+}
+
+void func_02020fd4(u8 *p)
+{
+    u32 *base;
+    u32 *dst;
+    u32 *src;
+
+    switch (p[2]) {
+    case 0:
+        base = *(u32 **)&data_02078e18;
+        dst = *(u32 **)&data_0208b290;
+        dst[p[0]] = *(u32 *)((u8 *)base + p[1] * 4 + 0x78);
+        return;
+    case 1:
+        dst = *(u32 **)&data_0208b290;
+        dst[p[0]] = dst[p[1]];
+        return;
+    case 2:
+        src = *(u32 **)&data_0208b28c;
+        dst = *(u32 **)&data_0208b290;
+        dst[p[0]] = src[p[1]];
+        return;
+    case 3:
+        base = *(u32 **)&data_02078e18;
+        if (base[0xa8 / 4] == 0) {
+            return;
+        }
+        dst = *(u32 **)&data_0208b290;
+        dst[p[0]] = *(u32 *)((u8 *)base[0xa8 / 4] + p[1] * 4 + 0x78);
+        return;
+    }
+}
+
 void func_0202109c(u8 *p) {
     u32 index = p[0];
     u32 *base = *(u32 **)&data_02078e18;
@@ -193,7 +370,22 @@ void func_0202109c(u8 *p) {
     func_02033fac(data_0208b954, p[1], p[2], 0xe, 0);
 }
 
-void func_020210fc(u8 *p){volatile u32 pad[4];u32 *table=*(u32 **)&data_0208b28c;u32 index=p[0];func_02012a1c(data_0208b954,table[index],data_0208b954);pad[0]=0;func_02033fac(data_0208b954,p[1],p[2],0xe,0);}
+void func_020210fc(u8 *p)
+{
+    u32 index = p[0];
+    u32 *base = *(u32 **)&data_0208b28c;
+    func_02012a1c(data_0208b954, &data_020478ac, base[index]);
+    func_02033fac(data_0208b954, p[1], p[2], 0xe, 0);
+}
+
+extern u32 data_020478b0;
+void func_02021158(u8 *p)
+{
+    u32 index = p[0];
+    u32 *base = *(u32 **)&data_0208b290;
+    func_02012a1c(data_0208b954, &data_020478b0, base[index]);
+    func_02033fac(data_0208b954, p[1], p[2], 0xe, 0);
+}
 
 void func_020211b4(u8 *p){u32 temp;func_02012a1c(data_0208b954,p);temp=0;func_02033fac(data_0208b954,p[0x20],p[0x21],0xe,0);}
 

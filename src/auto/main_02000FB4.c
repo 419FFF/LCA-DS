@@ -16,30 +16,32 @@ extern void *data_02047244[61];
 extern void *data_0208b288;
 void func_020013c4(void);
 void func_02000fb4(int param_1) {
-    unsigned short *p;
-    
     if (param_1 == 1) goto case_0;
-    else if (param_1 == 2) goto case_1;
-    else if (param_1 == 3) goto case_2;
-    return; // Default
-    
+    if (param_1 == 2) goto case_1;
+    if (param_1 == 3) goto case_2;
+    return;
 case_0:
-    p = data_0208b288;
-    while (*p != 0) {
+    if ((*(u16 **)&data_0208b288)[0] == 0) return;
+    do {
         func_020013c4();
-        if (*p) --*p;
-    }
+        (*(u16 **)&data_0208b288)[0]--;
+    } while ((*(u16 **)&data_0208b288)[0] != 0);
+    return;
 case_1:
-    p = (unsigned short *)(data_0208b288 + 2);
-    while (*p != 0) {
+    if ((*(u16 **)&data_0208b288)[1] == 0) return;
+    do {
         func_020013c4();
-        if (*p) --*p;
-    }
+        (*(u16 **)&data_0208b288)[1]--;
+    } while ((*(u16 **)&data_0208b288)[1] != 0);
+    return;
 case_2:
-    p = (unsigned short *)(data_0208b288 + 2);
-    while (*p != 0) {
+    for (;;) {
+        if ((*(u16 **)&data_0208b288)[0]) (*(u16 **)&data_0208b288)[0]--;
+        if ((*(u16 **)&data_0208b288)[1]) (*(u16 **)&data_0208b288)[1]--;
+        if ((*(u16 **)&data_0208b288)[0] == 0) {
+            if ((*(u16 **)&data_0208b288)[1] == 0) return;
+        }
         func_020013c4();
-        if (*p) --*p;
     }
 }
 
@@ -64,13 +66,13 @@ void func_020010c0(int param_1) {
             func_020013c4();
             if (((unsigned short *)data_0208b288)[0] < 0xf) ((unsigned short *)data_0208b288)[0]++;
             if (((unsigned short *)data_0208b288)[1] < 0xf) ((unsigned short *)data_0208b288)[1]++;
-        } while (!(((unsigned short *)data_0208b288)[0] >= 0xf && ((unsigned short *)data_0208b288)[1] >= 0xf));
+        } while (((unsigned short *)data_0208b288)[0] < 0xf || ((unsigned short *)data_0208b288)[1] < 0xf);
         break;
     }
 }
 
 void func_020011cc(void) {
-    int *p = &data_0209a044;
+    volatile int *p = &data_0209a044;
 
     if (*p == 0) {
         return;
@@ -104,25 +106,20 @@ extern void func_0200138c(void *, void *, void *, int);
 extern void func_0203ed24(void);
 extern void func_0203ed5c(void);
 void func_020012c0(unsigned char a) {
-    // data_0208b288 holds an address used for checks 1, 2, 3.
-    unsigned char *p = (unsigned char *)data_0208b288;
+    u8 *p;
 
-    if (a == p[0x0]) return;
+    if (a == *(signed char *) &data_02047220) return;
 
-    if (*(p + 0x11) == 0) return;
+    p = *(u8 **) &data_0208b288;
+    if (p[0x11] == 0) return;
 
-    if (*(p + 0x1d) == 0xff) return;
+    if (p[0x1d] == 0xff) return;
 
     func_02001364();
-    // Note: data_02075128 and data_02075124 are likely pointers/offsets used in the call.
     func_0200138c(data_02047224[a], data_02075128, data_02075124, 0);
     data_02047220 = a;
-
-    if (a == 2) {
-        func_0203ed24();
-    } else {
-        func_0203ed5c();
-    }
+    if (a == 2) func_0203ed24();
+    else func_0203ed5c();
 }
 
 void func_02001364(void){volatile signed char *p=(signed char *)&data_02047220;func_0203e790();*p=-1;}
@@ -136,13 +133,15 @@ void func_020013d0(void *a,void *b,void *c,void *d){func_020044bc(b,c,d);}
 void func_020013e8(int v, int *p, int n) {
     int i;
     int words = 0;
+    int zero[1];
     if (v) {
-        words = (n + 3) / 4;
+        words = n / 4;
         for (i = 0; i < words; i++) {
             *p++ = v;
         }
     } else {
-        func_02004470(0);
+        zero[0] = 0;
+        func_02004470(zero[0]);
     }
 }
 
@@ -170,7 +169,9 @@ unsigned int func_020014f0(void) {
 }
 
 extern const s16 data_0203fc20[];
-int func_0200152c(int a, int b) {
+unsigned int func_020014f0(void);
+void func_020014b8(int a, int b);
+unsigned int func_0200152c(int a, int b) {
     func_020014b8(a, b);
     return func_020014f0();
 }
@@ -250,15 +251,51 @@ void func_020017fc(void) {
 
 unsigned short func_02001844(void){return data_02047338;}
 
-unsigned short func_02001854(int enable) {
-    volatile unsigned short *reg = (volatile unsigned short *)0x04000004;
-    unsigned short result = *reg & 8;
+int func_02001854(int enable) {
+    volatile u16 *reg = (volatile u16 *)0x04000004;
+    int result = *reg & 8;
     if (enable != 0) {
-        *reg = *reg | 8;
+        *reg |= 8;
     } else {
-        *reg = *reg & ~8u;
+        *reg &= ~8;
     }
     return result;
+}
+
+void func_02001884(void)
+{
+    extern u32 data_0204733c;
+    extern void func_020019e0(void);
+    extern void func_0200438c(u32, u32, u32, u32);
+    extern void func_02004444(u32, u32, u32);
+    volatile u32 z1;
+    volatile u32 z2;
+
+    *(volatile u16 *)0x04000304 = *(volatile u16 *)0x04000304 | 0x8000;
+    *(volatile u16 *)0x04000304 = (*(volatile u16 *)0x04000304 & 0xfffffdf1) | 0x20e;
+    *(volatile u16 *)0x04000304 = *(volatile u16 *)0x04000304 | 1;
+    func_020019e0();
+    *(volatile u16 *)0x04000004 = 0;
+    *(volatile u32 *)0x04000000 = 0;
+    if (data_0204733c != 0xffffffff) {
+        func_0200438c(data_0204733c, 0x04000008, 0, 0x60);
+        *(volatile u16 *)0x0400006c = 0;
+        func_0200438c(data_0204733c, 0x04001000, 0, 0x70);
+    } else {
+        z1 = 0;
+        func_02004444(z1, 0x04000008, 0x60);
+        *(volatile u16 *)0x0400006c = 0;
+        z2 = 0;
+        func_02004444(z2, 0x04001000, 0x70);
+    }
+    *(volatile u16 *)0x04000020 = 0x100;
+    *(volatile u16 *)0x04000026 = 0x100;
+    *(volatile u16 *)0x04000030 = 0x100;
+    *(volatile u16 *)0x04000036 = 0x100;
+    *(volatile u16 *)0x04001020 = 0x100;
+    *(volatile u16 *)0x04001026 = 0x100;
+    *(volatile u16 *)0x04001030 = 0x100;
+    *(volatile u16 *)0x04001036 = 0x100;
 }
 
 void func_020019e0(void) {
@@ -273,29 +310,45 @@ void func_020019e0(void) {
     *(volatile unsigned short *)0x04000248 = 0;
 }
 
-extern void func_02001a74(void *);
+extern u16 func_02001a74(u16 *);
 void func_02001a60(void) {
     func_02001a74(data_02075148);
 }
 
+u16 func_02001a74(u16 *param_1)
+{
+    u16 uVar1;
+    uVar1 = *param_1;
+    *param_1 = 0;
+    if (uVar1 & 0x1) *(volatile u8 *)0x04000240 = 0;
+    if (uVar1 & 0x2) *(volatile u8 *)0x04000241 = 0;
+    if (uVar1 & 0x4) *(volatile u8 *)0x04000242 = 0;
+    if (uVar1 & 0x8) *(volatile u8 *)0x04000243 = 0;
+    if (uVar1 & 0x10) *(volatile u8 *)0x04000244 = 0;
+    if (uVar1 & 0x20) *(volatile u8 *)0x04000245 = 0;
+    if (uVar1 & 0x40) *(volatile u8 *)0x04000246 = 0;
+    if (uVar1 & 0x80) *(volatile u8 *)0x04000248 = 0;
+    if (uVar1 & 0x100) *(volatile u8 *)0x04000249 = 0;
+    return uVar1;
+}
+
 void func_02001b38(int value) {
-    register volatile unsigned short *p = data_02075148;
-    register unsigned int r1, r2, r3, r0;
-    r1 = *(unsigned short *)data_02075148 + 10;
-    r2 = *(unsigned short *)data_02075148;
-    p[10] = (unsigned short)value;
-    p[0] = (unsigned short)(~value & (r1 | r2));
+    volatile u16 *p = (volatile u16 *)&data_02075148;
+    u32 old = p[10];
+    u32 cur = p[0];
+    p[10] = value;
+    p[0] = (u16)(~value & (cur | old));
     if (value != 0) {
         if (value == 8) goto set_84;
         if (value == 0x100) {
-            *(volatile unsigned char *)(p + 9) = 0x82;
+            *(volatile u8 *)0x4000249 = 0x82;
             goto done;
         }
 set_84:
-        *(volatile unsigned char *)(p + 6) = 0x84;
+        *(volatile u8 *)0x4000243 = 0x84;
     }
 done:
-    func_020020a4(p[0]);
+    func_020020a4(*(volatile u16 *)&data_02075148);
 }
 
 void func_02001bb4(int value) {

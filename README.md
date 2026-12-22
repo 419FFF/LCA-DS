@@ -1,9 +1,9 @@
-## Progress (20 December 2026)
+## Progress (21 December 2026)
 
 | | Functions | Bytes of code |
 |---|---|---|
-| Matched | 577 of 1,243 (46.4%) | 51,676 of 251,728 (20.53%) |
-| Still open | 666 | 200,052 |
+| Matched | 753 of 1,245 (60.5%) | 79,656 of 255,284 (31.20%) |
+| Still open | 492 | 175,628 |
 
 Matched with AI agents; only code that compiles to the game's bytes counts. No game files are included: you need your own copy.
 

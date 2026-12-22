@@ -11,6 +11,46 @@ extern u8 data_020786e8[];
 extern u8 data_020786f0[];
 void func_0200ef10(void);
 
+extern u32 data_02078754;
+u32 func_0200e45c(int param_1, int param_2)
+{
+  u32 uVar2;
+  u32 uVar4;
+  u32 uVar7;
+  int iVar5;
+  int iVar6;
+  uVar4 = func_02003ffc();
+  iVar5 = func_0200f59c();
+  if (iVar5 == 0)
+  {
+    func_02004010(uVar4);
+    return 0;
+  }
+  iVar5 = *(int *) data_02078754;
+  if (*(u8 *) (iVar5 + 0x1524) + 1 > 0x10)
+  {
+    func_02004010(uVar4);
+    return 0;
+  }
+  uVar7 = 0;
+  do
+  {
+    iVar6 = uVar7 * 0x1c4 + iVar5;
+    if (*(int *) (iVar6 + 0x1d38) == param_1)
+    {
+      func_02004010(uVar4);
+      return 0;
+    }
+    uVar2 = uVar7;
+  } while (*(u8 *) (iVar6 + 0x1d4a) != 0 && (uVar7 = uVar7 + 1 & 0xff, uVar2 = 0xff, uVar7 < 0x10));
+  if (uVar7 != 0x10)
+  {
+    return 0;
+  }
+  func_02004010(uVar4);
+  return 0;
+}
+
 void func_0200e728(u32 *p, u32 start, u32 end, int clear) {
     u32 base = p[0];
     u32 size = p[3];
@@ -55,25 +95,69 @@ u32 func_0200ebf4(void *param_1) {
 
 u32 func_0200ec78(u16 *param_1, int param_2) {
     u32 sum = 0;
-    u32 count = (u32)(param_2 >> 1);
+    s32 count = param_2 >> 1;
 
     while (count > 0) {
         sum += *param_1++;
         count--;
     }
 
-    // Bit manipulation sequence: 
-    // Corresponds to 'and r1, r3, r0' in assembly context.
-    sum &= 0xFFFF; 
-    
-    sum += (sum >> 16);
+    sum = (sum & 0xFFFF) + (sum >> 16);
     sum = sum + (sum >> 16);
-    sum ^= 0xFFFF;
-
-    return sum & 0xFFFF;
+    return (u16)(sum ^ 0xFFFF);
 }
 
 void func_0200ecc0(int a,int b,void *c) { int t; t=(a+31)&~31; func_0200354c(c,t); func_02003568(); func_0200f644(c,a,b); }
+
+void func_0200ecfc(int a, int b, u8 c) {
+    u8 *p;
+    u32 i;
+    u32 cnt;
+    u32 off;
+    u16 z;
+    u16 mask;
+    u8 *q;
+    u16 *pw;
+    if (data_020786c4[0xe] != *(u8 *)(*(u32 *)(data_020786c4 + 4) + 0x4ac)) {
+        func_0200ef10();
+    }
+    p = *(u8 **)(data_020786c4 + 4);
+    data_020786e0[4] = (data_020786e0[4] & ~3) | 2;
+    data_020786e0[5] = p[0x4ab];
+    data_020786e0[6] = data_020786c4[0xe];
+    *(u32 *)data_020786e0 = *(u32 *)(p + 0x4b0);
+    data_020786e0[4] = (data_020786e0[4] & ~0xfc) | ((p[0x4ad] & 0x3f) << 2);
+    data_020786e0[7] = data_020786c4[0x11]++;
+    data_020786e0[10] = p[0x358];
+    *(u16 *)(data_020786e0 + 12) = *(u16 *)(p + 0x35a);
+    *(u16 *)(data_020786e0 + 14) = *(u16 *)(p + 0x35c);
+    z = 0;
+    func_02004410(z, data_020786f0, 0x58);
+    mask = *(u16 *)(p + 0x4a8) ^ *(u16 *)(p + 0x35a);
+    cnt = 0;
+    q = data_020786f0;
+    off = 0;
+    for (i = 0; i < 0xf; i++) {
+        if ((mask & (2 << i)) != 0) {
+            func_02004428(p + 0x35e + off, q, 0x16);
+            cnt++;
+            q += 0x16;
+            pw = (u16 *)(p + 0x4a8);
+            *pw |= (2 << i);
+            if (cnt == 4) break;
+        }
+        off += 0x16;
+    }
+    if (cnt < 4) {
+        data_020786f0[cnt * 0x16] &= 0xf;
+    }
+    *(u16 *)(data_020786e0 + 8) = 0;
+    *(u16 *)(data_020786e0 + 8) = func_0200ec78((u16 *)data_020786e8, 0x68);
+    if (*(u16 *)(p + 0x4a8) == *(u16 *)(p + 0x35a)) {
+        data_020786c4[0xc] = 1;
+    }
+    func_0200c8c8(0, data_020786e0, 0x70, a, b, (u8)(c | 2));
+}
 
 void func_0200ef10(void) { u32 x=*(u32 *)(data_020786c4+4); *(u16 *)(x+0x4a8)=1; x=*(u32 *)(data_020786c4+4); data_020786c4[14]=*(u8 *)(x+0x4ac); data_020786c4[12]=5; }
 

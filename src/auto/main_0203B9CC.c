@@ -13,15 +13,60 @@ extern void func_0203bc50();
 extern void func_0203bda0();
 u8 *func_0203c69c(u8 *obj, u8 *hdr, int flag);
 
-void func_0203b9cc(u8 mode) {
-    u32 value = 1;
-    if (mode == 15) {
-        *(u32*)data_02046bf0 = value + 0x10;
-        value += data_02046bf0[0];
-    } else if (mode == 14) {
-        *(u32*)data_02046bf0 = value + 0xf;
-        value += data_02046bf0[0];
+void func_0203b9cc(void) {
+    u8 *g;
+    u8 *p;
+    int i;
+    if (*(s16 *)(*(u8 **)&data_020919cc + 0x2300 + 0xbc) == 0) return;
+    i = 0;
+    g = *(u8 **)&data_020919d0;
+    p = g + 0x54;
+    if (*(s32 *)(g + 0xf94) > 0) {
+        do {
+            switch (*(u32 *)(p + 0x4c)) {
+            case 0: {
+                s32 s = *(s16 *)(g + 0x3a);
+                if (s != 0) {
+                    if (*(u16 *)(p + 0x54) + *(u16 *)(p + 0x56) != 0) {
+                        if (s == 4) *(u16 *)(g + 0x3a) = 1;
+                    }
+                }
+                break;
+            }
+            case 1:
+                func_0203bb70(*(s16 *)(g + 0x38), (u32 *)p, 0);
+                func_0203d970(p);
+                break;
+            case 2:
+                func_0203bbe0(*(s16 *)(g + 0x38), (u32 *)p, 0);
+                func_0203d970(p);
+                break;
+            case 3:
+                func_0203bcc4(p);
+                break;
+            case 4:
+                func_0203bc50(p);
+                break;
+            case 5:
+                func_0203bcc4(p);
+                func_0203bda0(p);
+                break;
+            case 6:
+                func_0203bc50(p);
+                func_0203bda0(p);
+                break;
+            case 10:
+                func_0203bda0(p);
+                func_0203bb5c((u32 *)p);
+                break;
+            }
+            g = *(u8 **)&data_020919d0;
+            i++;
+            p += 0x9c;
+        } while (i < *(s32 *)(g + 0xf94));
     }
+    *(s16 *)(*(u8 **)&data_020919d0 + 0x38) += 1;
+    *(s16 *)(*(u8 **)&data_020919d0 + 0x3a) += 1;
 }
 
 void func_0203bb5c(u32 *p) { u32 value = p[0x90/4]; if (value != 0) p[0x18/4] = value-1; }
@@ -84,6 +129,26 @@ void func_0203bda0(u8 *p) {
     }
     if(*(s32*)(p+0x18)<0) *(s32*)(p+0x18)=0;
     if(*(s32*)(p+0x18)>0x40) *(s32*)(p+0x18)=0x40;
+}
+
+extern u32 data_020919c8;
+void func_0203be08(int param_1, int param_2, int param_3)
+{
+    u8 *s;
+    int local_48;
+    int local_4c;
+    int iVar9;
+
+    s = *(u8 **)&data_020919c8;
+    data_020919cc = data_020919cc + 1;
+    iVar9 = *(int *)(s + 0x23d4);
+    local_48 = 0;
+    local_4c = 0;
+    if (0 < iVar9) {
+        do {
+            local_4c = local_4c + iVar9;
+        } while (local_4c < iVar9);
+    }
 }
 
 void func_0203c428(u32 *p, s16 *out, s32 count) {
@@ -206,19 +271,12 @@ void func_0203c7a4(void) {
 
 void func_0203c818(void)
 {
-  u32 new_var;
-  u32 *pp = &data_020919cc;
-  u32 *obj = (u32 *) (*pp);
-  pp = obj;
-  if ((*((s8 *) (((u8 *) pp) + 0x54))) == 0)
-  {
-    return;
-  }
-  *((u8 *) (((u8 *) obj) + 0x2404)) = 1;
-  obj = (u32 *) (*pp);
-  *((u32 *) (((u8 *) obj) + 0x50)) = 0;
-  new_var = *pp;
-  obj = (u32 *) new_var;
-  *((u8 *) (((u8 *) obj) + 0x54)) = 0;
+    u8 *obj = (u8 *)data_020919cc;
+    if (*(s8 *)(obj + 0x54) == 0) {
+        return;
+    }
+    *(u8 *)(obj + 0x2404) = 1;
+    *(u32 *)((u8 *)data_020919cc + 0x50) = 0;
+    *(u8 *)((u8 *)data_020919cc + 0x54) = 0;
 }
 

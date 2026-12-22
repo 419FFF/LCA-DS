@@ -5,6 +5,7 @@ typedef struct { u8 pad[0x20]; s16 a[16]; u32 z; } T5348;
 typedef struct { u32 type:5; u32 flag:1; u32 data:26; } Msg5658;
 extern u32 func_02003ffc(void);
 extern int func_02004010();
+void func_020058cc(void);
 extern void func_0200514c(void);
 extern unsigned char data_02076fc0[96];
 extern volatile unsigned int data_020754f4;
@@ -86,19 +87,15 @@ int func_02004e64(int param)
     return 1;
 }
 
-void func_02004f98(u32 *param) {
-    u32 *head = (u32 *)&data_020754f4;
+void func_02004f98(u32 *param)
+{
     u32 *tail = (u32 *)&data_020754f8;
-    u32 *old = (u32 *)*head;
-    if(old == 0) {
-        *head = (u32)param;
+    if (*tail == 0) {
         *tail = (u32)param;
+        *(u32 *)&data_020754f4 = (u32)param;
     } else {
-        // This line updates a field in the old head node, likely its 'next' pointer or similar.
-        // Assuming this overwrites a specific field of the structure pointed to by `old`.
-        *old = (u32)param; 
-        // The new element becomes the head.
-        *head = (u32)param;
+        *(u32 *)*tail = (u32)param;
+        *tail = (u32)param;
     }
     *param = 0;
 }
@@ -124,17 +121,20 @@ int func_02004fcc(int param) {
 
 void func_020052f8(int index)
 {
-    unsigned char *p = data_02076fc0 + index * 12 + 8;
-    (*p)++;
+    unsigned char *p = data_02076fc0 + index * 12;
+    p = p + 8;
+    *p = *p + 1;
+    p = p - 8;
 }
 
 void func_02005318(void) {
     s32 i;
-    u8 *p = (u8 *)data_02076fc0; 
-    for (i = 0; i < 8; i++) { 
-        *(u32 *)(p + i * 12) = 0; 
-        *(u32 *)(p + i * 12 + 4) = 0; 
-        *(u8 *)(p + i * 12 + 8) = 0;
+    u8 *p = (u8 *)data_02076fc0;
+    for (i = 0; i < 8; i++) {
+        *(u32 *)p = 0;
+        *(u32 *)(p + 4) = 0;
+        *(u8 *)(p + 8) = 0;
+        p += 12;
     }
 }
 
@@ -170,6 +170,29 @@ u32 func_020053fc(void) {
   return *(u32*)(*(char**)data_02077020 + 4);
 }
 
+u32 func_02005430(s32 param_1) {
+    s32 idx;
+    s32 f;
+    u8 v;
+    if (param_1 < -0x2d3) {
+        param_1 = -0x2d3;
+    } else if (param_1 > 0) {
+        param_1 = 0;
+    }
+    idx = param_1 + 0x2d3;
+    v = *((u8*)data_0203fe20 + idx);
+    if (param_1 < -0xf0) {
+        f = 3;
+    } else if (param_1 < -0x78) {
+        f = 2;
+    } else if (param_1 < -0x3c) {
+        f = 1;
+    } else {
+        f = 0;
+    }
+    return (u16)(v | (f << 8));
+}
+
 void func_020054a4(u8 *param_1) {
     unsigned int *node = *(unsigned int **)(param_1 + 0x18);
     if (node == 0) return;
@@ -183,47 +206,94 @@ void func_020054a4(u8 *param_1) {
 }
 
 void func_020054e8(u8 *p) {
-    u32 *n; u32 *q; u32 *t; u32 *nx; s32 i;
+    u32 *n;
+    u32 *q;
+    u32 *t;
+    u32 *nx;
+    u32 *e;
+    s32 i;
     n = (u32 *)(p + 0x18);
     for (i = 0; i < 4; i++, n += 2) {
-        q = *(u32 **)(p + i * 8 + 0x18);
-        if (q == 0) continue;
-        t = (u32 *)q[6];
-        if (n == t) {
-            q[6] = *(u32 *)(p + i * 8 + 0x1c);
-            func_02003530(q, 0x3c);
-        } else {
-            if (t != 0) {
-                do {
-                    nx = (u32 *)t[1];
-                    if (n == nx) break;
-                    t = nx;
-                } while (nx != 0);
+        e = (u32 *)(p + i * 8);
+        q = (u32 *)e[6];
+        if (q != 0) {
+            t = (u32 *)q[6];
+            if (n == t) {
+                q[6] = e[7];
+                func_02003530(q, 0x3c);
+            } else {
+                if (t != 0) {
+                    do {
+                        nx = (u32 *)t[1];
+                        if (n == nx) break;
+                        t = nx;
+                    } while (t != 0);
+                }
+                t[1] = e[7];
+                func_02003530(t, 8);
             }
-            t[1] = *(u32 *)(p + i * 8 + 0x1c);
-            func_02003530(t, 8);
         }
     }
+}
+
+void func_02005580(int *param_1, u32 param_2, int *param_3)
+{
+    int *cur;
+    int *next;
+    int uVar2;
+    u32 off;
+
+    off = param_2 * 8;
+    cur = *(int **)((u8 *)param_1 + off + 0x18);
+    if (cur != 0) {
+        if (param_3 == cur) {
+            return;
+        }
+        next = *(int **)((u8 *)cur + 0x18);
+        if ((int *)((u8 *)param_1 + 0x18 + off) == next) {
+            *(int *)((u8 *)cur + 0x18) = *(int *)((u8 *)param_1 + off + 0x1c);
+            func_02003530(*(int **)((u8 *)param_1 + off + 0x18), 0x3c);
+        } else {
+            while (next != 0) {
+                cur = next;
+                next = *(int **)((u8 *)cur + 4);
+                if ((int *)((u8 *)param_1 + 0x18 + off) == next) {
+                    break;
+                }
+            }
+            *(int *)((u8 *)cur + 4) = *(int *)((u8 *)param_1 + off + 0x1c);
+            func_02003530(cur, 8);
+        }
+    }
+    uVar2 = *(int *)((u8 *)param_3 + 0x18);
+    *(int *)((u8 *)param_3 + 0x18) = (int)((u8 *)param_1 + 0x18 + off);
+    *(int *)((u8 *)param_1 + off + 0x1c) = uVar2;
+    *(int **)((u8 *)param_1 + off + 0x18) = param_3;
+    func_02003530(param_1, 0x3c);
+    func_02003530(param_3, 0x3c);
 }
 
 void func_0200564c(void) { func_020058cc(); }
 
 s32 func_0200577c(u32 a, s32 b, u32 c) {
     volatile u32 v;
-    u32 f, s;
-    volatile u16 *reg = (volatile u16 *)0x04000184;
+    u32 t, f, s;
     f = (v & ~31u) | (a & 31);
     s = (f & ~32u) | ((c & 1) << 5);
     v = f;
     f = (s & 63) | ((b & ~0xfc000000u) << 6);
     v = s;
     v = f;
-    if (*reg & 0x4000) {
-        *reg = *reg | 0xc000;
+    t = *(volatile u16 *)0x04000184;
+    if (t & 0x4000) {
+        t = *(volatile u16 *)0x04000184;
+        t |= 0xc000;
+        *(volatile u16 *)0x04000184 = t;
         return -1;
     }
     func_02003ffc();
-    if (*(volatile u16 *)0x04000184 & 2) {
+    t = *(volatile u16 *)0x04000184;
+    if (t & 2) {
         func_02004010();
         return -2;
     }
@@ -232,13 +302,16 @@ s32 func_0200577c(u32 a, s32 b, u32 c) {
     return 0;
 }
 
-BOOL func_02005830(u32 shift, u32 index) {
-    const u32 *base = (u32 *)0x27ffc00;
-    u32 offset = base[index + 94]; // 0xe2 in words
-    u32 mask = 1 << shift;
-    u32 data = *(volatile u32 *)(offset + 0x388);
-    if ((data & mask) != 0) return TRUE;
-    return FALSE;
+extern u32 D_027FFC00[];
+BOOL func_02005830(u32 shift, u32 index)
+{
+  u32 data;
+  u32 mask;
+  if ((*((volatile u32 *) (((u32) (D_027FFC00 + index)) + 0x388))) & (1 << shift))
+  {
+    return TRUE;
+  }
+  return FALSE;
 }
 
 void func_02005858(u32 index, s32 value) {
@@ -258,6 +331,56 @@ void func_02005858(u32 index, s32 value) {
         *p = *p & bit;
     }
     func_02004010();
+}
+
+extern u16 data_02077024;
+extern u32 data_02077028[32];
+void func_02005658(void);
+void func_02002368(u32 a, void *b);
+void func_020022fc(u32 a);
+u32 func_02003ffc(void);
+void func_020058cc(void)
+{
+    u32 tok;
+    s32 i;
+    s32 iv4;
+    u16 uVar1;
+    u32 uVar6;
+    u32 *base;
+
+    tok = func_02003ffc();
+    if (data_02077024 == 0) {
+        data_02077024 = 1;
+        base = (u32 *)0x027ffc00;
+        base[0x388 / 4] = 0;
+        for (i = 0; i < 0x20; i++) {
+            data_02077028[i] = 0;
+        }
+        func_02002368(0x40000, func_02005658);
+        func_020022fc(0x40000);
+        *(volatile u16 *)0x04000184 = 0xc408;
+        i = 0;
+        while (1) {
+            uVar1 = *(volatile u16 *)0x04000180;
+            uVar6 = uVar1 & 0xf;
+            *(volatile u16 *)0x04000180 = uVar6 << 8;
+            if ((uVar1 & 0xf) == 0 && 4 < i) {
+                break;
+            }
+            iv4 = 1000;
+            uVar1 = *(volatile u16 *)0x04000180;
+            while ((uVar1 & 0xf) == uVar6) {
+                if (iv4 <= 0) {
+                    i = 0;
+                    break;
+                }
+                iv4--;
+                uVar1 = *(volatile u16 *)0x04000180;
+            }
+            i++;
+        }
+    }
+    func_02004010(tok);
 }
 
 unsigned int func_020059d0(void) { return 0; }
@@ -326,6 +449,31 @@ void func_0200514c(void) {
     func_02004f98(r);
     func_02004e64(1);
 }
+
+void func_02005264(int param)
+{
+    u32 *entry;
+    entry = (u32 *)(data_02076fc0 + (param & 0xff) * 12);
+    if (((param >> 8) & 0xff) != *((u8 *)entry + 8)) {
+        return;
+    }
+    if (entry[0] == 0) {
+        return;
+    }
+    ((void (*)(u32))entry[0])(entry[1]);
+}
+
+u8 func_020052c4(int index, u32 a, u32 b)
+{
+    u8 *p = data_02076fc0 + index * 12;
+    u8 *q;
+    *(u32 *)p = a;
+    *(u32 *)(p + 4) = b;
+    q = p + 8;
+    *q = *q + 1;
+    return p[8];
+}
+
 void func_02005658(void) {
     volatile u16 *cnt = (volatile u16 *)0x4000184;
     u32 msg;
