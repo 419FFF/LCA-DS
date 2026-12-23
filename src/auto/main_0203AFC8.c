@@ -6,6 +6,10 @@ extern u8 data_020919b8[];
 extern u8 data_020919bc[];
 
 
+static inline void tstPos_0203b0e4(u8 *obj, s32 delta) {
+    *(s32 *)(obj + 0x84) += delta;
+}
+
 void func_0203adec(int p, int node);
 int func_0203ae54();
 void func_0203a9d8(void *param_1);
@@ -40,14 +44,10 @@ int func_0203aff4(int p, unsigned int v) {
 }
 
 int func_0203b064(int p, int v) {
+    struct { u8 pad[0x24]; unsigned int a[2]; } *s = (void *)p;
     unsigned int n = func_02012624(v) - 1;
-    unsigned int *q;
-    unsigned int x;
-    unsigned int end;
-    q = (unsigned int *)(p + 0x24);
-    x = (n + q[0]) & ~n;
-    end = q[1];
-    return x > end ? 0 : end - x;
+    unsigned int x = (n + s->a[0]) & ~n;
+    return x > s->a[1] ? 0 : s->a[1] - x;
 }
 
 
@@ -60,77 +60,61 @@ void func_0203b0a4(void *p, unsigned int v) {
 }
 
 void func_0203b0e4(int p, int size, int count) {
+    int q = p + 0x24;
     if (size == 0) size = 1;
     size = (size + 3) & ~3;
-    p += 0x24;
     if (count >= 0) {
-        func_0203b248(p, size, count);
+        func_0203b248(q, size, count);
         return;
     }
-    func_0203b1cc(p, size, -count);
+    func_0203b1cc(q, size, -count);
 }
 
 void func_0203b12c(void) { func_0203af18(); }
 
-int func_0203b138(unsigned int p, unsigned int size) {
+extern int func_0203b2c8();
+int func_0203b138(unsigned int p, unsigned int size, int flag) {
     unsigned int end = (size + p) & ~3u;
     unsigned int start = (p + 3) & ~3u;
-    if (start > end || end - start < 0x30) {
+    unsigned int len;
+    if (start > end || (len = end - start) < 0x30) {
         return 0;
     }
-    return func_0203b2c8();
+    return func_0203b2c8(start, end, flag, len);
 }
+
+typedef struct Node_0203b184 {
+    int unk_0;
+    int unk_4;
+    int value;
+    struct Node_0203b184 *next;
+} Node_0203b184;
+
+typedef struct {
+    int unk_0;
+    int current;
+    Node_0203b184 *head;
+} Sub_0203b184;
+
+typedef struct {
+    u8 pad_0[0x1c];
+    int value;
+    int unk_20;
+    Sub_0203b184 sub;
+} List_0203b184;
 
 int func_0203b184(int p) {
-    int *base = (int *)(p + 0x24);
-    int *node = (int *)base[2];
-    if (node != 0) {
-        do {
-            node[2] = *(int *)(p + 0x1c);
-            node = (int *)node[3];
-        } while (node != 0);
+    List_0203b184 *list = (List_0203b184 *)p;
+    Node_0203b184 *node;
+    Sub_0203b184 *sub = &list->sub;
+    int value;
+    for (node = sub->head; node != 0; node = node->next) {
+        node->value = list->value;
     }
-    base[1] = *(int *)(p + 0x1c);
+    value = list->value;
+    sub->current = value;
+    return value;
 }
 
-int func_0203b1b4(int *p) {
-    int *q = p + 9;
-    int v = p[6];
-    *q = v;
-    q[2] = 0;
-    return 0;
-}
-
-int func_0203b1cc(int p, int a, int n) {
-    unsigned int top = *(unsigned int *)(p + 4);
-    unsigned int x = ~((unsigned int)n - 1) & (top - (unsigned int)a);
-    unsigned int mode;
-    unsigned int gap;
-    volatile unsigned int zero;
-    if (x < *(unsigned int *)p) return 0;
-    gap = top - x;
-    mode = (*(unsigned int *)(p - 4) & 0xff) << 16;
-    mode = mode >> 16;
-    if (mode & 1) {
-        zero = 0;
-        func_02004444(zero, x, gap);
-    }
-    *(unsigned int *)(p + 4) = x;
-    return x;
-}
-
-int func_0203b248(int *p, int size, int count) {
-    unsigned int old = p[0];
-    unsigned int aligned = ~((unsigned int)(count - 1)) & ((unsigned int)(count - 1) + old);
-    unsigned int end = (unsigned int)size + aligned;
-    unsigned int top = p[1];
-    unsigned int gap;
-    if (end > top) return 0;
-    gap = end - old;
-    if ((unsigned short)(*(unsigned int *)(p - 1) & 0xff) & 1) {
-        volatile int zero = 0;
-        func_02004444(zero, old, gap);
-    }
-    p[0] = end;
-    return aligned;
-}
+#pragma opt_strength_reduction off
+#pragma opt_common_subs off

@@ -65,10 +65,11 @@ void func_02006714(int param_1)
 
 void func_0200673c(void *self, int param_2) {
     int param_1 = (int)self;
-    u32 flags = *(u32 *)(param_1 + 0x10);
+    u32 *flag = (u32 *)(param_1 + 0x10);
+    u32 flags = *flag;
     if (flags & 0x100) {
-        *(u32 *)(param_1 + 0x10) = flags & ~0x100;
-        func_0200657c(*(int *)(param_1 + 0x18), param_2);
+        *flag = flags & ~0x100;
+        func_0200657c((unsigned char *)*(int *)(param_1 + 0x18), param_2);
         if (func_02006a24(param_1)) {
             func_02006984();
         }
@@ -76,54 +77,10 @@ void func_0200673c(void *self, int param_2) {
         int p = *(int *)(param_1 + 0x18);
         int r = func_02003ffc();
         *(int *)(p + 0x14) = param_2;
-        *(u32 *)(param_1 + 0x10) &= ~0x200;
+        *flag &= ~0x200;
         func_02002a04(param_1 + 0xc);
-        func_02004010(r);
+        func_02004010((void *)r);
     }
 }
 
 extern void func_02007258(void *, void *);
-int func_020067d4(u8 *param_1, u32 param_2) {
-    u8 *r6;
-    u32 r5;
-    int r4;
-    u32 flag;
-
-    r6 = *(u8 **)(param_1 + 8);
-    *(u32 *)(param_1 + 0x10) = param_2;
-    *(u32 *)(param_1 + 0x14) = 2;
-    r5 = 1 << param_2;
-    *(u32 *)(param_1 + 0xc) |= 1;
-    r4 = func_02003ffc();
-    if (*(u32 *)(r6 + 0x10) & 0x80) {
-        func_0200657c(param_1, 3);
-        func_02004010((void *)r4);
-        return 0;
-    }
-    if (r5 & 0x1fc) {
-        *(u32 *)(param_1 + 0xc) |= 4;
-    }
-    func_02007258(param_1, r6 + 0x14);
-    flag = (*(u32 *)(r6 + 0x10) & 0x10) != 0;
-    if (flag) {
-        if (!(*(u32 *)(param_1 + 0xc) & 4)) {
-            func_02004010((void *)r4);
-            return 1;
-        }
-        do {
-            func_02002a78(param_1 + 0x18);
-        } while (param_1 != *(u8 **)(r6 + 0x18));
-        func_02004010((void *)r4);
-    } else {
-        *(u32 *)(r6 + 0x10) |= 0x10;
-        func_02004010((void *)r4);
-        if (*(u32 *)(r6 + 0x4c) & 0x200) {
-            (*(void (**)(void *, int))(r6 + 0x48))(param_1, 9);
-        }
-        if (!(*(u32 *)(param_1 + 0xc) & 4)) {
-            func_02006984(param_1);
-            return 1;
-        }
-    }
-    return func_0200693c(param_1);
-}

@@ -9,13 +9,19 @@ src/auto/main_02000000.c:
     .text start:0x02000000 end:0x02000fb4
 
 src/auto/main_02000FB4.c:
-    .text start:0x02000fb4 end:0x02001dec
+    .text start:0x02000fb4 end:0x0200152c
+
+src/auto/main_0200152C.c:
+    .text start:0x0200152c end:0x02001dec
 
 src/auto/main_02001DEC.c:
     .text start:0x02001dec end:0x0200240c
 
 src/auto/main_0200240C.c:
-    .text start:0x0200240c end:0x02002dc0
+    .text start:0x0200240c end:0x02002418
+
+src/auto/main_02002418.c:
+    .text start:0x02002418 end:0x02002dc0
 
 src/auto/main_02002DC0.c:
     .text start:0x02002dc0 end:0x02003da0
@@ -24,10 +30,22 @@ src/auto/main_02003DA0.c:
     .text start:0x02003da0 end:0x02003db4
 
 src/auto/main_02003DB4.c:
-    .text start:0x02003db4 end:0x02004da8
+    .text start:0x02003db4 end:0x0200408c
+
+src/auto/main_0200408C.c:
+    .text start:0x0200408c end:0x020047d0
+
+src/auto/main_020047D0.c:
+    .text start:0x020047d0 end:0x02004da8
 
 src/auto/main_02004DA8.c:
-    .text start:0x02004da8 end:0x02005a7c
+    .text start:0x02004da8 end:0x020052f8
+
+src/auto/main_020052F8.c:
+    .text start:0x020052f8 end:0x02005318
+
+src/auto/main_02005318.c:
+    .text start:0x02005318 end:0x02005a7c
 
 src/auto/main_02005A7C.c:
     .text start:0x02005a7c end:0x02006204
@@ -42,7 +60,10 @@ src/auto/main_020062D8.c:
     .text start:0x020062d8 end:0x02006660
 
 src/auto/main_02006660.c:
-    .text start:0x02006660 end:0x0200693c
+    .text start:0x02006660 end:0x020067d4
+
+src/auto/main_020067D4.c:
+    .text start:0x020067d4 end:0x0200693c
 
 src/auto/main_0200693C.c:
     .text start:0x0200693c end:0x02006a24
@@ -54,13 +75,25 @@ src/auto/main_02007A08.c:
     .text start:0x02007a08 end:0x0200898c
 
 src/auto/main_0200898C.c:
-    .text start:0x0200898c end:0x02009910
+    .text start:0x0200898c end:0x020096bc
+
+src/auto/main_020096BC.c:
+    .text start:0x020096bc end:0x02009710
+
+src/auto/main_02009710.c:
+    .text start:0x02009710 end:0x02009910
 
 src/auto/main_02009910.c:
-    .text start:0x02009910 end:0x0200a8a4
+    .text start:0x02009910 end:0x02009e50
+
+src/auto/main_02009E50.c:
+    .text start:0x02009e50 end:0x0200a8a4
 
 src/auto/main_0200A8A4.c:
-    .text start:0x0200a8a4 end:0x0200b890
+    .text start:0x0200a8a4 end:0x0200b5ec
+
+src/auto/main_0200B5EC.c:
+    .text start:0x0200b5ec end:0x0200b890
 
 src/auto/main_0200B890.c:
     .text start:0x0200b890 end:0x0200b9a4
@@ -117,7 +150,10 @@ src/auto/main_02010998.c:
     .text start:0x02010998 end:0x020118d8
 
 src/auto/main_020118D8.c:
-    .text start:0x020118d8 end:0x020128d4
+    .text start:0x020118d8 end:0x02011e54
+
+src/auto/main_02011E54.c:
+    .text start:0x02011e54 end:0x020128d4
 
 src/auto/main_020128D4.c:
     .text start:0x020128d4 end:0x02013350
@@ -288,13 +324,37 @@ src/auto/main_02033FAC.c:
     .text start:0x02033fac end:0x02034f30
 
 src/auto/main_02034F30.c:
-    .text start:0x02034f30 end:0x02035bf0
+    .text start:0x02034f30 end:0x0203513c
+
+src/auto/main_0203513C.c:
+    .text start:0x0203513c end:0x020352a8
+
+src/auto/main_020352A8.c:
+    .text start:0x020352a8 end:0x02035338
+
+src/auto/main_02035338.c:
+    .text start:0x02035338 end:0x02035800
+
+src/auto/main_02035800.c:
+    .text start:0x02035800 end:0x0203592c
+
+src/auto/main_0203592C.c:
+    .text start:0x0203592c end:0x02035bf0
 
 src/auto/main_02035BF0.c:
     .text start:0x02035bf0 end:0x02036ba4
 
 src/auto/main_02036BA4.c:
-    .text start:0x02036ba4 end:0x02037b50
+    .text start:0x02036ba4 end:0x02036f68
+
+src/auto/main_02036F68.c:
+    .text start:0x02036f68 end:0x02036fcc
+
+src/auto/main_02036FCC.c:
+    .text start:0x02036fcc end:0x020370e0
+
+src/auto/main_020370E0.c:
+    .text start:0x020370e0 end:0x02037b50
 
 src/auto/main_02037B50.c:
     .text start:0x02037b50 end:0x02038a8c
@@ -327,7 +387,13 @@ src/auto/main_020390B0.c:
     .text start:0x020390b0 end:0x02039a94
 
 src/auto/main_02039A94.c:
-    .text start:0x02039a94 end:0x0203aa84
+    .text start:0x02039a94 end:0x02039fe0
+
+src/auto/main_02039FE0.c:
+    .text start:0x02039fe0 end:0x0203a17c
+
+src/auto/main_0203A17C.c:
+    .text start:0x0203a17c end:0x0203aa84
 
 src/auto/main_0203AA84.c:
     .text start:0x0203aa84 end:0x0203ac50
@@ -339,7 +405,13 @@ src/auto/main_0203AC8C.c:
     .text start:0x0203ac8c end:0x0203afc8
 
 src/auto/main_0203AFC8.c:
-    .text start:0x0203afc8 end:0x0203b2c8
+    .text start:0x0203afc8 end:0x0203b1b4
+
+src/auto/main_0203B1B4.c:
+    .text start:0x0203b1b4 end:0x0203b1cc
+
+src/auto/main_0203B1CC.c:
+    .text start:0x0203b1cc end:0x0203b2c8
 
 src/auto/main_0203B2C8.c:
     .text start:0x0203b2c8 end:0x0203b9cc
@@ -348,7 +420,13 @@ src/auto/main_0203B9CC.c:
     .text start:0x0203b9cc end:0x0203bc50
 
 src/auto/main_0203BC50.c:
-    .text start:0x0203bc50 end:0x0203c428
+    .text start:0x0203bc50 end:0x0203bcc4
+
+src/auto/main_0203BCC4.c:
+    .text start:0x0203bcc4 end:0x0203bda0
+
+src/auto/main_0203BDA0.c:
+    .text start:0x0203bda0 end:0x0203c428
 
 src/auto/main_0203C428.c:
     .text start:0x0203c428 end:0x0203c69c
@@ -369,7 +447,10 @@ src/auto/main_0203D8A0.c:
     .text start:0x0203d8a0 end:0x0203d91c
 
 src/auto/main_0203D91C.c:
-    .text start:0x0203d91c end:0x0203d9b4
+    .text start:0x0203d91c end:0x0203d970
+
+src/auto/main_0203D970.c:
+    .text start:0x0203d970 end:0x0203d9b4
 
 src/auto/main_0203D9B4.c:
     .text start:0x0203d9b4 end:0x0203dce4

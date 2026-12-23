@@ -17,13 +17,3 @@ s32 func_0203d91c(s32 value){volatile s16 *p=(volatile s16 *)0x04000006;if(*p==v
 
 extern u32 data_02046bd8[];
 void func_0203d940(void *unused,u32 index){u32 *base=&data_020919cc;u32 *table=data_02046bd8;u32 value;value=table[index];*(u32 *)(*base+0x20)=index;*(u32 *)(*base+0x24)=index;*(u32 *)(*base+0x48)=value;}
-
-void func_0203d970(u8 *p)
-{
-  u32 value;
-  u8 *new_var2;
-  u8 *new_var;
-  new_var = new_var2 + 0x88;
-  new_var2 = p;
-  *((u32 *) (p + 8)) = func_020185ac(func_0203da48(((*((u16 *) (new_var2 + 0x4a))) + (*((u32 *) (new_var2 + 0x84)))) + (*((u32 *) (new_var = new_var2 + 0x88)))) << 12, *((u32 *) (data_020919cc + 0x48)));
-}

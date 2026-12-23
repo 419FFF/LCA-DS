@@ -131,7 +131,7 @@ void func_0202aae4(int param_1)
     extern u32 data_02048144[];
     extern u32 data_0208ad4c[];
     u8 *self;
-    s32 t;
+    s32 x;
 
     self = (u8 *)param_1;
     if ((*(u32 *)((u8 *)data_0208b288 + 0xc) & 0x10) != 0) {
@@ -144,9 +144,9 @@ void func_0202aae4(int param_1)
     }
     *(u32 *)(self + 0x20) = *(u32 *)(self + 0x44);
     *(u32 *)(self + 0x24) = *(u32 *)(self + 0x48);
-    t = func_02034624(0x21);
-    func_02012a1c((u32)data_0208b954, (u32)data_02048144, t, data_0208b290[*(u16 *)(self + 0x100)]);
-    func_02033fac((u32)data_0208b954, 3, ((*(s32 *)(self + 0x24) + ((u32)(*(s32 *)(self + 0x24) >> 3) >> 0x1c)) * 0x1000) >> 16, 0xf, 0);
+    func_02012a1c((u32)data_0208b954, (u32)data_02048144, func_02034624(0x21), data_0208b290[*(u16 *)(self + 0x100)]);
+    x = *(s32 *)(self + 0x24);
+    func_02033fac((u32)data_0208b954, 3, ((x + (s32)((u32)(x >> 3) >> 0x1c)) * 0x1000) >> 16, 0xf, 0);
     if (data_0208b290[*(u16 *)(self + 0x100)] == 0) {
         func_0201ab78(param_1);
         data_0208ad4c[*(u16 *)(self + 0x100) - 0x40] = 0;
@@ -307,11 +307,13 @@ volatile unsigned int func_0202ae80(u8 *p)
   func_0202fecc(p);
 }
 
+extern u32 *data_0208b288;
 void func_0202af70(int p) {
   int lim;
   int x;
-  u32 flag = ((u32 *)data_0208b288)[3];
-  if ((flag & 0x200) == 0) {
+  u32 *flags;
+  flags = (u32 *)data_0208b288;
+  if ((flags[3] & 0x200) == 0) {
     return;
   }
   if (func_0203089c()) {
@@ -357,7 +359,7 @@ void func_0202af70(int p) {
 void func_0202b060(int p) {
   int lim;
   int x;
-  if ((((u32 *)data_0208b288)[3] & 0x200) == 0) {
+  if (!(data_0208b288[3] & 0x200)) {
     return;
   }
   if (func_0203089c()) {
@@ -474,7 +476,6 @@ extern u8 data_0204813c;
 extern u8 data_0208ad04[];
 extern u16 data_02045aae;
 extern u16 data_02045aa8;
-extern u32 *data_0208b954;
 extern u16 data_02045aae;
 extern u16 data_02045aa8;
 extern u16 data_02045aaa;

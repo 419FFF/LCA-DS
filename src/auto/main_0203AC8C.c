@@ -18,11 +18,10 @@ void func_0203af34(u32 *p, u32 a, u32 b, u32 c, u16 d);
 
 void func_0203ac8c(s32 *p, s32 a, s32 b)
 {
-    volatile s32 *v = p;
-    v[0]=func_0203ac50(p);
-    v[1]=a;
-    v[3]=b;
-    v[2]=0;
+    p[0] = func_0203ac50(p);
+    p[1] = a;
+    p[3] = b;
+    p[2] = 0;
 }
 
 void func_0203acbc(volatile u32 *p) {
@@ -48,7 +47,6 @@ void func_0203ad08(void *p, u32 *base)
     u16 off=*(u16 *)((u8 *)p+0xa);
     u32 *node=(u32 *)((u8 *)base+off);
     u32 next=node[0];
-    u8 *q;
     if (next==0) {
         *(u32 *)p=node[1];
     } else {
@@ -62,16 +60,15 @@ void func_0203ad08(void *p, u32 *base)
     }
     node[0]=0;
     node[1]=0;
-    q = (u8 *)p + 8;
-    *(u16 *)q = *(u16 *)q - 1;
+    ((u16 *)p)[4]--;
 }
 
 void func_0203ad78(u32 *p, u32 *node, u32 *replacement)
 {
     u32 off;
     u16 *count;
-    if(node==0) { func_0203ae54(p,replacement); return; }
-    if((u32 *)node==(u32 *)*(u32 *)p) { func_0203adec((int)p,replacement); return; }
+    if(node==0) { func_0203ae54((int)p,(int)replacement); return; }
+    if(node==(u32 *)p[0]) { func_0203adec((int)p,(int)replacement); return; }
     off=*(u16 *)((u8 *)p+0xa);
     count=(u16 *)((u8 *)p+8);
     {
@@ -107,16 +104,13 @@ void func_0203adec(int p, int node)
 int func_0203ae54(int p, int node)
 {
     u32 off;
-    u16 *cnt;
-    if (*(int *)p == 0) { func_0203aec0((u32 *)p,(u32 *)node); return 0; }
+    if (*(int *)p == 0) { return func_0203aec0((u32 *)p,(u32 *)node); }
     off=*(u16 *)(p+0xa);
     *(u32 *)(node+off)=*(u32 *)(p+4);
     *(u32 *)(node+off+4)=0;
     *(u32 *)(*(int *)(p+4)+*(u16 *)(p+0xa)+4)=(u32)node;
     *(u32 *)(p+4)=node;
-    cnt=(u16 *)(p+8);
-    *cnt += 1;
-    return 0;
+    return ++*(u16 *)(p+8);
 }
 
 int func_0203aec0(u32 *p, u32 *node)
@@ -148,27 +142,35 @@ void func_0203af00(u32 *p, u16 x)
     *(u16 *)((u8 *)p + 0xa) = x;
 }
 
-void func_0203af18(void)
+void func_0203af18(void *p)
 {
-    void *p = (void *)0;
     void *q = (void *)func_0203afc8(p);
     func_0203ad08(q, p);
 }
 
 void func_0203af34(u32 *p, u32 a, u32 b, u32 c, u16 d)
 {
-    volatile u32 *w;
-    p[0] = a;
-    p[6] = b;
-    p[7] = c;
-    p[8] = 0;
-    w = &p[8];
-    *w = *w & ~0xffu;
-    *w = *w | (d & 0xff);
-    func_0203af00(p + 3, 4);
-    if (*(u32 *)data_020919b8 == 0) {
-        func_0203af00((u32 *)data_020919bc, 4);
-        *(u32 *)data_020919b8 = 1;
-    }
-    func_0203ae54((int)func_0203afc8(p), (int)p);
+  int new_var;
+  int new_var5;
+  u32 *new_var4;
+  u32 new_var2;
+  u32 *new_var3;
+  volatile u32 *w;
+  new_var4 = (u32 *) data_020919b8;
+  p[7] = c;
+  p[6] = b;
+  new_var2 = *new_var4;
+  p[8] = 0;
+  p[0] = a;
+  w = &p[8];
+  *w = (*w) & (~0xffu);
+  new_var5 = 0xff;
+  new_var = (*w = (*w) | (d & new_var5));
+  func_0203af00(p + 3, 4);
+  if (new_var2 == 0)
+  {
+    func_0203af00((u32 *) data_020919bc, 4);
+    *(new_var3 = (u32 *) data_020919b8) = 1;
+  }
+  func_0203ae54(new_var = func_0203afc8(p), (int)p);
 }

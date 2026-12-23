@@ -4,7 +4,8 @@
 typedef struct { int x, y, z; } V3_7094;
 typedef struct { int x; u16 a, b; int z; } T7094;
 extern V3_7094 data_020770ac;
-extern u32 name; // data_020770b8
+extern u32 data_020770b8;
+#define name data_020770b8
 extern u32 data_020770bc;
 extern u32 data_020770c0;
 extern u32 data_020770c4[2];
@@ -122,12 +123,12 @@ void *func_02006a24(u8 *obj)
 int *func_02006c1c(void)
 {
   int key = func_02006cc0();
+  int s = func_02003ffc();
   int *p;
-  func_02003ffc();
   for (p = (int *)*(u32 *)&data_020770a8; p != 0 && p[0] != key; p = (int *)p[1])
   {
   }
-  func_02004010();
+  func_02004010(s);
   return p;
 }
 
@@ -358,19 +359,14 @@ int func_020071f4(void *p) {
     *(u32 *)((u8 *)p+0xc) = 0;
 }
 
-unsigned long func_0200721c(void)
+int func_020072cc(u32 param_1);
+void func_0200721c(u32 param_1)
 {
-  u32 *p_name;
-  int new_var;
-  u32 *new_var2;
-  if (*(&name))
-  {
-    return;
-  }
-  new_var = 1;
-  new_var2 = &name;
-  *new_var2 = new_var;
-  func_020072cc();
+    if (name != 0) {
+        return;
+    }
+    name = 1;
+    func_020072cc(param_1);
 }
 
 void func_02007258(int *param_1,int param_2)
@@ -423,10 +419,10 @@ extern void func_020065c4(int *, int, int);
 extern int func_020065e4(int *, int, int, int, int, int, int, int);
 int func_020072cc(u32 param_1)
 {
-  s32 *pa;
-  s32 *pb;
-  volatile s32 *va = (volatile s32 *) 0x27ffe40;
-  volatile s32 *vb = (volatile s32 *) 0x27ffe48;
+  u32 *pa;
+  u32 *pb;
+  volatile u32 *va = (volatile u32 *) 0x27ffe40;
+  volatile u32 *vb = (volatile u32 *) 0x27ffe48;
   data_020770c0 = param_1;
   data_020770bc = func_02002418();
   data_020770c4[0] = 0;
@@ -446,12 +442,12 @@ int func_020072cc(u32 param_1)
     func_020065e4(data_020770d4, 0, 0, 0, 0, 0, (int) func_02007474, (int) func_0200750c);
     return;
   }
-  pa = (s32 *) va;
-  pb = (s32 *) vb;
+  pa = (u32 *) va;
+  pb = (u32 *) vb;
   func_020065c4(data_020770d4, (int) func_0200747c, 0x602);
-  if (pa[0] == -1) return;
+  if (pa[0] == 0xffffffff) return;
   if (pa[0] == 0) return;
-  if (pb[0] == -1) return;
+  if (pb[0] == 0xffffffff) return;
   if (pb[0] == 0) return;
   func_020065e4(data_020770d4, 0, pb[0], pb[1], pa[0], pa[1], (int) func_02007514, (int) func_0200750c);
 }
@@ -540,8 +536,7 @@ void func_020075dc(u32 *p)
 
 extern u8 data_02077128[];
 void func_02007650(u16 param_1) {
-    u16 val = *(u16 *)((u8 *)data_02077128 + 0x36);
-    if (val & param_1) return;
+    while (*(volatile u16 *)((u8 *)data_02077128 + 0x36) & param_1) {}
 }
 
 extern u32 data_02077140[8];

@@ -76,13 +76,11 @@ void func_020151c4(s16 *param_1, u32 param_2, u32 param_3, u8 *param_4) {
         n = 0x20;
     }
     func_02015c00((int *)p, n);
-    if (p[4] < n) {
-        do {
-            i = p[4];
-            p[4]++;
-            q = p + i;
-            q[5] = 0;
-        } while (p[4] < n);
+    for (; p[4] < n; ) {
+        i = p[4];
+        p[4]++;
+        q = p + i;
+        q[5] = 0;
     }
     *(s16 *)(p + 2) = *(s16 *)(p + 2) - (p[4] - 1);
     if (p[4] > 0) {
@@ -95,6 +93,43 @@ void func_020151c4(s16 *param_1, u32 param_2, u32 param_3, u8 *param_4) {
     }
 }
 
+void func_0201528c(u8 *out, u32 lo, u32 hi)
+{
+    u32 sign = hi & 0x80000000;
+    int kind;
+    int e;
+    u64 v;
+    int n;
+    int d;
+    u8 buf[38];
+    u8 buf2[38];
+    if (func_02017b94(0, 0, lo, hi) != 0) {
+        out[0] = sign != 0;
+        *(u16 *)(out + 2) = 0;
+        out[4] = 1;
+        out[5] = 0;
+        return;
+    }
+    if ((hi & 0x7ff00000) == 0x7ff00000 && (hi & 0xfffff) == 0) {
+        kind = 3;
+    } else if ((hi & 0x7ff00000) == 0x7ff00000) {
+        kind = 1;
+    } else {
+        kind = 4;
+    }
+    if (kind > 2) {
+        out[0] = sign != 0;
+        *(u16 *)(out + 2) = 0;
+        out[4] = 1;
+        out[5] = kind == 1 ? 0x4e : 0x49;
+        return;
+    }
+    out[0] = sign != 0;
+    *(u16 *)(out + 2) = 0;
+    out[4] = 1;
+    out[5] = kind == 1 ? 0x4e : 0x49;
+}
+
 extern u8 data_020476d0[], data_02047700[], data_02047728[], data_02047740[], data_02047750[], data_02047758[], data_02047760[], data_02047768[], data_02047770[], data_02047774[], data_02047778[], data_0204777c[], data_02047780[], data_02047784[], data_02047788[], data_0204778c[], data_02047790[], data_02047794[], data_02047798[], data_0204779c[], data_020477a0[];
 
 void func_020154e4(u16 *r5, s32 r4) {
@@ -105,8 +140,8 @@ void func_020154e4(u16 *r5, s32 r4) {
     u16 *p;
     u16 *q;
     int n;
-    if (r4 < -0x34) {
-        if (r4 == -0x36) {
+    if (r4 < -0x35) {
+        if (r4 == -0x40) {
             func_020158c4(buf, (void *)0, -1);
         }
         return;
@@ -239,6 +274,7 @@ void func_02015b30(u8 *param_1, u32 param_2, u32 param_3)
     u8 idx;
     u32 lo;
     u32 hi;
+    u8 d;
     u64 q;
     cnt = param_1 + 4;
     param_1[0] = 0;
@@ -249,7 +285,8 @@ void func_02015b30(u8 *param_1, u32 param_2, u32 param_3)
         do {
             idx = param_1[4];
             *cnt = *cnt + 1;
-            param_1[idx + 5] = func_020181a4(lo, hi, 10, 0);
+            d = func_020181a4(lo, hi, 10, 0);
+            param_1[idx + 5] = d;
             q = func_02018198(lo, hi, 10, 0);
             hi = (u32)(q >> 32);
             lo = (u32)q;
@@ -269,16 +306,15 @@ void func_02015b30(u8 *param_1, u32 param_2, u32 param_3)
 
 void func_02015c00(int *p, int n)
 {
-    volatile int pad;
+    int r;
     if (n <= 0)
         return;
     if (n >= *(unsigned char *)((char *)p + 4))
         return;
-    if (func_02015cb4(p, n) < 0)
-    {
-        *(unsigned char *)((char *)p + 4) = n;
+    r = func_02015cb4(p, n);
+    *(unsigned char *)((char *)p + 4) = n;
+    if (r < 0)
         return;
-    }
     func_02015c64(p, n);
 }
 
@@ -286,19 +322,20 @@ int func_02015c64(int p, int n)
 {
     unsigned char *base = (unsigned char *)(p + 5);
     unsigned char *q = base + n - 1;
-    for (;;) {
-        unsigned int v = *q;
-        if (v < 9) {
-            *q = v + 1;
-            return v + 1;
-        }
-        if (q == base) {
-            *q = 1;
-            *(short *)(p + 2) = *(short *)(p + 2) + 1;
-            return p;
-        }
-        *q-- = 0;
+    unsigned int v;
+loop:
+    v = *q;
+    if (v < 9) {
+        *q = v + 1;
+        return v + 1;
     }
+    if (q != base) goto clear;
+    *q = 1;
+    *(short *)(p + 2) = *(short *)(p + 2) + 1;
+    return p;
+clear:
+    *q-- = 0;
+    goto loop;
 }
 
 void func_02015cb0(void) { return; }

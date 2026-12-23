@@ -3,15 +3,23 @@
 
 extern u32 data_02078758;
 
-void func_02010920(int param_1)
+void func_02010920(u16 *param_1)
 {
-    volatile u32 pad;
-    u16 *p;
-    p = (u16 *)param_1;
-    if (p[1] != 0) return;
-    if (p[2] == 7) return;
-    if (p[2] == 9) return;
-    if (p[2] != 0x15) return;
-    (*(void (**)(int))(*(char **)&data_02078758 + 0x51c))(9);
+  if (param_1[1] != 0)
+  {
+    return;
+  }
+  if (param_1[2] == 7)
+  {
+    return;
+  }
+  if (param_1[2] == 9)
+  {
+    return;
+  }
+  if (param_1[2] != 0x15)
+  {
+    return;
+  }
+  (*(void (**)(int, void *)) ((*(char **) (&data_02078758)) + 0x51c))(9, param_1);
 }
-extern u32 data_02078758;

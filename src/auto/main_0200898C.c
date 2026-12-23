@@ -1,6 +1,7 @@
 /* 29 functions from 0x0200898C to 0x02009910 (main), found by ds-decomp. */
     #include "common.h"
 static inline void setbits(u32 *f, u32 m) { *f |= m; }
+static inline void clearbits(volatile unsigned int *f, unsigned int m) { *f &= ~m; }
 extern u16 data_020771c0;
 extern int func_020091a0(u32, void *, u32);
 extern void func_02008b2c(u32);
@@ -9,6 +10,12 @@ extern u32 data_02077178[4];
 extern int func_02009338(void);
 extern void func_020092d8(void);
 extern unsigned char data_02077380[];
+typedef struct {
+    unsigned char pad_0[0x34];
+    volatile unsigned int flags;
+    unsigned char pad_38[0x98];
+    unsigned int handle;
+} Data_02077380;
 typedef struct { u32 f0; u32 f1; u32 f2; u32 f3; u32 f4; u32 f5; } Data380;
 extern u16 data_02077160;
 extern u16 data_0207719c[];
@@ -32,6 +39,11 @@ void func_0200898c(void) {
   data_02077170 = *(u32 *)0x27ffc3c;
 }
 
+#pragma opt_propagation off
+static inline void ConsumeFlag(u32 *flag) {
+    if (*flag != 0) *flag = 0;
+}
+
 void func_02008a50(u32 a) {
     u32 *state = data_02077178;
     u32 callback = state[1];
@@ -39,11 +51,10 @@ void func_02008a50(u32 a) {
     if (state[0] != 0) state[0] = 0;
     arg = state[2];
     if (callback == 0) return;
-    state = data_02077178;
-    state[1] = 0;
+    data_02077178[1] = 0;
     ((void (*)(u32, u32))callback)(a, arg);
 }
-
+#pragma opt_propagation reset
 void func_02008aa4(u32 a, u32 *b) { *b = a; }
 
 void func_02008aac(void) { volatile u32 *p = data_02077178; while (*p != 0) {} }
@@ -65,7 +76,7 @@ u32 func_02008ac4(void)
   return 1;
 }
 
-void func_02008b14(void) { volatile u32 *p = (volatile u32 *)&data_020771c0; while (*p == 1) {} }
+void func_02008b14(void) { register volatile u32 *p = (volatile u32 *)&data_020771c0; while (*p == 1) {} }
 
 void func_02008b2c(u32 value) { *(volatile u32 *)((u8 *)&data_020771c0 + 0x20) = value; }
 
@@ -481,19 +492,17 @@ void func_020093b0(void)
 }
 
 void func_0200948c(int param_1, int param_2) {
-    u32 *p = (u32 *)data_02077380;
+    u32 *p;
     u32 result = func_02003ffc();
-    u32 *cnt;
-
     p = (u32 *)data_02077380;
+
     if (p[2] != (u32)param_1 || p[3] == 0) {
         func_02004078();
     } else {
         if (p[5] != (u32)param_2) {
             func_02004078();
         }
-        cnt = &p[3];
-        (*cnt)--;
+        p[3] = p[3] - 1;
         if (p[3] == 0) {
             p[2] = -3;
             p[5] = 0;
@@ -595,97 +604,3 @@ void func_02009668(void) {
         }
     }
 }
-
-void func_020096bc(int a, int b, int c)
-{
-  volatile unsigned int *base;
-  volatile unsigned int *field;
-  if (a != 0xb)
-  {
-    return;
-  }
-  if (c == 0)
-  {
-    return;
-  }
-  base = (volatile unsigned int *) data_02077380;
-  base = base + 0x20;
-  field = (unsigned int *) (((char *) base) + 0x34);
-  *field &= ~0x20;
-  func_020029d0(base[0xd0 / 4]);
-}
-
-void func_02009710(void) {
-    volatile unsigned int *p = (volatile unsigned int *)data_02077380;
-    if (p[0x34 / 4] != 0) return;
-    p[0x34 / 4] = 1;
-    p[0x20 / 4] = 0;
-    p[0x1c / 4] = p[0x20 / 4];
-    p[0x18 / 4] = p[0x1c / 4];
-    p[0x24 / 4] = 0xffffffff;
-    p[0x28 / 4] = 0;
-    p[0x2c / 4] = 0;
-    *(volatile unsigned int *)data_02077960 = 0;
-    func_020093b0();
-    *(void **)data_02077980 = func_02009910;
-    func_02009f0c();
-}
-
-void func_02009798(void) { func_02009338(); }
-
-void func_020097a4(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, int g) {
-    extern void func_02004078(void);
-    extern u32 func_02003ffc(void);
-    extern void func_02004010(u32);
-    extern void func_02002a78(void *);
-    extern void func_02004294(u32);
-    extern int func_02009a10(void *);
-    extern void func_020095d4(void *);
-    extern void func_020098dc(void *);
-    void *q = data_02077980;
-    u8 *p = data_02077380;
-    u32 irq;
-    if (func_02009394() == 0) {
-        func_02004078();
-    }
-    irq = func_02003ffc();
-    while (*(u32 *)(p + 0x34) & 4) {
-        func_02002a78(p + 0xd4);
-    }
-    *(u32 *)(p + 0x34) |= 4;
-    func_02004010(irq);
-    *(u32 *)(p + 0x24) = a;
-    *(u32 *)(p + 0x18) = b + *(u32 *)data_02077960;
-    *(u32 *)(p + 0x1c) = c;
-    *(u32 *)(p + 0x20) = d;
-    *(u32 *)(p + 0x28) = e;
-    *(u32 *)(p + 0x2c) = f;
-    if (a <= 3) {
-        func_02004294(a);
-    }
-    if (func_02009a10(q) != 0) {
-        if (g != 0) return;
-        func_02009798();
-        return;
-    }
-    if (g != 0) {
-        func_020095d4((void *)func_020098dc);
-        return;
-    }
-    *(u32 *)(p + 0xd0) = *(u32 *)(data_020751d4 + 8);
-    func_020098dc(p);
-}
-
-void func_020098dc(void) {
-    void **p = (void **)data_02077980;
-    if (func_02009d48(data_02077980) != 0) {
-        ((void (*)(void *))*p)(p);
-    }
-    func_02009cc4();
-}
-extern u32 data_02077178[4];
-extern u16 data_0207716c;
-struct { void *field_0; void *field_4; void *field_8; void *field_c; u32 field_10; void *field_14; u32 field_18; u32 field_1c; void *field_20; void *field_24; u32 field_28; } __attribute__((packed)) struct_2 = {0};
-static struct s32 {
-    u32 data[0x14]; // 52 bytes of data structure
-};

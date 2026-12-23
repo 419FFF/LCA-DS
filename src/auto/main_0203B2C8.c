@@ -19,13 +19,29 @@ void func_0203af34(u32 *p, u32 a, u32 b, u32 c, u16 d);
 extern int func_02012624(int);
 extern int func_0203b184(int);
 
+typedef struct {
+    int width;
+    int height;
+    int unk_8;
+    int data;
+} Chunk_0203b2c8;
+
+typedef struct {
+    char unk_0[0x18];
+    int width;
+    int height;
+    int unk_20;
+    Chunk_0203b2c8 chunk;
+} Obj_0203b2c8;
+
 int func_0203b2c8(int p, int a, int b) {
-    int *base = (int *)(p + 0x24);
-    ((void (*)(int, u32, int *, int, int))func_0203af34)(p, 0x46524d48, (int *)((char *)base + 0xc), a, b);
-    base[0] = *(int *)(p + 0x18);
-    base[1] = *(int *)(p + 0x1c);
-    base[2] = 0;
-    return p;
+    Obj_0203b2c8 *obj = (Obj_0203b2c8 *)p;
+    Chunk_0203b2c8 *chunk = &obj->chunk;
+    ((void (*)(Obj_0203b2c8 *, u32, int *, int, int))func_0203af34)(obj, 0x46524d48, &chunk->data, a, b);
+    chunk->width = obj->width;
+    chunk->height = obj->height;
+    chunk->unk_8 = 0;
+    return (int)obj;
 }
 
 extern u32 data_020919cc;
