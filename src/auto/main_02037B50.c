@@ -221,7 +221,7 @@ void func_0203853c(void) {
     data_02090af0[1] = 0;
     data_02090ae4[0] = (u32)func_02038468;
     data_02090ae4[1] = 0;
-    func_02008028();
+    func_02008028(data_02090af0);
     func_02008010(data_02090ae4);
     func_020386f4();
     func_02039960();
@@ -317,6 +317,7 @@ void func_02038784(void *p) {
 
 void func_020387e0(u32 *param_1) {
     u32 iVar1;
+    u32 node;
     if (param_1[0] != 0) {
         *(u32 *)param_1[0] = 0;
         param_1[0] = 0;
@@ -324,8 +325,9 @@ void func_020387e0(u32 *param_1) {
     iVar1 = param_1[1];
     func_0203ad08(iVar1, param_1);
     param_1[1] = 0;
-    if (param_1[2] != 0) {
-        func_0203ae54(iVar1 + 0xc);
+    node = param_1[2];
+    if (node != 0) {
+        func_0203ae54(iVar1 + 0xc, node);
         *(u32 *)(param_1[2] + 0xc) = 0;
         param_1[2] = 0;
     }
@@ -375,24 +377,16 @@ int func_02038928(int p) {
 int func_02038988(int head, int p)
 {
   int x;
-  u32 a;
   x = func_0203acf0(head, 0);
-  if (x == 0)
+  while (x != 0)
   {
-    goto done;
-  }
-  a = *((u8 *) (p + 0x3d));
-  if (a < *((u8 *) (x + 0x3d)))
-  {
-    goto done;
-  }
-  x = func_0203acf0(head, x);
-  if (x != 0)
-  {
-    goto done;
+    if (((u8 *) p)[0x3d] < ((u8 *) x)[0x3d])
+    {
+      break;
+    }
+    x = func_0203acf0(head, x);
   }
   func_0203ad78(head, x, p);
-  done:
   *((u32 *) (p + 4)) = head;
 }
 
@@ -413,13 +407,11 @@ void func_020389e4(int param_1)
 
 void func_02038a2c(u8 *p, u32 x)
 {
-  u8 *new_var;
-  new_var = &p[0x2c];
   if (p == 0)
   {
     return;
   }
-  if ((*new_var) == 0)
+  if (p[0x2c] == 0)
   {
     return;
   }
@@ -428,7 +420,7 @@ void func_02038a2c(u8 *p, u32 x)
     func_020388ec((int) p);
     return;
   }
-  ((void (*)(int, int)) func_0203ac8c)((int) (p + 0x1c), 0);
+  func_0203ac8c((int) (p + 0x1c), 0, x);
   func_02038720(p, 0);
   p[0x2c] = 2;
 }

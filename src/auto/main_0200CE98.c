@@ -40,17 +40,18 @@ void func_0200ce98(void *arg) {
 
 int func_0200cf34(void)
 {
+    u8 st[6];
     u8 buf[16];
-    u8 st[12];
-    u16 r4;
     s32 r5;
+    u16 r4;
     u8 *base;
     u16 i;
     u8 idx;
     u8 cnt;
+    u32 ret;
 
-    r5 = -1;
     r4 = 0;
+    r5 = -1;
     func_020044f4(buf, 0, 0x10);
     base = *(u8 **)&data_02078754;
     for (i = 1; i <= 15; i++) {
@@ -61,12 +62,10 @@ int func_0200cf34(void)
     idx = data_020473b4;
     cnt = 0;
     do {
-        idx = (idx + 1) & 0xf;
-        if (base[idx * 0x5cc + 0x1d4a] != 0) {
-            if (buf[idx] != 0) {
-                r5 = (s8)idx;
-                break;
-            }
+        idx = (idx + 1) % 16;
+        if (*(u8 *)(base + 0x1d4a + idx * 0x5cc) != 0 && buf[idx] != 0) {
+            r5 = (s8)idx;
+            break;
         }
         cnt++;
     } while (cnt < 16);
@@ -79,12 +78,12 @@ int func_0200cf34(void)
             r4 = r4 | (1 << i);
         }
     }
-    st[0] = 3;
+    st[0] = (u8)(2 + 1);
     *(u16 *)&st[2] = r5;
-    i = func_02011a1c(st);
-    if (i != 0) {
+    ret = func_02011a1c(st);
+    if (ret != 0) {
         base = *(u8 **)&data_02078754;
-        func_02004588(base + 0x1788 + r5 * 0x5cc, i, 0xe4);
+        func_02004588(base + 0x1788 + r5 * 0x5cc, ret, 0xe4);
     }
     return func_0200ecc0(0xea, r4, data_02078754);
 }
@@ -111,9 +110,13 @@ void func_0200d128(void *arg)
     } while (i <= 15);
 }
 
+extern int *unk_0834;
+u16 func_0200c9d0(u16, int);
+u32 func_020118d8(int, void *, u32);
 void func_0200d1d0(int param_1, u32 param_2)
 {
     u8 auStack_50[2];
+    u8 uVar1;
 
     if (param_2 == 0) {
         return;
@@ -121,7 +124,17 @@ void func_0200d1d0(int param_1, u32 param_2)
     if (param_2 > 0xf) {
         return;
     }
-    func_020118d8(param_1 + 10, auStack_50, param_2);
+    uVar1 = func_020118d8(param_1 + 10, auStack_50, param_2);
+    switch (auStack_50[0]) {
+    case 9:
+        break;
+    case 10:
+        break;
+    case 11:
+        break;
+    default:
+        break;
+    }
 }
 
 extern u8 data_020473b4;

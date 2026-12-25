@@ -56,29 +56,48 @@ int func_02007a08(unsigned short *out)
   return 0;
 }
 
-void func_02007a60(void) {
-    struct State { int (*callback)(int,int,int); unsigned char unk[0x30]; unsigned short field34,field36; };
-    int value;
-    int status;
-    value = func_02003ffc();
-    status = func_0200577c(6, 0x03000000, 0) >= 0;
-    if (status == 0) {
-        func_02004010(value);
-        ((struct State *)data_02077128)->field34 |= 1;
-        if (((struct State *)data_02077128)->callback) ((struct State *)data_02077128)->callback(0, 4, 0);
-    } else {
-        ((struct State *)data_02077128)->field36 |= 1;
-        ((struct State *)data_02077128)->field34 &= ~1;
-        func_02004010(value);
+#pragma opt_common_subs off
+void func_02007a60(void)
+{
+  struct State
+  {
+    int (*callback)(int, int, int);
+    unsigned char unk[0x30];
+    unsigned short field34;
+    unsigned short field36;
+  };
+  int value;
+  int status;
+  int (*cb)(int, int, int);
+  unsigned short f;
+  value = func_02003ffc();
+  status = func_0200577c(6, 0x03000000, 0) >= 0;
+  if (status == 0)
+  {
+    func_02004010(value);
+    f = ((struct State *) data_02077128)->field34;
+    cb = ((struct State *) data_02077128)->callback;
+    ((struct State *) data_02077128)->field34 = f | 1;
+    if (cb != 0)
+    {
+      cb(0, 4, 0);
     }
+  }
+  else
+  {
+    ((struct State *) data_02077128)->field36 = ((struct State *) data_02077128)->field36 | 1;
+    ((struct State *) data_02077128)->field34 &= ~1;
+    func_02004010(value);
+  }
 }
-
+#pragma opt_common_subs reset
 void func_02007b00(s16 *p) {
     volatile u16 *ctl = (volatile u16 *)0x4000280;
     volatile u32 *num = (volatile u32 *)0x4000290;
     volatile u32 *den = (volatile u32 *)0x4000298;
     volatile u32 *res = (volatile u32 *)0x40002a0;
     s32 d;
+    s32 k = 0x10000000;
     if (p == 0) {
         *(u16 *)(data_02077128 + 0x30) = 0;
         return;
@@ -86,7 +105,7 @@ void func_02007b00(s16 *p) {
     func_02003ffc();
     d = p[2];
     *ctl = 0;
-    *num = 0x10000000;
+    *num = k;
     den[0] = d;
     den[1] = 0;
     *(s32 *)(data_02077128 + 0x18) = p[0];
@@ -95,7 +114,7 @@ void func_02007b00(s16 *p) {
     *(u32 *)(data_02077128 + 0x20) = *res;
     d = p[3];
     *ctl = 0;
-    *num = 0x10000000;
+    *num = k;
     den[0] = d;
     den[1] = 0;
     *(s32 *)(data_02077128 + 0x24) = p[1];
@@ -149,9 +168,11 @@ void func_02007d20(u32 unused, u32 param_2, u32 param_3)
     u32 fn;
     u16 *hdr;
     u16 *ent;
-    u16 xv;
-    u16 yv;
     u32 mode;
+    u32 packed;
+    u16 *pk;
+    u16 cnt;
+    u16 mx;
 
     ch = ((u16)param_2 & 0x7f00) >> 8;
     hdr = (u16 *)data_02077128;
@@ -165,17 +186,21 @@ void func_02007d20(u32 unused, u32 param_2, u32 param_3)
         return;
     }
     if (ch == 0x10) {
-        hdr[0x0c / 2] = hdr[0x0c / 2] + 1;
-        if (hdr[0x0c / 2] >= hdr[0x14 / 2]) {
+        cnt = hdr[0x0c / 2];
+        mx = hdr[0x14 / 2];
+        cnt++;
+        hdr[0x0c / 2] = cnt;
+        if (hdr[0x0c / 2] >= mx) {
             hdr[0x0c / 2] = 0;
         }
-        xv = *(u16 *)0x027fffaa;
-        yv = *(u16 *)0x027fffac;
+        pk = (u16 *)&packed;
+        pk[0] = *(u16 *)0x027fffaa;
+        pk[1] = *(u16 *)0x027fffac;
         ent = (u16 *)(*(u32 *)(data_02077128 + 0x10) + hdr[0x0c / 2] * 8);
-        ent[0] = (u16)((xv << 20) >> 20);
-        ent[1] = (u16)((xv << 16) >> 20);
-        ent[2] = (u16)((xv << 25) >> 31);
-        ent[3] = (u16)((xv << 27) >> 30);
+        ent[0] = (u16)((packed << 20) >> 20);
+        ent[1] = (u16)((packed << 8) >> 20);
+        ent[2] = (u16)((packed << 7) >> 31);
+        ent[3] = (u16)((packed << 5) >> 30);
         if (*(u32 *)data_02077128 != 0) {
             ((void (*)(u32, u32, u32))*(u32 *)data_02077128)(0x10, 0, hdr[0x0c / 2] & 0xff);
         }
@@ -185,25 +210,29 @@ void func_02007d20(u32 unused, u32 param_2, u32 param_3)
         return;
     }
     mode = param_3 & 0xff;
-    if (mode == 1) {
+    switch (mode) {
+    case 1:
         if (ch == 0) {
             hdr[0x32 / 2] = 0;
         }
         return;
-    }
-    if (mode == 2) {
+    case 2:
         hdr[0x32 / 2] = 2;
         return;
-    }
-    if (mode == 3 || mode == 4 || mode > 4) {
-        u32 r4 = (mode == 3) ? 3 : (mode == 4) ? 1 : 2;
-        hdr[0x34 / 2] = hdr[0x34 / 2] | (1 << ch);
-        hdr[0x36 / 2] = hdr[0x36 / 2] & ~(1 << ch);
-        fn = *(u32 *)data_02077128;
-        if (fn == 0) {
-            return;
+    case 3:
+    case 4:
+    default:
+        {
+            u32 r4 = (mode == 3) ? 3 : (mode == 4) ? 1 : 2;
+            hdr[0x34 / 2] = hdr[0x34 / 2] | (1 << ch);
+            hdr[0x36 / 2] = hdr[0x36 / 2] & ~(1 << ch);
+            fn = *(u32 *)data_02077128;
+            if (fn == 0) {
+                return;
+            }
+            ((void (*)(u32, u32, u32))fn)(ch, r4 & 0xff, 0);
         }
-        ((void (*)(u32, u32, u32))fn)(ch, r4 & 0xff, 0);
+        break;
     }
 }
 
@@ -426,22 +455,21 @@ int func_02008774(unsigned int value, int a, int b)
 
 int func_020087e8(u32 param_1, u32 param_2)
 {
-  u32 flag;
-  if (func_02008ac4() == 0)
-  {
-    return 1;
-  }
-  data_02077164 = 0;
-  func_02008454((void *) 0x3006000);
-  flag = data_02077164;
-  if (flag != 0)
-  {
-    data_02077164 = (data_02077168 = 0);
+    u32 *p;
+    if (func_02008ac4() == 0) {
+        return 1;
+    }
+    data_02077164 = 0;
+    func_02008454((void *)0x3006000);
+    p = &data_02077164;
+    while (*(volatile u32 *)p == 0) {
+    }
+    *p = 0;
+    data_02077168 = 0;
     func_02008138(0, 2, 0, 0);
-    func_02008454((void *) ((param_1 & 0xff) | 0x2006100));
-    func_02008454((void *) ((param_2 & 0xffff) | 0x1010000));
-  }
-  return 0;
+    func_02008454((void *)((param_1 & 0xff) | 0x2006100));
+    func_02008454((void *)((param_2 & 0xffff) | 0x1010000));
+    return 0;
 }
 
 void func_020088a0(u32 param_1, u32 param_2, int param_3)

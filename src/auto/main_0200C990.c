@@ -36,7 +36,9 @@ int param_1;
     u8 *cur;
     u16 a;
     u16 b;
-    cur = *(u8 **)&data_02078754 + param_1 * 0x5cc;
+    u32 base;
+    base = *(u32 *)&data_02078754;
+    cur = (u8 *)(base + param_1 * 0x5cc);
     if (cur[0x1d4a] == 0) {
         return;
     }
@@ -46,7 +48,7 @@ int param_1;
     a = *(u16 *)(cur + 0x1d40);
     b = *(u16 *)(cur + 0x1d42);
     if (b <= a && a <= b + 2) {
-        *(u16 *)(cur + 0x1d40) += 1;
+        *(u16 *)(cur + 0x1d40) = a + 1;
         return;
     }
     *(u16 *)(cur + 0x1d40) = b;

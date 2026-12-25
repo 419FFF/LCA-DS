@@ -26,6 +26,7 @@ typedef struct {
     unsigned int b;
     unsigned int c;
 } Vec3Copy;
+double func_02016778(double a, double b);
 void func_02021334(void)
 {
     unsigned char *p;
@@ -37,6 +38,7 @@ void func_02021334(void)
     q = (unsigned char *)*(unsigned int *)&data_0208b288;
     p = (unsigned char *)*(unsigned int *)&data_02078e18;
     r = p + 0x100;
+    idx = (signed char)r[0x3e];
     if (*(unsigned int *)(q + 8) & 8) {
         return;
     }
@@ -49,7 +51,7 @@ void func_02021334(void)
     if (*(unsigned int *)(p + 0xd8) == (unsigned int)func_0201b8ec) {
         return;
     }
-    idx = (signed char)(r[0x3e] + 4);
+    idx = (signed char)(idx + 4);
     if (idx > 7) {
         idx = idx - 8;
     }
@@ -226,12 +228,14 @@ void func_02021854(void)
     u32 *t;
     u32 *tp;
     u8 *r;
+    u32 *q;
 
     p = (u32 *)*(u32 *)&data_02078e18;
     i = 0;
     if (data_02075130[0] > 0) {
         do {
-            t = (u32 *)func_0201a9cc(i * 12 + p[0xc8 / 4]);
+            tp = (u32 *)(p[0xc8 / 4] + i * 12);
+            t = (u32 *)func_0201a9cc((u32)tp);
             *(u32 *)&data_02078e18 = (u32)t;
             ((u32 *)&data_0208b294)[i] = (u32)t;
             t[0x64 / 4] |= 0x400000;
@@ -257,11 +261,8 @@ void func_02021854(void)
                 *((u8 *)t + 0x13d) = 4;
                 break;
             }
-            tp = (u32 *)(p[0xc8 / 4] + i * 12);
             *(u32 *)(*(u32 *)&data_0208b288 + i * 4 + 0xfc) = (u32)tp;
-            t[0] = tp[0];
-            t[1] = tp[1];
-            t[2] = tp[2];
+            *(Vec3Copy *)t = *(Vec3Copy *)tp;
             *((u8 *)t + 0x13e) = 4;
             r = (u8 *)t + 0x100;
             *(u16 *)(r + 0x6) = (u16)i;
@@ -273,6 +274,19 @@ void func_02021854(void)
         } while ((s32)i < data_02075130[0]);
     }
     func_0203066c();
+    q = (u32 *)*(u32 *)&data_0208b288;
+    *((u8 *)q + 0x1f) = 0;
+    if (data_02075130[1] + 1 > data_02075130[0]) {
+        *(u32 *)((u8 *)q + 0x1b4) = ((u32 *)&data_0208b294)[0];
+    } else {
+        *(u32 *)((u8 *)q + 0x1b4) = ((u32 *)&data_0208b294)[data_02075130[1]];
+    }
+    t = (u32 *)func_0201a9cc(*(u32 *)(*(u32 *)&data_02078e18 + 0xc8) + 0x30);
+    *(u32 *)&data_02078e08 = (u32)t;
+    t[0x64 / 4] &= ~0x10000;
+    t[0x64 / 4] |= 0x400000;
+    *((u8 *)t + 0x125) = 8;
+    func_02019a14((u8 *)t, (u32)func_0201b38c);
 }
 
 void func_02021ab4(void)
@@ -374,8 +388,6 @@ extern void func_02022014(void);
 void func_02021e3c(void)
 {
     u8 state;
-    u8 one;
-    u8 zero;
     u16 *p;
     u8 *q;
     u8 *r;
@@ -406,18 +418,16 @@ void func_02021e3c(void)
         break;
     }
     func_020343b0((*(u8 **)&data_0208b288)[0x128]);
-    one = 1;
-    zero = 0;
     p = (u16 *)&data_02075120;
     q = (u8 *)&data_020477b4;
     r = (u8 *)&data_02047eb0;
-    (*(u8 **)&data_0208b288)[0x11] = one;
-    *p = zero;
+    (*(u8 **)&data_0208b288)[0x11] = 1;
+    *p = 0;
     (*(u8 **)&data_0208b288)[0x1a] = 6;
     func_020013c4();
-    *q = one;
-    *r = one;
-    (*(u8 **)&data_0208b288)[0x1b] = zero;
+    *q = 1;
+    *r = 1;
+    (*(u8 **)&data_0208b288)[0x1b] = 0;
     func_020345d0(*(u32 *)((*(u8 **)&data_0208b288) + 0x168), data_02045c34);
     *(u32 *)((*(u8 **)&data_0208b288) + 0xc) = 0;
     state = (*(u8 **)&data_0208b288)[0x1a];

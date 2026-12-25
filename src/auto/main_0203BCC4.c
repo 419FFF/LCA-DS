@@ -71,30 +71,79 @@ inline void StepPosE_0203bcc4(s32 *pos, s32 delta) {
     *pos += delta;
 }
 
-void func_0203bcc4(Obj_0203bcc4 *obj) {
-    u16 v;
-    s32 diff;
-    s32 target;
-    s32 step;
-    target = obj->unk_98;
-    if (target == 0) return;
-    v = obj->unk_4a;
-    diff = v + obj->unk_84 - target;
-    if (diff == 0 || (step = obj->unk_64 << 2, step > func_02012624(diff))) {
-        obj->unk_84 = target - v;
-        obj->unk_98 = 0;
-    } else if (diff > 0) {
-        StepPos_0203bcc4(&obj->unk_84, -step);
-        if (obj->unk_4a + obj->unk_84 <= obj->unk_98) {
-            obj->unk_84 = obj->unk_98 - obj->unk_4a;
-            obj->unk_98 = 0;
-        }
-    } else {
-        StepPos_0203bcc4(&obj->unk_84, step);
-        if (obj->unk_4a + obj->unk_84 >= obj->unk_98) {
-            obj->unk_84 = obj->unk_98 - obj->unk_4a;
-            obj->unk_98 = 0;
-        }
+void func_0203bcc4(Obj_0203bcc4 *obj)
+{
+  int v;
+  s32 new_var2;
+  int new_var8;
+  Obj_0203bcc4 *new_var4;
+  s32 target;
+  s32 step;
+  Obj_0203bcc4 *new_var5;
+  int new_var12;
+  u16 new_var11;
+  Obj_0203bcc4 *new_var6;
+  unsigned long new_var7;
+  Obj_0203bcc4 *new_var9;
+  Obj_0203bcc4 *new_var10;
+  int new_var;
+  s32 *new_var3;
+  target = (target = obj->unk_98);
+  new_var2 = target;
+  new_var8 = !obj->unk_84;
+  if (target == 0)
+  {
+    return;
+  }
+  new_var9 = obj;
+  if (new_var8)
+  {
+  }
+  v = obj->unk_4a;
+  step = target;
+  step = ((s32) (v + obj->unk_84)) - step;
+  if ((step == 0) || ((step = obj->unk_64 * 4, step > func_02012624(step))))
+  {
+    obj->unk_84 = target - v;
+    obj->unk_98 = 0;
+  }
+  else
+    if (1)
+  {
+    new_var5 = obj;
+    target = 0;
+    new_var7 = v;
+    new_var12 = step > target;
+    if (new_var12)
+    {
+      StepPos_0203bcc4(new_var3, -step);
+      new_var3 = &new_var5->unk_84;
+      new_var = new_var9->unk_4a;
+      new_var = new_var2 - new_var;
+      new_var11 = new_var9->unk_4a;
+      if (((s32) (new_var5->unk_4a + new_var9->unk_84)) <= new_var9->unk_98)
+      {
+        target = 0;
+        new_var10 = (new_var6 = new_var5);
+        new_var9->unk_84 = new_var10->unk_98 - new_var11;
+        new_var6->unk_98 = 0;
+      }
     }
-    func_0203d970((u8 *)obj);
+    else
+    {
+      new_var6->unk_84 = target - new_var7;
+      new_var4 = new_var6;
+      new_var6->unk_84 = new_var;
+      StepPos_0203bcc4(new_var3, step);
+      if (((s32) (new_var5->unk_4a + new_var4->unk_84)) >= new_var4->unk_98)
+      {
+        new_var4->unk_84 = new_var;
+        new_var5->unk_98 = 0;
+        if (obj->unk_84)
+        {
+        }
+      }
+    }
+  }
+  func_0203d970((u8 *) new_var9);
 }

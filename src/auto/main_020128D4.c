@@ -2,7 +2,7 @@
 #include "common.h"
 
 void func_02012970();
-void func_02012a50();
+u32 func_02012a50();
 u32 func_02012ac4();
 
 u32 func_020128d4(out,in,mode)
@@ -50,11 +50,29 @@ u8 *func_02012950(u8 *dst, u8 *src, s32 n) {
     return dst;
 }
 
+#pragma opt_lifetimes off
+static inline u8 *func_02012970_blocks(u8 *dst, u32 c, u32 size)
+{
+    u32 n;
+    for (n = size >> 5; n != 0; n--) {
+        ((u32 *)dst)[0] = c;
+        ((u32 *)dst)[1] = c;
+        ((u32 *)dst)[2] = c;
+        ((u32 *)dst)[3] = c;
+        ((u32 *)dst)[4] = c;
+        ((u32 *)dst)[5] = c;
+        ((u32 *)dst)[6] = c;
+        ((u32 *)dst)[7] = c;
+        dst += 32;
+    }
+    return dst;
+}
+
+#pragma optimize_for_size on
 void func_02012970(u8 *dst, u32 value, u32 size)
 {
     u32 c = value & 0xff;
     u32 n;
-    u32 m;
     if (size >= 32) {
         n = (-(u32)dst) & 3;
         if (n != 0) {
@@ -67,22 +85,19 @@ void func_02012970(u8 *dst, u32 value, u32 size)
         if (c != 0) {
             c |= (c << 24) | (c << 16) | (c << 8);
         }
-        m = size >> 5;
-        if (m != 0) {
-            do {
-                ((u32 *)dst)[0] = c;
-                ((u32 *)dst)[1] = c;
-                ((u32 *)dst)[2] = c;
-                ((u32 *)dst)[3] = c;
-                ((u32 *)dst)[4] = c;
-                ((u32 *)dst)[5] = c;
-                ((u32 *)dst)[6] = c;
-                ((u32 *)dst)[7] = c;
-                dst += 32;
-                m--;
-            } while (m != 0);
+        for (n = size >> 5; n != 0; n--) {
+            ((u32 *)dst)[0] = c;
+            ((u32 *)dst)[1] = c;
+            ((u32 *)dst)[2] = c;
+            ((u32 *)dst)[3] = c;
+            ((u32 *)dst)[4] = c;
+            ((u32 *)dst)[5] = c;
+            ((u32 *)dst)[6] = c;
+            ((u32 *)dst)[7] = c;
+            dst += 32;
         }
-        for (n = (size & 0x1f) >> 2; n != 0; n--) {
+        value = size & 0x1f;
+        for (value >>= 2; value != 0; value--) {
             *(u32 *)dst = c;
             dst += 4;
         }
@@ -92,7 +107,7 @@ void func_02012970(u8 *dst, u32 value, u32 size)
         *dst++ = c;
     }
 }
-
+#pragma optimize_for_size reset
 void func_02012a1c(void *a, u32 b, ...) {
     func_02012a50(a, -1, b, (void *)((((u32)&b) & ~3) + 4));
 }
@@ -115,26 +130,24 @@ u32 arg,size;
       return 1;
 }
 
-u32 func_02012b14(u8 *param_1, u32 param_2, ...) { return 0; }
-
-void func_02012a50(buf, size)
+extern u32 func_02012b14(u8 *param_1, u32 param_2, ...);
+u32 func_02012a50(buf, size, fmt, args)
 u8 *buf;
 u32 size;
+u32 fmt;
+u32 args;
 {
     u32 ctx[3];
     u32 n;
-    u8 *end;
     ctx[0] = (u32)buf;
     ctx[1] = size;
     ctx[2] = 0;
-    n = func_02012b14((u8 *)func_02012ac4, (u32)ctx);
-    if (buf == 0) return;
+    n = func_02012b14((u8 *)func_02012ac4, (u32)ctx, fmt, args);
+    if (buf == 0) return n;
     if (n < size) {
         buf[n] = 0;
-        return;
+        return n;
     }
-    if (size != 0) {
-        end = buf + size;
-        end[-1] = 0;
-    }
+    if (size != 0) *(buf + size - 1) = 0;
+    return n;
 }

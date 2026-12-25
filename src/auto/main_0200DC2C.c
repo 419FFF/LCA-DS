@@ -9,12 +9,10 @@ extern u16 data_02040118[3];
 extern u32 data_0200dfb4;
 
 void func_0200dc2c(int param_1) {
-    u64 result;
-    u32 hi;
+    unsigned long long result;
     result = func_0200c9b4();
-    if ((u32)result != 0) {
-        hi = (u32)(result >> 32);
-        *(u32 *)((u8 *)*(u32 **)&data_02078754 + (param_1 - 1) * 4 + 0x14e8) = hi;
+    if ((unsigned int)result != 0) {
+        *(unsigned int *)(*(unsigned int *)&data_02078754 + ((param_1 - 1) << 2) + 0x14e8) = (unsigned int)(result >> 32);
     }
     func_0200dbf0(param_1);
 }
@@ -59,18 +57,13 @@ int func_0200dd70(u32 param_1) {
     return 0;
 }
 
-u32 func_0200ddd8(u32 param_1) {
-    volatile u32 pad;
-    u32 tok;
-    u8 *base;
-    tok = func_02003ffc();
-    if (*(u32 *)&data_02078754 != 0) {
-        if (func_0200c9b4(param_1) != 0) {
-            base = *(u8 **)&data_02078754;
-            func_02004588(base + 0x1340 + (param_1 - 1) * 0x16, base + 0x1772, 0x16);
-            func_02004010(tok);
-            return *(u32 *)&data_02078754 + 0x1772;
-        }
+int func_0200ddd8(int param_1) {
+    int tok = func_02003ffc();
+    if (*(u32 *)&data_02078754 != 0 && func_0200c9b4(param_1) != 0) {
+        char *base = *(char **)&data_02078754;
+        func_02004588(base + 0x1340 + (param_1 - 1) * 0x16, base + 0x1772, 0x16);
+        func_02004010(tok);
+        return (int)(*(char **)&data_02078754 + 0x1772);
     }
     func_02004010(tok);
     return 0;

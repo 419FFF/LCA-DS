@@ -3,7 +3,7 @@
   "platform": "nds",
   "version": "alcp",
   "compiler": "DS/2.0/sp1p5",
-  "analysis": 6,
+  "analysis": 9,
   "game": {
     "what": "your copy of the game (.nds)",
     "path": "extract/baserom.nds",
@@ -26,6 +26,7 @@
   ],
   "rebuild": {
     "identical": true,
-    "detail": "identical"
+    "detail": "identical",
+    "t": 1794675018.937738
   }
 }

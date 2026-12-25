@@ -42,15 +42,11 @@ void func_0202f424(void)
   u8 *p;
   int saved_x;
   int saved_y;
-  u32 flags;
+  u16 flags;
   int dx;
   int dy;
   int vx;
   int vy;
-  int *acc;
-  int idx;
-  int ax;
-  int ay;
 
   s = *(u8 **)&data_0208b288;
   p = *(u8 **)(s + 0x1b4);
@@ -65,32 +61,13 @@ void func_0202f424(void)
   if (*(u32 *)(p + 0x64) & 0x1000) {
     return;
   }
-  dx = *(int *)(p + 0xc) - *(int *)(s + 0x34) - 0x70;
-  dy = *(int *)(p + 0x10) - *(int *)(s + 0x38) - 0x42;
+  dx = *(int *)(p + 0xc) - saved_x - 0x70;
+  dy = *(int *)(p + 0x10) - saved_y - 0x42;
   flags = *(u16 *)(p + 0xfe);
-  if (((flags & 0x100) == 0 && (flags & 0x200) == 0) || *(s16 *)(s + 0x30) != 0 || data_02075120 != 0) {
+  if ((flags & 0x100) == 0 && (flags & 0x200) == 0 || *(s16 *)(s + 0x30) != 0 || data_02075120 != 0) {
     data_0208aeb0 = 0;
-    acc = (int *)data_0208aec4;
-    if ((*(u32 *)(p + 0x64) & 0x2000000) == 0 || (*(u32 *)(s + 0xc) & 0x200) == 0 ||
-        (*(u32 *)(s + 8) & 0x100) || (*(u32 *)(p + 0x64) & 0x80)) {
-      vx = 0;
-      vy = 0;
-    } else if (p[0x131] == 0 && *(s16 *)(s + 0x30) == 0 && (*(u16 *)(p + 0xfe) & 0xf0) != 0 && p[0x130] == 0) {
-      idx = p[0x13e] * 0xc;
-      ax = acc[0];
-      ay = acc[1];
-      vx = ax * *(int *)((u8 *)data_02045f9c + idx);
-      vy = ay * *(int *)((u8 *)data_02045f9c + idx + 4);
-      acc[0] = ax + 2;
-      acc[1] = ay + 1;
-      if (acc[0] > 0x46) acc[0] = 0x46;
-      if (acc[1] > 0x32) acc[1] = 0x32;
-    } else {
-      vx = 0;
-      vy = 0;
-      acc[0] = 0;
-      acc[1] = 0;
-    }
+    vx = 0;
+    vy = 0;
   } else {
     if (flags & 0x20) {
       vx = 0x5000;

@@ -22,16 +22,13 @@ void func_02001204(int a, int b, int c);
 u32 func_02035bf0(u32 param_1)
 {
     u32 *puVar4;
-    u32 local_60;
-    int bVar1;
-    int bVar2;
+    u32 local_60 = 0;
+    int bVar1 = 1;
+    int bVar2 = 0;
     int iVar7;
     u16 uVar6;
     u32 uVar8;
 
-    local_60 = 0;
-    bVar1 = 1;
-    bVar2 = 0;
     puVar4 = (u32 *)data_0208b288;
     puVar4[3] = puVar4[3] | 8;
     func_02036fcc(0, param_1);
@@ -100,6 +97,9 @@ u32 func_02035bf0(u32 param_1)
                 func_02036a2c();
             }
             break;
+        case 4:
+        case 6:
+            break;
         case 5:
             puVar4[3] = 0;
             VBlankIntrWait();
@@ -121,10 +121,10 @@ void func_02036024(void) {
         func_0203ef0c(0);
         func_020013e8(0, data_02073100, 0x800);
         switch (func_02034fc0()) {
-        case 1: func_02034a78(); return;
-        case 2: func_02034f30(); return;
-        case 4: return;
-        case 8: data_020907e4 = func_02034d80(); return;
+        case 1: func_02034a78(); goto done;
+        case 2: func_02034f30(); goto done;
+        case 4: goto done;
+        case 8: data_020907e4 = func_02034d80(); goto done;
         case 0: case 3: case 5: case 6: case 7: case 9:
             VBlankIntrWait();
             break;
@@ -134,6 +134,8 @@ void func_02036024(void) {
             break;
         }
     }
+done:
+    return;
 }
 
 extern u32 data_0208b288;
@@ -424,14 +426,14 @@ void func_02036a4c(void)
     u16 found = 0;
     u16 i = 1;
     u32 bit;
-    u16 mask;
+    u32 mask;
     u16 v1, v2, v3, v4, v5, v6;
 
     do {
         bit = 1 << i;
         if (base[5] & bit) {
             if (func_0200dc74(i, 3) != 0) {
-                found = (u16)(found | bit);
+                found = found | bit;
             } else {
                 mask = (u16)~bit;
                 func_02003ffc(~bit);

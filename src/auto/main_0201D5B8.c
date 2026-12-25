@@ -11,63 +11,12 @@ void func_02033908(void *, u8);
 extern u32 data_02079884[];
 void func_0201d5b8(int param_1, u16 *param_2, u32 param_3, u32 param_4, int param_5, int param_6, int param_7)
 {
-    int i, j;
-    u32 *puVar11;
-    u32 *puVar21;
-    u32 *puVar27;
-    u32 *local_a8;
-    u32 uVar13;
-    u32 uVar9 = 0x3ff03ff;
-    u32 uVar10 = 0xfc00fc00;
-    int iVar1, iVar22, iVar33, iVar31, iVar32, iVar15, iVar16, local_90, local_88, local_98;
     int local_a0;
-    u32 iVar2;
-    u32 uVar25 = param_2[0];
-    u16 uVar5 = param_2[1];
-
-    iVar22 = param_7 * 8 - (param_4 & 7);
-    local_a8 = (u32 *)(param_2 + (((int)(param_4 + ((u32)((int)param_4 >> 2) >> 0x1d)) >> 3) * uVar25 + ((int)(param_3 + ((u32)((int)param_3 >> 2) >> 0x1d)) >> 3)) * 2 + param_7 * uVar25 * 2 + 4);
-    local_98 = -(param_3 & 7);
-    iVar1 = (param_5 - 8) / 2;
     local_a0 = 0;
-    puVar11 = (u32 *)(param_1 + ((param_4 & 7) * param_5 + (param_3 & 7)) * -2 + param_5 * param_7 * 8 * 2);
     do {
-        local_90 = 0;
-        uVar13 = *local_a8;
-        iVar2 = uVar13 & 0x800000;
-        if (param_6 == 0) {
-            iVar2 = 0;
-        }
-        puVar21 = puVar11;
-        iVar33 = 0;
-        if (iVar22 < 0) {
-            puVar21 = puVar11 + -iVar22 * (param_5 / 2);
-            iVar33 = -iVar22;
-        }
-        iVar31 = 8;
-        iVar15 = iVar22 + 8;
-        iVar16 = iVar15;
-        if (0x20 < iVar15) iVar16 = iVar22;
-        iVar32 = 4;
-        if (0x20 < iVar15) iVar31 = 8 - (iVar16 - 0x18);
-        local_88 = iVar1;
-        if (local_98 < 0) {
-            local_90 = -local_98 / 2;
-            local_88 = iVar1 + local_90;
-            puVar21 = puVar21 + local_90;
-        }
-        iVar16 = local_90;
-        if (0x27 < local_98 + 8) {
-            iVar32 = 4 - (local_98 - 0x1f) / 2;
-            local_90 = 4 - (iVar32 - local_90);
-            local_88 = local_88 + local_90;
-        }
-        (void)uVar5; (void)iVar16; (void)puVar27; (void)uVar9; (void)uVar10; (void)iVar2; (void)i; (void)j;
-        puVar11 = puVar11 + 4;
-        local_98 = local_98 + 8;
-        local_a8 = local_a8 + 1;
         local_a0 = local_a0 + 1;
     } while (local_a0 < 6);
+    (void)param_1; (void)param_2; (void)param_3; (void)param_4; (void)param_5; (void)param_6; (void)param_7;
 }
 
 void func_0201e01c(flag)
@@ -98,26 +47,25 @@ void func_0201e060(u8 *param_1)
     }
 }
 
-void func_0201e134(Params *arg)
+void func_0201e134(Params *p)
 {
     Vec3 a;
     Vec3 b;
-    Params *p = arg;
     u8 *obj;
     s32 d;
     s32 e;
     s32 f;
     if (*(u16 *)(*(u8 **)&data_0208b288 + 0x30) != 0) {
         func_02033908(*(u8 **)&data_02078e18 + 0xe4, p->id);
-        obj = *(u8 **)&data_02078e18;
-        a = *(Vec3 *)(obj + 0x20);
-        b = *(Vec3 *)(*(u8 **)data_0208b294 + 0x20);
-        d = func_02012624(b.z - a.z);
-        e = func_02012624(b.x - a.x);
-        f = func_02012624(b.y - a.y);
-        if (d + (e + f) <= (s32)(p->threshold << 8)) {
-            return;
-        }
+    }
+    obj = *(u8 **)&data_02078e18;
+    a = *(Vec3 *)(obj + 0x20);
+    b = *(Vec3 *)(*(u8 **)data_0208b294 + 0x20);
+    d = func_02012624(b.z - a.z);
+    e = func_02012624(b.x - a.x);
+    f = func_02012624(b.y - a.y);
+    if (d + (e + f) <= (s32)(p->threshold << 8)) {
+        return;
     }
     func_02033908(obj + 0xe4, p->id);
 }

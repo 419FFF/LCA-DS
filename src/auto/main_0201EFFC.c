@@ -35,7 +35,7 @@ void func_0201effc(u8 *param_1)
     *(u32 *)&data_02078e18 = iVar3;
     *(u32 *)(iVar3 + 0x64) |= 0x40;
     *(u32 **)(*(u32 *)&data_02078e18 + 0xa8) = obj;
-    *(u8 *)(*(u32 *)&data_02078e18 + 0x13e) = ((s8 *)((u8 *)obj + 0x100))[0x3e];
+    *(u8 *)(*(u32 *)&data_02078e18 + 0x13e) = *(s8 *)((u8 *)obj + 0x13e);
     iVar3 = func_02019954(*(u32 *)&data_02078e18, uVar1);
     func_02033a50(*(u32 *)&data_02078e18 + 0xe4, iVar3);
     *(u32 *)&data_02078e18 = (u32)obj;

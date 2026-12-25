@@ -44,11 +44,12 @@ static inline void ConsumeFlag(u32 *flag) {
     if (*flag != 0) *flag = 0;
 }
 
+#pragma opt_propagation off
 void func_02008a50(u32 a) {
     u32 *state = data_02077178;
+    u32 arg = state[0];
     u32 callback = state[1];
-    u32 arg;
-    if (state[0] != 0) state[0] = 0;
+    if (arg) state[arg = 0] = arg;
     arg = state[2];
     if (callback == 0) return;
     data_02077178[1] = 0;
@@ -61,23 +62,20 @@ void func_02008aac(void) { volatile u32 *p = data_02077178; while (*p != 0) {} }
 
 u32 func_02008ac4(void)
 {
-  u32 *new_var;
-  u32 one;
-  func_02003ffc();
-  new_var = data_02077178;
-  if (new_var[0] != 0)
+  u32 s = func_02003ffc();
+  if (data_02077178[0] != 0)
   {
-    func_02004010();
+    func_02004010(s);
     return 0;
   }
-  one = 1;
-  new_var[0] = one;
-  func_02004010();
+  data_02077178[0] = 1;
+  func_02004010(s);
   return 1;
 }
 
+#pragma optimization_level 2
 void func_02008b14(void) { register volatile u32 *p = (volatile u32 *)&data_020771c0; while (*p == 1) {} }
-
+#pragma optimization_level reset
 void func_02008b2c(u32 value) { *(volatile u32 *)((u8 *)&data_020771c0 + 0x20) = value; }
 
 int func_02008b3c(u32 value)

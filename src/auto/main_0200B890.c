@@ -10,18 +10,22 @@ extern void func_0200b890();
 extern void func_02004428();
 
 void func_0200b890(u8 *p, int bit, int param_3) {
-    u16 mask = (u16)(1 << bit);
+    u32 m = 1 << bit;
+    u16 mask = (u16)(m << 16 >> 16);
     u16 avail = *(u16 *)(p + 0x80e);
     u16 idx;
     int r;
+    u16 *q;
     if ((avail & mask) == 0) { return; }
     idx = *(u16 *)(p + 0x808);
-    if ((mask & *(u16 *)(p + (idx << 9))) == 0) {
+    q = (u16 *)(p + (idx << 9));
+    if ((mask & *q) == 0) {
         if (*(u16 *)(p + 0x818) != 1) { return; }
-        idx = (idx + 1) % 4;
+        idx = (u16)((idx + 1) % 4);
         if ((mask & *(u16 *)(p + (idx << 9))) == 0) { return; }
+        q = (u16 *)(p + (idx << 9));
     }
-    r = func_0200b62c(p, avail, p + (idx << 9) + 4);
+    r = func_0200b62c(p, avail, (u8 *)q + 4);
     if (param_3 != 0) {
         func_02004428(param_3, r, *(u16 *)(p + 0x810));
     } else {
@@ -30,6 +34,6 @@ void func_0200b890(u8 *p, int bit, int param_3) {
     }
     func_02003ffc();
     *(u16 *)(p + (idx << 9)) &= ~mask;
-    *(u16 *)(p + 2 + (idx << 9)) |= mask;
+    *(u16 *)(p + (idx << 9) + 2) |= mask;
     func_02004010();
 }

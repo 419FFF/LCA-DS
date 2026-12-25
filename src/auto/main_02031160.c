@@ -157,13 +157,17 @@ void func_020312c4(void)
     func_02019a1c();
     func_02027584();
     func_02000fb4(3);
-    data_02078e18 = data_0208aed0;
+    data_02078e18 = (u32) data_0208aed0;
 }
 
 void func_020317e8(int param_1)
 {
-    if ((*(u32 *)(*(int *)data_0208b288 + 0xc) & 0x10) == 0) {
-        func_0201ab78();
+    if ((*(u32 *)(*(int *)data_0208b288 + 0xc) & 0x10) != 0) {
+        return;
+    }
+    func_0201ab78();
+    if (*(u8 *)(*(u8 **)&data_0208b288 + 0x128) != 0 || *(int *)(param_1 + 0x70) < 0) {
+        return;
     }
     if (*(int *)(param_1 + 0x70) == 0x10) {
         return;
@@ -221,10 +225,9 @@ void func_02031d68(u8 *o) {
 
 void func_02031fdc(unsigned char *a)
 {
-  volatile unsigned char pad;
   if (!(((unsigned int *) data_0208b288)[3] & 0x10))
   {
-    func_0201ab78();
+    ((void (*)(unsigned char *)) func_0201ab78)(a);
   }
   if ((*((int *) (a + 0xd0))) != 0)
   {

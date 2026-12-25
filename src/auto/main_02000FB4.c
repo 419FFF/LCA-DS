@@ -68,17 +68,9 @@ void func_020010c0(int param_1) {
 }
 
 void func_020011cc(void) {
-    volatile int *p = &data_0209a044;
-
-    if (*p == 0) {
-        return;
-    }
-
-    func_020013c4();
-    func_0203ee30();
-
-    if (*p == 0) {
-        return;
+    while (data_0209a044 != 0) {
+        func_020013c4();
+        func_0203ee30();
     }
 }
 

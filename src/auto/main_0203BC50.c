@@ -27,26 +27,38 @@ static inline void AdvanceAngle(u16 *a, s32 step) {
     *a &= 0x3f;
 }
 
+static inline void Wave_0203bc50(Obj_0203bc50 *o, u16 *phase) {
+    u16 angle = *phase;
+    s32 scaled = data_02046bf0[(angle >> 2) & 0x1f] * o->f5a;
+    if (angle >= 0x20) {
+        o->f88 = -(scaled >> 5);
+    } else {
+        o->f88 = scaled >> 5;
+    }
+    AdvanceAngle(phase, (o->f5c + 4) >> 1);
+}
+
+static inline void AdvancePhase_0203bc50(u16 *phase, u16 speed)
+{
+  *phase += (speed + 4) >> 1;
+  *phase &= 0x3f;
+}
+
 void func_0203bc50(u8 *p)
 {
   Obj_0203bc50 *o = (Obj_0203bc50 *) p;
-  s32 *out;
   u16 angle = o->f5e;
-  s32 scaled;
-  out = &o->f88;
-  scaled = data_02046bf0[(angle >> 2) & 0x1f] * o->f5a;
+  s32 scaled = data_02046bf0[(angle >> 2) & 0x1f] * o->f5a;
   if (angle >= 0x20)
   {
-    *out = -(scaled >> 5);
-    if (1)
-    {
-    }
+    o->f88 = -(scaled >> 5);
   }
   else
   {
-    *(&o->f88) = scaled >> 5;
+    o->f88 = scaled >> 5;
   }
-  AdvanceAngle(&o->f5e, (o->f5c + 4) >> 1);
+  ((u16 *) ((u8 *) o + 0x5c))[1] += (o->f5c + 4) >> 1;
+  ((u16 *) ((u8 *) o + 0x5c))[1] &= 0x3f;
   func_0203d970(p);
 }
 

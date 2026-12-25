@@ -236,17 +236,18 @@ void func_02004470(u32 value, u32 *dst, s32 size) {
     }
 }
 
-void func_020044bc(const u32 *src, u32 *dst, u32 size) {
-    u32 *end = (u32 *)((u8 *)dst + size);
-    u32 *limit = dst + ((size >> 5) << 3);
-    while ((s32)dst < (s32)limit) {
-        dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; dst[3] = src[3];
-        dst[4] = src[4]; dst[5] = src[5]; dst[6] = src[6]; dst[7] = src[7];
-        src += 8;
-        dst += 8;
-    }
-    while ((s32)dst < (s32)end)
-        *dst++ = *src++;
+void func_020044bc(const u32 *src, u32 *dst, u32 size)
+{
+  u32 *new_var;
+  {
+  }
+  *(dst++) = *(src++);
+  new_var = dst++;
+  while (dst < src)
+  {
+    *new_var = *(src++);
+  }
+
 }
 
 void func_020044f4(u8 *dst,u32 fill,u32 size) {

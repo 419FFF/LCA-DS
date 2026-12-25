@@ -202,6 +202,7 @@ void func_0200564c(void) { func_020058cc(); }
 s32 func_0200577c(u32 a, s32 b, u32 c) {
     volatile u32 v;
     u32 t, f, s;
+    u32 token;
     f = (v & ~31u) | (a & 31);
     s = (f & ~32u) | ((c & 1) << 5);
     v = f;
@@ -215,14 +216,14 @@ s32 func_0200577c(u32 a, s32 b, u32 c) {
         *(volatile u16 *)0x04000184 = t;
         return -1;
     }
-    func_02003ffc();
+    token = ((u32 (*)(void))func_02003ffc)();
     t = *(volatile u16 *)0x04000184;
     if (t & 2) {
-        func_02004010();
+        ((void (*)(u32))func_02004010)(token);
         return -2;
     }
     *(volatile u32 *)0x04000188 = v;
-    func_02004010();
+    ((void (*)(u32))func_02004010)(token);
     return 0;
 }
 
@@ -237,23 +238,27 @@ BOOL func_02005830(u32 shift, u32 index)
   return FALSE;
 }
 
-void func_02005858(u32 index, s32 value) {
-    extern u32 data_02077028[];
-    u32 *p;
-    u32 bit;
-    func_02003ffc();
-    data_02077028[index] = value;
-    p = (u32 *)((u8 *)0x27ffc00 + 0x388);
-    if (value) {
-        bit = 1;
-        *p = *p | (bit << index);
-    } else {
-        bit = 1;
-        *p = *p & ~(bit << index);
-    }
-    func_02004010();
+#pragma opt_propagation off
+void func_02005858(u32 index, s32 value)
+{
+  typedef struct { u8 unk_0[0x388]; u32 mask; } SysWork;
+  extern u32 data_02077028[];
+  u32 token;
+  token = ((u32 (*)(void))func_02003ffc)();
+  data_02077028[index] = value;
+  if (value)
+  {
+    u32 *p = &((SysWork *) 0x27ffc00)->mask;
+    *p |= 1 << index;
+  }
+  else
+  {
+    u32 *p = &((SysWork *) 0x27ffc00)->mask;
+    *p &= ~(1 << index);
+  }
+  ((void (*)(u32)) func_02004010)(token);
 }
-
+#pragma opt_propagation reset
 void func_020058cc(void)
 {
     u32 tok;

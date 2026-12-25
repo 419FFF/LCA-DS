@@ -28,6 +28,10 @@ extern u32 data_0207541c[];
 
 extern unsigned int name;
 
+void func_02003db4(void);
+void func_02003e44(void);
+extern void func_02003db4(void);
+extern void func_02003e44(void);
 void func_02003da0(void)
 {
     func_02003db4();

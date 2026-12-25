@@ -16,6 +16,8 @@ s32 func_0203ac50(s32 *p);
 int func_0203ac18(int param_1);
 void func_0203af34(u32 *p, u32 a, u32 b, u32 c, u16 d);
 
+typedef struct { int v; } Word_0203b1b4;
+
 typedef struct Sub_0203b1b4 {
     int unk_0;
     int current;
@@ -65,9 +67,21 @@ int func_0203b1b4(int p);
 
 extern int func_0203b2c8();
 
+#pragma optimization_level 2
+typedef struct { int unk_0; int unk_4; int unk_8; } Unk0203b1b4;
+
+static inline void func_0203b1b4_set(Unk0203b1b4 *d, int a, int c) {
+    d->unk_0 = a;
+    d->unk_8 = c;
+}
+
+#pragma opt_lifetimes off
+#pragma opt_dead_assignments off
 int func_0203b1b4(int p) {
-    int *base = (int *)(p + 0x24);
-    base[0] = *(int *)(p + 0x18);
-    base[2] = 0;
+    int *q = (int *)(p + 0x20);
+    *++q = *(int *)(p + 0x18);
+    q[2] = 0;
     return 0;
 }
+#pragma opt_dead_assignments reset
+#pragma opt_lifetimes reset

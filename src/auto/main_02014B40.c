@@ -5,6 +5,7 @@ typedef struct { u32 x; u32 y; } Pair_02014dd4;
 
 int func_02014b40(const u8 *s1, const u8 *s2) {
     int c1, c2, n;
+    u32 w1, w2;
     c1 = *s1;
     c2 = *s2;
     if ((c1 - c2) != 0) return c1 - c2;
@@ -23,15 +24,18 @@ int func_02014b40(const u8 *s1, const u8 *s2) {
             s1++;
             s2++;
         }
-        {
-            u32 w1 = *(u32 *)s1;
-            u32 w2;
-            while (((w1 + 0xfefefeff) & 0x80808080) == 0) {
-                w2 = *(u32 *)s2;
-                if (w1 != w2) { s1 -= 1; s2 -= 1; goto tail; }
-                w1 = *(u32 *)(s1 += 4);
-                s2 += 4;
-            }
+        w1 = *(u32 *)s1;
+        w2 = *(u32 *)s2;
+        while (((w1 + 0xfefefeff) & 0x80808080) == 0) {
+            if (w1 != w2) goto tail;
+            s1 += 4;
+            s2 += 4;
+            w1 = *(u32 *)s1;
+            w2 = *(u32 *)s2;
+        }
+        if (w1 != w2) {
+            s1--;
+            s2--;
         }
     }
 tail:

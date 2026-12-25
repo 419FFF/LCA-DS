@@ -11,10 +11,14 @@ void func_02038988(void *, void *);
 extern u8 data_02090b20[];
 extern u8 data_02091388[80];
 void *func_02038ac8(u32 *head, int index, int count) {
-    u8 *entry = data_02090b20 + index * 0x1c;
+    typedef struct { u8 unk_0[8]; u16 count; u8 unk_a[14]; u32 max; } Pool;
+    u32 old;
+    Pool *entry;
     u32 *item;
-    if (*head) ((void (*)(void))func_02038c2c)();
-    if (*(u16 *)(entry + 8) >= *(u32 *)(entry + 0x18)) {
+    entry = &((Pool *)data_02090b20)[index];
+    old = *head;
+    if (old) func_02038c2c(head);
+    if (entry->count >= entry->max) {
         item = (u32 *)func_0203acf0(entry, 0);
         if (item == 0) return 0;
         if (count < *(u8 *)((u8 *)item + 0x3d)) return 0;

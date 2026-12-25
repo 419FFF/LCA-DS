@@ -29,9 +29,7 @@ int func_0203ac50(void *);
 int func_0203ac18(void *);
 
 void func_02038f50(u8 *p) {
-    u32 *flags;
     func_020385c4(*(u32 *)(p + 0x40));
     func_0203ad08(&data_020912e0, p);
-    flags = (u32 *)(p + 0x24);
-    *flags = *flags & ~1;
+    *(u32 *)(p + 0x24) &= ~1;
 }

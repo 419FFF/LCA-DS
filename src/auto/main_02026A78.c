@@ -89,7 +89,7 @@ unsigned int func_02026bdc(void *arg)
 
 void func_02026c88(u32 index, u8 *dst)
 {
-    u8 *obj = *(u8 **)&data_0208b288;
+    u8 *obj = (u8 *)data_0208b288;
     u8 *src = (u8 *)*(u32 *)(obj + 0x178) + ((u32 *)*(u32 *)(obj + 0x188))[index & 7] + 0x20;
     u32 i = 4;
     do {
@@ -112,6 +112,13 @@ void func_02026ccc(unsigned int index, void *dst) {
     unsigned int *indices = *(unsigned int **)(ctx + 0x188);
     unsigned char *base = *(unsigned char **)(ctx + 0x178);
     func_02012950(dst, base + indices[index], 0x20);
+}
+
+void func_02026d0c(int param_1)
+{
+    u32 local_28[2];
+    local_28[0] = *(u32 *)(*(char **)&data_0208b288 + 0x178) + *(u32 *)(*(char **)&data_0208b288 + 0x18c);
+    func_0203f70c();
 }
 
 void func_02026fc8(void) {
@@ -256,22 +263,24 @@ void func_0202715c(int p0, ...) {
 
 void func_020274b4(void)
 {
-    u8 *obj;
-    u8 *e;
+    typedef struct { s32 x; s32 y; u8 pad[0x2c]; } Layer;
+    typedef struct {
+        u8 pad0[0xc]; u32 flags; u8 pad1[8]; u8 cur; u8 pad2[0x19]; u16 f32; s32 x; s32 y;
+        u8 pad3[0x48]; Layer layers[4];
+    } Obj;
+    Obj *obj = *(Obj **)&data_0208b288;
     u16 x;
     u16 y;
 
-    obj = *(u8 **)&data_0208b288;
-    if (!(*(u32 *)(obj + 0xc) & 0x10)) {
-        e = obj + *(u8 *)(obj + 0x18) * 0x34;
-        x = (u16)(*(s32 *)(obj + 0x34) - (*(s32 *)(e + 0x84) << 4));
-        y = (u16)(*(s32 *)(obj + 0x38) - (*(s32 *)(e + 0x88) << 4));
+    if (!(obj->flags & 0x10)) {
+        x = obj->x - (obj->layers[obj->cur].x << 4);
+        y = obj->y - (obj->layers[obj->cur].y << 4);
         *(volatile u16 *)0x04000010 = x;
         *(volatile u16 *)0x04000014 = x;
         *(volatile u16 *)0x04000012 = y;
         *(volatile u16 *)0x04000016 = y;
         *(volatile u16 *)0x0400001c = 0;
-        *(volatile u16 *)0x0400001e = *(u16 *)(*(u8 **)&data_0208b288 + 0x32);
+        *(volatile u16 *)0x0400001e = (*(Obj **)&data_0208b288)->f32;
         return;
     }
     *(volatile u16 *)0x04000010 = 0;
@@ -281,39 +290,37 @@ void func_020274b4(void)
 void func_02027740(u32 a);
 void func_02027584(void)
 {
-    s32 v;
-
-    if (*(s32 *)(*(u8 **)&data_0208b288 + 0x34) < 0) {
-        *(s32 *)(*(u8 **)&data_0208b288 + 0x34) = 0;
-    }
-    if (*(s32 *)(*(u8 **)&data_0208b288 + 0x38) < 0) {
-        *(s32 *)(*(u8 **)&data_0208b288 + 0x38) = 0;
-    }
-    v = (*(s32 *)(*(u8 **)&data_020799f8 + 0x10) - 0x20) * 8;
-    if (v < *(s32 *)(*(u8 **)&data_0208b288 + 0x34)) {
-        *(s32 *)(*(u8 **)&data_0208b288 + 0x34) = v;
-    }
-    v = (*(s32 *)(*(u8 **)&data_020799f8 + 0x14) - 0x18) * 8;
-    if (v < *(s32 *)(*(u8 **)&data_0208b288 + 0x38)) {
-        *(s32 *)(*(u8 **)&data_0208b288 + 0x38) = v;
-    }
-    if ((*(u8 **)&data_0208b288)[0x1b] == 0 && (*(u8 **)&data_0208b288)[0x15a] == 0
-        && (*(u8 **)&data_0208b288)[0x1a] != 3) {
-        func_02027790();
-    }
-    if ((*(u8 **)&data_0208b288)[0x15a] >= 5) {
-        return;
-    }
-    func_02027740((*(u8 **)&data_0208b288)[0x15a]);
-    func_0201d5b8(*(u32 *)data_02079a0c, (u16 *)data_02079a2c[0],
-                  *(s32 *)((*(u8 **)&data_0208b288)[0x19] * 0x34 + *(u8 **)&data_0208b288 + 0x84) << 1,
-                  *(s32 *)((*(u8 **)&data_0208b288)[0x19] * 0x34 + *(u8 **)&data_0208b288 + 0x88) << 1,
-                  0x40, data_02079a04, (*(u8 **)&data_0208b288)[0x15a]);
-    func_0201d5b8(*(u32 *)data_02079a08, (u16 *)data_02079a2c[1],
-                  *(s32 *)((*(u8 **)&data_0208b288)[0x19] * 0x34 + *(u8 **)&data_0208b288 + 0x84) << 1,
-                  *(s32 *)((*(u8 **)&data_0208b288)[0x19] * 0x34 + *(u8 **)&data_0208b288 + 0x88) << 1,
-                  0x40, data_02079a00, (*(u8 **)&data_0208b288)[0x15a]);
-    (*(u8 **)&data_0208b288)[0x15a] = (*(u8 **)&data_0208b288)[0x15a] + 1;
+  char v;
+  if ((*((s32 *) ((*((u8 **) (&data_0208b288))) + 0x34))) < 0)
+  {
+    *((s32 *) ((*((u8 **) (&data_0208b288))) + 0x34)) = 0;
+  }
+  if ((*((s32 *) ((*((u8 **) (&data_0208b288))) + 0x38))) < 0)
+  {
+    *((s32 *) ((*((u8 **) (&data_0208b288))) + 0x38)) = 0;
+  }
+  ;
+  if ((*((s32 *) ((*((u8 **) (&data_0208b288))) + 0x34))) > (((*((s32 *) ((*((u8 **) (&data_020799f8))) + 0x10))) - 0x20) * 8))
+  {
+    *((s32 *) ((*((u8 **) (&data_0208b288))) + 0x34)) = (((*((s32 *) ((*((u8 **) (&data_020799f8))) + 0x10))) & 0xFFFFFFFFu) - 0x20) * 8;
+  }
+  v = ((*((s32 *) ((*((u8 **) (&data_020799f8))) + 0x14))) - 0x18) * 8;
+  if ((*((s32 *) ((*((u8 **) (&data_0208b288))) + 0x38))) > v)
+  {
+    *((s32 *) ((*((u8 **) (&data_0208b288))) + 0x38)) = v;
+  }
+  if ((((*((u8 **) (&data_0208b288)))[0x1b] == 0) && ((*((u8 **) (&data_0208b288)))[0x15a] == 0)) && ((*((u8 **) (&data_0208b288)))[0x1a] != 3))
+  {
+    func_02027790();
+  }
+  if ((*((u8 **) (&data_0208b288)))[0x15a] >= 5)
+  {
+    return;
+  }
+  func_02027740((*((u8 **) (&data_0208b288)))[0x15a]);
+  func_0201d5b8(*((u32 *) data_02079a0c), (u16 *) data_02079a2c[0], (*((s32 *) ((((*((u8 **) (&data_0208b288)))[0x19] * 0x34) + (*((u8 **) (&data_0208b288)))) + 0x84))) << 1, (*((s32 *) ((((*((u8 **) (&data_0208b288)))[0x19] * 0x34) + (*((u8 **) (&data_0208b288)))) + 0x88))) << 1, 0x40, data_02079a04, (*((u8 **) (&data_0208b288)))[0x15a]);
+  func_0201d5b8(*((u32 *) data_02079a08), (u16 *) data_02079a2c[1], (*((s32 *) (((((*((u8 **) (&data_0208b288)))[0x19] & 0xFFFFFFFFu) * 0x34) + (*((u8 **) (&data_0208b288)))) + 0x84))) << 1, (*((s32 *) ((((*((u8 **) (&data_0208b288)))[0x19] * 0x34) + (*((u8 **) (&data_0208b288)))) + 0x88))) << 1, 0x40, data_02079a00, (*((u8 **) (&data_0208b288)))[0x15a]);
+  (*((u8 **) (&data_0208b288)))[0x15a] = (*((u8 **) (&data_0208b288)))[0x15a] + 1;
 }
 
 extern unsigned int data_02079a08;

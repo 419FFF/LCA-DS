@@ -39,6 +39,7 @@ void func_02038d64(void) {
     u8 *cur = (u8 *)func_0203acf0(data_02090b14, 0);
     u8 *next;
     s32 vol;
+    s32 pad;
     if (cur == 0) return;
     do {
         next = (u8 *)func_0203acf0(data_02090b14, (int)cur);
@@ -52,7 +53,7 @@ void func_02038d64(void) {
             func_0203ac30(cur + 0x1c);
             a = data_0203fd20[cur[0x41]];
             b = data_0203fd20[cur[0x40]];
-            vol = a + b + data_0203fd20[func_0203ac50(cur + 0x1c) >> 8];
+            vol = b + a + data_0203fd20[func_0203ac50(cur + 0x1c) >> 8];
             if (vol < -723) vol = -723;
             else if (vol > 0) vol = 0;
             if (vol != *(s16 *)(cur + 0x3e)) {

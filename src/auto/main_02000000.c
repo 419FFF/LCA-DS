@@ -16,12 +16,10 @@ void Halt(void)
 
 void func_02000900(u32 value, u32 *dst, u32 size)
 {
-  do
-  {
-    *((u32 *) dst) = value;
-    dst++;
-  }
-  while (((s32) ((u8 *) dst)) < ((s32) dst));
+    do {
+        *((u32 *)dst) = value;
+        dst++;
+    } while (((s32)((u8 *)dst)) < ((s32)dst));
 }
 
 void AutoloadCallback(void) { }

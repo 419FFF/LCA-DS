@@ -14,7 +14,7 @@ extern u32 data_020952bc;
 extern u32 data_020952d0;
 extern u32 data_020952b0;
 extern void func_0203d8a0(void);
-extern void func_02003a44(u32, u32);
+extern void func_02003a44();
 void func_0203e0e4(int index,int a1,int a2,int a3,int a4,int a5);
 
 extern u32 data_02046bd8[];
@@ -222,11 +222,11 @@ void func_0203e620(void) {
     }
     v = data_020952d0;
     if (v != 0) {
-        func_02003a44(0, 0xffffffff);
+        func_02003a44(0, -1, v);
     }
     v = data_020952b0;
     if (v != 0) {
-        func_02003a44(0, 0xffffffff);
+        func_02003a44(0, -1, v);
     }
     data_020952bc = 0;
 }

@@ -76,41 +76,33 @@ u32 func_0200f630(void) { return *(u32 *)((u8 *)*(u32 *)data_02078758 + 8); }
 
 int func_0200f644(u32 a, u32 b, u32 c)
 {
-  u8 *base = *((u8 **) (&data_02078758));
-  u16 *s = (u16 *) (base + 0x500);
-  u16 t;
-  u32 r;
   u16 bb = b;
   u16 cc = c;
-  if ((s[0x28 / 2] == 0) || (s[0x26 / 2] == 1))
+  u8 *base = *(u8 **) &data_02078758;
+  u32 r;
+  u16 t;
+  if (*(u16 *) (base + 0x528) == 0 || *(u16 *) (base + 0x526) == 1)
   {
     return 1;
   }
-  switch (s[0x24 / 2])
+  switch (*(u16 *) (base + 0x524))
   {
-    if (1)
-    {
-    }
-    cc = 0x50c;
     case 1:
-      t = (s[0x2c / 2] == 0) ? (1000) : (0);
-      r = func_0200f748(*((u32 *) (base + 0x508)), a, bb, t, cc);
+      t = *(u16 *) (base + 0x52c) == 0 ? 1000 : 0;
+      r = func_0200f748(*(u32 *) (base + 0x508), a, bb, t, cc);
       if (r == 2)
-    {
-      (*((u8 **) (&data_02078758)))[cc] = 1;
-    }
-      return (r == 2) ? (0) : (r);
-
+      {
+        (*(u8 **) &data_02078758)[0x50c] = 1;
+      }
+      return r == 2 ? 0 : r;
     case 2:
       r = func_0200f748((u32) func_02010108, a, bb, 0, cc);
       if (r == 2)
-    {
-      (*((u8 **) (&data_02078758)))[0x50c] = 1;
-    }
-      return (r == 2) ? (0) : (r);
-
+      {
+        (*(u8 **) &data_02078758)[0x50c] = 1;
+      }
+      return r == 2 ? 0 : r;
   }
-
   return 1;
 }
 

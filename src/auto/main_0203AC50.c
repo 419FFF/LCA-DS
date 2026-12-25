@@ -18,11 +18,11 @@ void func_0203af34(u32 *p, u32 a, u32 b, u32 c, u16 d);
 
 s32 func_0203ac50(s32 *p)
 {
-    s32 progress = p[3];
-    s32 limit = p[2];
-    if (progress < limit) {
+    s32 duration = p[3];
+    s32 time = p[2];
+    if (time < duration) {
         s32 start = p[0];
-        return start + func_020183a0(progress * (p[1] - start));
+        return start + func_020183a0(time * (p[1] - start), duration);
     }
     return p[1];
 }

@@ -83,24 +83,33 @@ void func_0203ad78(u32 *p, u32 *node, u32 *replacement)
 
 
 
-void func_0203adec(int p, int node)
+typedef struct { void *prev; void *next; } FndLink_0203adec;
+typedef struct { void *head; void *tail; u16 count; u16 offset; } FndList_0203adec;
+static inline FndLink_0203adec *GetLink_0203adec(FndList_0203adec *list, void *obj)
 {
-    u32 off;
-    u32 *item;
-    u32 *head;
-    u16 *count;
-    if (*(int *)p == 0) { func_0203aec0((u32 *)p,(u32 *)node); return; }
-    count=(u16 *)(p+8);
-    off=*(u16 *)(p+0xa);
-    head=(u32 *)p;
-    item=(u32 *)(node+off);
-    item[0]=0;
-    item[1]=head[0];
-    *(u32 *)(head[0]+off)=node;
-    head[0]=node;
-    *count=*count+1;
+    return (FndLink_0203adec *)((u32)obj + list->offset);
 }
 
+#pragma opt_propagation off
+void func_0203adec(int p, int node)
+{
+  unsigned long new_var;
+  if ((*((int *) p)) == 0)
+  {
+    func_0203aec0((u32 *) p, (u32 *) node);
+    return;
+  }
+  {
+    u32 *item = (u32 *) (node + (*((u16 *) (p + 0xa))));
+    item[0] = 0;
+    new_var = 0xFF;
+    item[1] = *((u32 *) p);
+    *((u32 *) ((*((u32 *) (p & new_var))) + (*((u16 *) (p + 0xa))))) = node;
+    *((u32 *) p) = node;
+    ++(*((u16 *) (p + 8)));
+  }
+}
+#pragma opt_propagation reset
 int func_0203ae54(int p, int node)
 {
     u32 off;

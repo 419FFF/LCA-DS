@@ -78,19 +78,19 @@ void func_02009e50(void) {
 void func_02009e90(u32 x) { data_02077ba4=x; }
 
 void func_02009ea0(void *a, u32 b) {
-    u32 fn;
     if ((b & 0x3f) == 0x11) {
-        data_02077ba0 = 1;
-        fn = data_02077ba4;
+        int r = 1;
+        u32 fn = data_02077ba4;
+        data_02077ba0 = r;
         if (fn != 0) {
-            if (((u32 (*)(void))fn)() == 0) {
-                return;
-            }
+            r = ((int (*)(void))fn)();
         }
-        func_02009e50();
-        return;
+        if (r != 0) {
+            func_02009e50();
+        }
+    } else {
+        func_02004078();
     }
-    func_02004078();
 }
 
 void func_02009f0c(void) {

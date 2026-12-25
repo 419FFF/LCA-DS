@@ -93,8 +93,8 @@ extern void func_0203e17c(void);
 extern void func_02038508(void);
 void func_0203dbdc(void)
 {
-    int i;
     int off;
+    int i;
     u8 *obj;
 
     if (data_020919cc == 0) return;

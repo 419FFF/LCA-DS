@@ -66,9 +66,11 @@ void func_02025b08(s32 r0) {
     u8 b;
 
     i = 0;
-    n = func_020185ac(r0 << 8) * 5;
+    n = func_020185ac(r0 << 8);
+    n = n * 5;
     base = (n / 2) * 0x20;
-    base = (s16)(0x88 - ((base + (s32)((u32)(base >> 7) >> 0x18)) >> 8));
+    base = 0x88 - ((base + (s32)((u32)(base >> 7) >> 0x18)) >> 8);
+    base = (s16)base;
     if (n < 0x80) {
         base = (s16)(base - 0x10);
     }
@@ -166,8 +168,8 @@ void func_02025e04(void) {
     u32 zero;
 
     data_020799a4 = 4;
-    idx = 0x65;
     off = 8;
+    idx = 0x65;
     if (data_0208b288[0x14] != 7) {
         zero = 0;
         i = 0;

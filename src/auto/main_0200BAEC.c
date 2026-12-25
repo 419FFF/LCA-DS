@@ -173,18 +173,20 @@ int func_0200c150(u8 *p) {
     if (*(u16 *)(p + 0x80e) != 0) {
         idx = *(u16 *)(p + 0x816);
         obj = *(u32 *)(mgr + idx * 4 + 0xb8);
-        if (obj == (u32)func_0200baec || obj == (u32)func_0200b9a4) {
-            func_0200ab18(idx, 0, 0);
-            *(u16 *)(p + 0x80e) = 0;
-            *(u16 *)(p + 0x81c) = 0;
-            return 0;
-        }
+        if (obj == (u32)func_0200baec) goto found;
+        if (obj == (u32)func_0200b9a4) goto found;
     }
     return 3;
+found:
+    func_0200ab18(idx, 0, 0);
+    *(u16 *)(p + 0x80e) = 0;
+    *(u16 *)(p + 0x81c) = 0;
+    return 0;
 }
 
 int func_0200c20c(int param_1, u32 param_2, u32 param_3, u16 param_4, int param_5)
 {
+  u16 uVar10;
   int iVar3;
   int iVar4;
   int iVar5;
@@ -192,11 +194,12 @@ int func_0200c20c(int param_1, u32 param_2, u32 param_3, u16 param_4, int param_
   u16 uVar7;
   s16 sVar8;
   u32 uVar9;
-  u16 uVar10;
   int iVar11;
-  int local_c;
+  int local;
+  u32 p4;
 
-  local_c = 0;
+  p4 = param_4;
+  local = 0;
   uVar10 = 1;
   iVar3 = func_0200a3a4();
   iVar4 = func_0200a284(2, 9, 10);
@@ -222,11 +225,11 @@ int func_0200c20c(int param_1, u32 param_2, u32 param_3, u16 param_4, int param_
     func_02003514(*(int *)(iVar3 + 4) + 0x86, 2);
     uVar10 = *(u16 *)(*(int *)(iVar3 + 4) + 0x86);
   }
-  func_02004470(local_c, param_1, 0x820);
+  func_02004470(local, param_1, 0x820);
   *(u16 *)(param_1 + 0x808) = 0;
   *(u16 *)(param_1 + 0x80a) = 0;
   *(u16 *)(param_1 + 0x80c) = 0;
-  *(u16 *)(param_1 + 0x810) = param_4;
+  *(u16 *)(param_1 + 0x810) = p4;
   *(u16 *)(param_1 + 0x816) = param_2;
   *(u16 *)(param_1 + 0x80e) = 0;
   uVar6 = 1;
@@ -243,7 +246,7 @@ int func_0200c20c(int param_1, u32 param_2, u32 param_3, u16 param_4, int param_
     uVar6 = (uVar6 & 0x7fff) << 1;
   } while (uVar7 < 0x10);
   *(s16 *)(param_1 + 0x812) = sVar8;
-  *(u16 *)(param_1 + 0x814) = param_4 * sVar8;
+  *(u16 *)(param_1 + 0x814) = p4 * sVar8;
   if (*(u16 *)(param_1 + 0x814) > 0x1fc) {
     *(u16 *)(param_1 + 0x80e) = 0;
     return 6;
@@ -265,7 +268,7 @@ int func_0200c20c(int param_1, u32 param_2, u32 param_3, u16 param_4, int param_
       }
       if (iVar12 <= iVar5) break;
       *(u16 *)(param_1 + 0x808) = (*(u16 *)(param_1 + 0x808) + 1) & 3;
-      iVar4 = func_0200b314((int)func_0200bc30, param_1, iVar11, *(u16 *)(param_1 + 0x814));
+      iVar4 = func_0200b314(func_0200bc30, param_1, iVar11, *(u16 *)(param_1 + 0x814));
       if (iVar4 == 7) {
         *(u16 *)(param_1 + iVar5 * 2 + 0x800) = 0xffff;
         *(u16 *)(param_1 + 0x80a) = (*(u16 *)(param_1 + 0x80a) + 1) & 3;

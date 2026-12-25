@@ -7,12 +7,12 @@ extern u32 func_02003ffc(void);
 extern int func_02004010();
 void func_020058cc(void);
 extern void func_0200514c(void);
-extern unsigned char data_02076fc0[96];
 typedef struct {
     u8 pad_0[8];
     u8 unk_8;
     u8 pad_9[3];
 } Entry_02076fc0;
+extern Entry_02076fc0 data_02076fc0[8];
 extern volatile unsigned int data_020754f4;
 extern volatile unsigned int data_020754f0;
 extern volatile unsigned int data_0207550c;
@@ -60,16 +60,21 @@ typedef struct {
     u32 unk_9 : 24;
 } Entry_02076fc0_bits;
 
+typedef struct {
+    u32 pad_0[2];
+    u8 count : 8;
+    u8 pad_9[3];
+} Slot_020052f8;
+
 static inline void IncrementByte(unsigned char *p)
 {
     ++*p;
 }
 
 #pragma optimize_for_size on
-static void func_020052f8(int index);
 void func_020052f8(int index)
 {
-    unsigned char *p = data_02076fc0 + index * 12 + 8;
-    (*p)++;
+    unsigned char *p = (unsigned char *)&data_02076fc0[index];
+    *(p += 8) += 1;
 }
 #pragma optimize_for_size reset

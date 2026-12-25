@@ -27,18 +27,16 @@ void func_02002540(void *a);
 int func_02002418(void)
 {
     unsigned int *p = (unsigned int *)0x027fffb0;
-    int n;
-    if (p[0] == 0) {
+    int n = __clz(p[0]);
+    if (n == 32) {
         p++;
         n = __clz(p[0]);
         if (n == 32) return -3;
-        p[0] &= ~(0x80000000u >> n);
-        return 0x60 + n;
+        n += 0x60;
+    } else {
+        n += 0x40;
     }
-    n = __clz(p[0]);
-    if (n == 32) return 0x40;
-    p[0] &= ~(0x80000000u >> n);
-    return 0x40 + n;
+    return n;
 }
 
 void func_02002470(void){func_0200406c(0x1000);}

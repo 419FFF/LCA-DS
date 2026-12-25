@@ -18,8 +18,6 @@ u32 func_02005a7c(u8 *p) {
     u32 v;
     u32 r4;
     u16 r5;
-    u32 i;
-    u32 n;
 
     func_020071f4(buf);
     v = *(u32 *)(p + 0x8);
@@ -43,7 +41,7 @@ u32 func_02005a7c(u8 *p) {
 u32 func_02005e3c(u8 *param_1)
 {
     int iVar7 = *(int *)(param_1 + 0x3c);
-    u8 *pcVar12 = *(u8 **)(param_1 + 0x38);
+    u8 *pcVar9 = *(u8 **)(param_1 + 0x38);
     u32 uStack_b8, uStack_b4, uStack_b0;
     int iStack_ac, iStack_a8;
     u8 auStack_a4[128];
@@ -51,13 +49,13 @@ u32 func_02005e3c(u8 *param_1)
     int iVar2, iVar4, iVar10, iVar11;
 
     func_020063d8(param_1, 2);
-    cVar5 = *pcVar12;
+    cVar5 = *pcVar9;
     if (cVar5 != 0) {
         iVar10 = 0;
         iVar11 = iVar10;
         do {
             while (1) {
-                cVar1 = pcVar12[iVar11];
+                cVar1 = pcVar9[iVar11];
                 iVar2 = iVar10;
                 if (cVar1 != 0 && cVar1 != '/' && cVar1 != '\\') iVar2 = 1;
                 if (iVar2 == 0) break;
@@ -68,12 +66,12 @@ u32 func_02005e3c(u8 *param_1)
                 return 1;
             }
             if (cVar5 == '.' && iVar11 == 1) {
-                pcVar12 = pcVar12 + 1;
-            } else if (cVar5 == '.' && iVar11 == 2 && pcVar12[1] == '.') {
+                pcVar9 = pcVar9 + 1;
+            } else if (cVar5 == '.' && iVar11 == 2 && pcVar9[1] == '.') {
                 if (*(short *)(param_1 + 0x20) != 0) {
                     func_020062d8(param_1, *(u32 *)(param_1 + 0x28));
                 }
-                pcVar12 = pcVar12 + 2;
+                pcVar9 = pcVar9 + 2;
             } else {
                 if (iVar11 > 0x7f) {
                     return 1;
@@ -84,12 +82,12 @@ u32 func_02005e3c(u8 *param_1)
                     iVar4 = func_020063d8(param_1, 3);
                     if (iVar4 != 0) return 1;
                 } while (iVar2 != iStack_ac || iVar11 != iStack_a8 ||
-                         func_02006274(pcVar12, auStack_a4, iVar11) != 0);
+                         func_02006274(pcVar9, auStack_a4, iVar11) != 0);
                 if (iVar2 == 0) {
                     if (iVar7 == 0) {
-                        u32 *puVar9 = *(u32 **)(param_1 + 0x40);
-                        puVar9[0] = uStack_b8;
-                        puVar9[1] = uStack_b4;
+                        u32 *puVar8 = *(u32 **)(param_1 + 0x40);
+                        puVar8[0] = uStack_b8;
+                        puVar8[1] = uStack_b4;
                         return 0;
                     }
                     return 1;
@@ -97,19 +95,19 @@ u32 func_02005e3c(u8 *param_1)
                 *(u32 *)(param_1 + 0x2c) = uStack_b8;
                 *(u32 *)(param_1 + 0x30) = uStack_b4;
                 *(u32 *)(param_1 + 0x34) = uStack_b0;
-                pcVar12 = pcVar12 + iVar11;
+                pcVar9 = pcVar9 + iVar11;
                 func_020063d8(param_1, 2);
             }
-            pcVar12 = pcVar12 + (*pcVar12 != 0);
-            cVar5 = *pcVar12;
+            pcVar9 = pcVar9 + (*pcVar9 != 0);
+            cVar5 = *pcVar9;
             iVar11 = iVar10;
         } while (cVar5 != 0);
     }
     if (iVar7 != 0) {
-        u32 *puVar9 = *(u32 **)(param_1 + 0x40);
-        puVar9[0] = *(u32 *)(param_1 + 0x1c);
-        puVar9[1] = *(u32 *)(param_1 + 0x20);
-        puVar9[2] = *(u32 *)(param_1 + 0x24);
+        u32 *puVar8 = *(u32 **)(param_1 + 0x40);
+        puVar8[0] = *(u32 *)(param_1 + 0x1c);
+        puVar8[1] = *(u32 *)(param_1 + 0x20);
+        puVar8[2] = *(u32 *)(param_1 + 0x24);
     }
     return (iVar7 == 0);
 }
@@ -158,12 +156,10 @@ int func_0200616c(u8 *p)
     in.ptr = *(u32 *)(obj + 0x28) + *(u16 *)(rec + 4) * 8;
     func_0200631c(&in, &out, 8);
     *(struct T3 *)(p + 0x1c) = *(struct T3 *)rec;
-    if (*(u16 *)(rec + 6) == 0) {
-        if (*(u32 *)(rec + 8) == 0) {
-            *(u16 *)(p + 0x22) = out.b;
-            *(u32 *)(p + 0x24) = *(u32 *)(obj + 0x28) + out.off;
-            *(u32 *)(p + 0x28) = out.c & 0xfff;
-        }
+    if (*(u16 *)(rec + 6) == 0 && *(u32 *)(rec + 8) == 0) {
+        *(u16 *)(p + 0x22) = out.b;
+        *(u32 *)(p + 0x24) = *(u32 *)(obj + 0x28) + out.off;
+        *(u32 *)(p + 0x28) = out.c & 0xfff;
     }
     return 0;
 }

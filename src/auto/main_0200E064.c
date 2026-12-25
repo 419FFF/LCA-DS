@@ -139,16 +139,19 @@ extern void func_02004588(void *, void *, int);
 void func_0200e3d8(int *out, int src) {
     u32 tmp[2];
     u32 *p = (u32 *)data_02040118;
-    int *o = out + 3;
+    int *o;
+    int *s160 = (int *)(src + 0x160);
     int i;
+    int *dst = out;
     tmp[0] = 0x22c0000;
-    out[0] = *(int *)(src + 0x24);
-    out[1] = *(int *)(src + 0x34);
+    dst[0] = *(int *)(src + 0x24);
+    dst[1] = *(int *)(src + 0x34);
+    o = dst + 3;
     for (i = 0; i < 3; i++) {
         func_0200e214((u8 *)src, p, (u32 *)o, tmp);
         p++;
         o += 4;
     }
-    func_02004588((void *)(src + 0x160), out + 15, 0x88);
+    func_02004588(s160, dst + 15, 0x88);
 }
 

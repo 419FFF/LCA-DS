@@ -63,6 +63,11 @@ extern u32 func_02003ffc(void);
 extern void func_02002a04(void *);
 extern void func_020029d0(void *);
 extern void func_02004010(u32);
+static inline void ClearFlags02009cc4(u32 *flags, u32 mask)
+{
+    *flags &= ~mask;
+}
+
 void func_02009cc4(void)
 {
   u32 *base = data_02077380;

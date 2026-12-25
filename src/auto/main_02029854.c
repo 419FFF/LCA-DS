@@ -36,30 +36,24 @@ void *func_0201a9cc(int);
 u16 func_02033b70(void);
 void func_02019a14(void *, void *);
 void func_02029968(u8 *r5);
-void func_02029854(void) {
-    extern void func_0202a75c(void);
-    extern u8 *func_0201a9cc(int);
-    extern void func_02019a14(u8 *, void *);
-    u8 *o;
-    u32 *p;
-    u32 i;
-    o = func_0201a9cc(0);
-    func_02019a14(o, func_0202a75c);
-    o[0x138] = 4;
-    p = (u32 *) &data_0208ad4c;
-    i = 0xb;
-    do {
-        p[0] = 0;
-        p[1] = 0;
-        p[2] = 0;
-        p[3] = 0;
-        p[4] = 0;
-        p[5] = 0;
-        p[6] = 0;
-        p[7] = 0;
-        p += 8;
-    } while (--i != 0);
-    *p = 0;
+void func_02029854(void)
+{
+  extern void func_0202a75c(void);
+  extern u8 *func_0201a9cc(int);
+  extern void func_02019a14(u8 *, void *);
+  long long new_var;
+  typedef struct 
+  {
+    u32 v[89];
+  } Table_0208ad4c;
+  u8 *o;
+  Table_0208ad4c *t;
+ do { o = func_0201a9cc(0); } while (0);
+  func_02019a14(o, func_0202a75c);
+  new_var = sizeof(Table_0208ad4c);
+  o[0x138] = (o[0x138] = 4);
+  t = (Table_0208ad4c *) (&data_0208ad4c);
+  __builtin_memset(t, 0, new_var);
 }
 
 void func_020298b0(void)
@@ -233,7 +227,6 @@ void func_02029e20(u8 *r6) {
     s32 v;
     s32 t;
     s32 a;
-    u16 *pu;
     u32 fl;
     u32 cnt;
 
@@ -265,7 +258,7 @@ void func_02029e20(u8 *r6) {
 
     s = *(u8 **)&data_0208b288;
     if (*(u32 *)(s + 0xc) & 0x100) {
-        pu = (u16 *)(r6 + 0x100);
+        u16 *pu = (u16 *)(r6 + 0x100);
         v = ((s16 *)data_02046678)[*pu & 0xff] * 0x60;
         t = v >> 7;
         a = v + (s32)((u32)t >> 24);
@@ -356,7 +349,7 @@ void func_0202a27c(u8 *param_1)
     u16 *puVar6;
     s32 iVar1;
 
-    uVar2 = (*(u32 *)(*(u8 **)&data_0208b28c + 4)) / 100;
+    uVar2 = *(u32 *)((*(u8 **)&data_0208b28c) + 4) / 100;
     if (param_1[0x127] != 0) {
         *(u32 *)(param_1 + 0x20) = 0xde;
         *(u32 *)(param_1 + 0x24) = 0x14;

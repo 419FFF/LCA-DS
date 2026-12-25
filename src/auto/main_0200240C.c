@@ -24,8 +24,10 @@ extern void func_02002540(void *a);
 void func_02002540();
 void func_02002540(void *a);
 
+#pragma optimization_level 1
 void func_0200240c(void *a)
 {
     void (*f)(void *) = (void (*)(void *))func_02002540;
     f(a);
 }
+#pragma optimization_level reset

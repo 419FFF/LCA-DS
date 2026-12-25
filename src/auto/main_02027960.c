@@ -17,6 +17,33 @@ struct Obj {
 
 extern unsigned char *data_020799f8;
 extern unsigned char *data_02079a20;
+BOOL func_02027960(u8 *o, s32 *p2, s32 *p3, s32 *p4)
+{
+  s32 x0;
+  s32 y0;
+  s32 x1;
+  s32 y1;
+  s32 r0;
+  s32 r1;
+  s32 r2;
+  s32 r3;
+
+  if (*((s32 *) (o + 0x18)) > 0)
+  {
+    *((s32 *) (o + 0x18)) = 0;
+  }
+  x0 = p3[0];
+  y0 = p3[1];
+  x1 = p3[2];
+  y1 = p3[3];
+  o[0x131] = 0;
+  r0 = func_020284dc(x0 + p2[0], y0 + p2[1]);
+  r1 = func_020284dc(x1 + p2[0], y1 + p2[1]);
+  r2 = func_020284dc(x1 + p2[0], y0 + p2[1]);
+  r3 = func_020284dc(x0 + p2[0], y1 + p2[1]);
+  return (BOOL) (r0 + r1 + r2 + r3 != 0);
+}
+
 s32 func_0202845c(Sprite *p) {
  s32 a,b,c,d,e,tmp; u8 t;
  a=p->x; b=p->y; tmp=a>>8; tmp+=4; a=tmp>>3; tmp=b>>8; tmp+=4; b=tmp>>3;
@@ -33,6 +60,88 @@ unsigned char func_02028568(unsigned char **p){unsigned char v=**p;(*p)++;return
 unsigned int func_0202857c(unsigned int **p){unsigned int v=**p;(*p)++;return v;}
 
 unsigned int func_02028590(unsigned int **p){unsigned int v=**p;(*p)++;return v;}
+
+int func_020285a4(u8 *param_1, u32 param_2, u8 *param_3)
+{
+    u8 *lr;
+    u8 *dst;
+    u8 *r4;
+    u8 *p;
+    s32 n;
+    s32 cnt;
+    u8 b0;
+    u8 b1;
+
+    lr = param_1;
+    dst = param_3;
+    if (lr != 0) {
+        for (;;) {
+            b0 = *lr;
+            r4 = lr + 1;
+            lr = r4;
+            if (!(b0 & 0x80)) {
+                n = b0 & 3;
+                b1 = r4[0];
+                lr = r4 + 1;
+                while (n--) {
+                    *dst++ = *lr++;
+                }
+                p = dst - 1 - (b1 + ((b0 & 0x60) << 3));
+                cnt = ((b0 & 0x1c) >> 2) + 2;
+                while (cnt--) {
+                    *dst++ = *p++;
+                }
+                continue;
+            }
+            if (!(b0 & 0x40)) {
+                u8 b2;
+                b1 = r4[0];
+                b2 = r4[1];
+                lr = r4 + 2;
+                n = b1 >> 6;
+                while (n--) {
+                    *dst++ = *lr++;
+                }
+                p = dst - 1 - (b2 + ((b1 & 0x3f) << 8));
+                cnt = (b0 & 0x3f) + 3;
+                while (cnt--) {
+                    *dst++ = *p++;
+                }
+                continue;
+            }
+            if (!(b0 & 0x20)) {
+                u8 b2;
+                u8 b3;
+                b1 = r4[0];
+                b2 = r4[1];
+                b3 = r4[2];
+                lr = r4 + 3;
+                n = b0 & 3;
+                while (n--) {
+                    *dst++ = *lr++;
+                }
+                p = dst - 1 - (b2 + (b1 << 8) + (((b0 & 0x10) >> 4) << 16));
+                cnt = (((b0 & 0xc) >> 2) << 8) + b3 + 4;
+                while (cnt--) {
+                    *dst++ = *p++;
+                }
+                continue;
+            }
+            n = ((b0 & 0x1f) << 2) + 4;
+            if (n > 0x70) {
+                n = b0 & 3;
+                while (n--) {
+                    *dst++ = *lr++;
+                }
+                break;
+            }
+            while (n--) {
+                *dst++ = *lr++;
+            }
+        }
+    }
+    return lr - param_1;
+}
 
 int func_02028768(Obj *o) {
     extern Obj *data_02078e1c;

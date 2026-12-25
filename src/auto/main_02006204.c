@@ -15,19 +15,22 @@ void func_0200657c(unsigned char *p, unsigned int value);
 extern u32 data_020400f4[];
 
 void func_02006204(u8 *p) {
+    u8 *obj;
+    u32 x, y;
     u32 *pos = (u32 *)(p + 0x28);
-    u32 old = *pos;
-    u8 *obj = *(u8 **)(p + 8);
-    *pos = old + *(u32 *)(p + 0x34);
-    (*(void (**)(u8 *, u32, u32))(obj + 0x40))(obj, *(u32 *)(p + 0x2c), old);
+    u32 v = *(u32 *)(p + 0x34);
+    u32 t = *pos;
+    obj = *(u8 **)(p + 8);
+    x = *(u32 *)(p + 0x28);
+    y = *(u32 *)(p + 0x2c);
+    *pos = t + v;
+    (*(void (**)(u8 *, u32, u32))(obj + 0x40))(obj, y, x);
 }
 
 void func_0200623c(u8 *p) {
-    u32 *pos = (u32*)(p + 0x28);
-    u32 old = *pos;
-    u32 add = *(u32*)(p + 0x34);
     u8 *obj = *(u8**)(p + 8);
     u32 arg = *(u32*)(p + 0x2c);
-    *pos = old + add;
+    u32 old = *(u32*)(p + 0x28);
+    *(u32*)(p + 0x28) = old + *(u32*)(p + 0x34);
     (*(void (**)(u8*, u32, u32))(obj + 0x3c))(obj, arg, old);
 }

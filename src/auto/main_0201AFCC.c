@@ -352,12 +352,11 @@ void func_0201bd18(int param_1)
 void func_0201bdcc(int param_1)
 {
   int v = *((int *) (param_1 + 0x70));
-  int t = ((v & 0xff0000) >> 16) * 6;
-  int a = t >> 8;
-  int b = ((((v & 0xff00) >> 8) * 6)) >> 8;
-  int c = a + 0x200;
   int new_var;
   int new_var2;
+  int a = (((v & 0xff0000) >> 16) * 6) >> 8;
+  int b = (((v & 0xff00) >> 8) * 6) >> 8;
+  int c = a + 0x200;
   a = 0;
   *((int *) (param_1 + 0x14)) = (*((int *) param_1)) + ((c * data_02046878[(*((short *) (param_1 + 0x10e))) & 0xff]) >> 8);
   *((int *) (param_1 + 0x18)) = (*((int *) (param_1 + 4))) - ((c * data_02046678[(*((short *) (param_1 + 0x10e))) & 0xff]) >> 8);

@@ -17,9 +17,7 @@ void func_0203b9cc(void) {
     u8 *g;
     u8 *p;
     int i;
-    u32 active;
-    active = *(s16 *)(*(u8 **)&data_020919cc + 0x2300 + 0xbc);
-    if (active == 0) return;
+    if (*(s16 *)(*(u8 **)&data_020919cc + 0x2300 + 0xbc) == 0) return;
     i = 0;
     g = *(u8 **)&data_020919d0;
     p = g + 0x54;
@@ -76,54 +74,41 @@ void func_0203bb5c(u32 *p) { u32 value = p[0x90/4]; if (value != 0) p[0x18/4] = 
 void func_0203bb70(s32 direction, u32 *p, u32 value) {
     u32 mode;
     u8 low;
+    u32 *q = p + 0x84/4;
     if (value) *(u32*)((u8*)p+0x8c)=value;
     else value=*(u32*)((u8*)p+0x8c);
     mode=(value>>4)&0xff;
     low=(u8)(value&0xf);
     if (mode==15) {
         if (direction == 0) {
-            p += 0x84/4;
-            *p = *p - (low<<2);
+            q = p + 0x84/4;
+            *q = *q - (low<<2);
         }
         return;
     }
     if (mode==14) {
         if (direction == 0) {
-            p += 0x84/4;
-            *p = *p - low;
+            q = p + 0x84/4;
+            *q = *q - low;
         }
         return;
     }
-    if (direction != 0) {
-        u32 *q = (u32*)((u8*)p+0x84);
-        *q = *q - ((u16)value<<2);
+    if (direction) {
+        *q = *q - ((value<<16)>>14);
     }
 }
 
-void func_0203bbe0(s32 direction, u32 *p, u32 value) {
-    u8 low;
-    u32 mode;
-    u32 *q = p + 0x21;
-    if (value != 0) {
-        *(u32 *)((u8 *)p + 0x8c) = value;
-    } else {
-        value = *(u32 *)((u8 *)p + 0x8c);
-    }
-    mode = (value >> 4) & 0xff;
-    low = value & 0xf;
-    if (mode == 0xf) {
-        if (direction == 0) {
-            *q = *q + (low << 2);
-        }
-        return;
-    }
-    if (mode == 0xe) {
-        if (direction == 0) {
-            *q = *q + low;
-        }
-        return;
-    }
-    if (direction != 0) {
-        *q = *q + ((u16)value << 2);
-    }
+static inline void Advance32_0203bbe0(u32 **ptr, u32 count)
+{
+    *ptr += count;
+}
+
+static inline void Advance8_0203bbe0(u8 **ptr, u32 count)
+{
+    *ptr += count;
+}
+
+static inline u8 LowNibble_0203bbe0(u32 value)
+{
+    return value & 0xf;
 }

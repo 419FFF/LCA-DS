@@ -57,18 +57,19 @@ u8 *func_0203c69c(u8 *obj, u8 *hdr, int flag) {
 void func_0203c7a4(void) {
     u32 i;
     u32 off;
+    u32 n;
     u8 *base;
-    *(u16*)((u8*)data_020919cc+0x23bc)=0;
-    base = *(u8* volatile *)&data_020919d0;
-    if (*(u32*)(base+0xf94) == 0) {
-        return;
-    }
+    *(u16 *)((u8 *)data_020919cc + 0x23bc) = 0;
+    base = *(u8 **)&data_020919d0;
+    n = *(u32 *)(base + 0xf94);
+    if (n == 0) return;
     i = 0;
     off = 0;
     do {
-        *(u32*)(base+off+0x6c)=0;
+        *(u32 *)(base + off + 0x6c) = 0;
         i++;
         off += 0x9c;
-        base = *(u8* volatile *)&data_020919d0;
-    } while (i < *(u32*)(base+0xf94));
+        base = *(u8 **)&data_020919d0;
+        n = *(u32 *)(base + 0xf94);
+    } while (i < n);
 }

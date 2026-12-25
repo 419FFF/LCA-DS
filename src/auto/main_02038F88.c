@@ -29,13 +29,13 @@ int func_0203ac50(void *);
 int func_0203ac18(void *);
 
 void func_02038f88(u8 *p) {
-    u32 *q;
+    register u32 *q;
     u32 value = *(u32 *)(p + 0x24);
+    q = (u32 *)(p + 0x24);
     if (((s32)(value << 30) >> 31) != 0) {
         func_02004a90(*(u32 *)(p + 0x44), 0, 1 << *(u32 *)(p + 0x40), 0);
         func_02007ff8(p + 8);
         func_02007fe0(p + 0x14);
-        q = (u32 *)(p + 0x24);
         *q &= ~2;
         {
             u32 x = func_02004da8();

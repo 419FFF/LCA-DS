@@ -35,13 +35,12 @@ typedef struct {
 } Obj_0203b2c8;
 
 int func_0203b2c8(int p, int a, int b) {
-    Obj_0203b2c8 *obj = (Obj_0203b2c8 *)p;
-    Chunk_0203b2c8 *chunk = &obj->chunk;
-    ((void (*)(Obj_0203b2c8 *, u32, int *, int, int))func_0203af34)(obj, 0x46524d48, &chunk->data, a, b);
-    chunk->width = obj->width;
-    chunk->height = obj->height;
-    chunk->unk_8 = 0;
-    return (int)obj;
+    int *base = (int *)(p + 0x24);
+    ((void (*)(int, u32, int *, int, int))func_0203af34)(p, 0x46524d48, base + 3, a, b);
+    base[0] = ((int *)p)[6];
+    base[1] = ((int *)p)[7];
+    base[2] = 0;
+    return p;
 }
 
 extern u32 data_020919cc;

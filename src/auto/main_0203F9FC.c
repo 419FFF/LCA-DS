@@ -26,37 +26,40 @@ void func_0203f9fc(void)
   u8 *b;
   u8 *c;
   u8 *d;
-  u16 i;
+  u32 i;
   u8 *e;
   base = data_0208b288;
   a = data_02079a0c;
-  e = base + base[0x19] * 0x34;
-  c = *(u8 **)(e + 0x74);
+  e = base + (base[0x19] * 0x34);
+  c = *((u8 **) (e + 0x74));
   b = data_02079a08;
-  d = *(u8 **)(e + 0x78);
-  for (i = 0; i < 0x20; i++) {
+  d = *((u8 **) (e + 0x78));
+  for (i = 0; (i + 1) <= 0x20; i++)
+  {
     func_02004588(a, c, 0x40);
     func_02004588(b, d, 0x40);
     func_02004588(a + 0x40, c + 0x800, 0x10);
     func_02004588(b + 0x40, d + 0x800, 0x10);
     a += 0x80;
-    b += 0x80;
     c += 0x40;
     d += 0x40;
+    b += 0x80;
   }
+
 }
 
 void func_0203fab0(int a1) {
     u16 off = 0;
     int i;
+    int dummy;
+    int *pdummy = &dummy;
     if (data_02078dc8 == 0) return;
     i = 0;
     if ((int)data_02078df0 > 0) {
         do {
-            Entry *e = data_02078e0c;
-            int size = e[i].size;
+            int size = data_02078e0c[i].size;
             if (off + size >= 0x8000) break;
-            func_02004588(e[i].src, 0x6400000 + off);
+            func_02004588(data_02078e0c[i].src, 0x6400000 + off);
             off = off + data_02078e0c[i].size;
             i++;
         } while (i < (int)data_02078df0);
@@ -65,10 +68,9 @@ void func_0203fab0(int a1) {
     i = 0;
     if ((int)data_02078dd4 > 0) {
         do {
-            Entry *e = data_02078dfc;
-            int size = e[i].size;
+            int size = data_02078dfc[i].size;
             if (off + size >= 0x8000) break;
-            func_02004588(e[i].src, 0x6600000 + off);
+            func_02004588(data_02078dfc[i].src, 0x6600000 + off);
             off = off + data_02078dfc[i].size;
             i++;
         } while (i < (int)data_02078dd4);

@@ -209,6 +209,71 @@ void func_02025120(u32 arg)
     }
 }
 
+extern u32 data_0208b280;
+void func_02025190(void)
+{
+  unsigned int new_var;
+  char *s;
+  int n;
+  char c;
+  u16 k;
+  s = *((char **) ((*((u8 **) (&data_0208b288))) + 0x1a4));
+  if ((*s) == 0)
+  {
+    return;
+  }
+  if ((data_0208b280 & 3) == 0)
+  {
+    *((u16 *) ((*((u8 **) (&data_0208b288))) + 0x32)) = (*((u16 *) ((*((u8 **) (&data_0208b288))) + 0x32))) + 1;
+    if (((*((u16 *) ((*((u8 **) (&data_0208b288))) + 0x32))) & 7) == 0)
+    {
+      data_02079980 = data_02079980 - 1;
+      *((u16 *) ((*((u8 **) (&data_0208b288))) + 0x32)) = 0;
+    }
+  }
+  n = data_02079980;
+  c = *s;
+  while (c != 0)
+  {
+    k = 0;
+    if (c != '*')
+    {
+      new_var = c;
+      do
+      {
+        *(((char *) (&data_0208b954)) + k) = *s;
+        s++;
+        c = *s;
+        k++;
+      }
+      while (new_var != '*');
+    }
+    *(((char *) (&data_0208b954)) + k) = 0;
+    s++;
+    func_02033fac(&data_0208b954, -1, (s16) n, 14, 0);
+    n++;
+    if (n >= 0x20)
+    {
+      break;
+    }
+    c = *s;
+  }
+
+  if ((*s) != 0)
+  {
+    return;
+  }
+  if (n >= 0)
+  {
+    return;
+  }
+  (*((u8 **) (&data_0208b288)))[0x12b] = 0;
+  (*((u8 **) (&data_0208b288)))[0x14] = 0;
+  func_02026118();
+  data_02079978 = 0;
+  data_0207997c = 0;
+}
+
 void func_02025300()
 {
  if(*(u8 *)(data_0208b288+0x12b)) {

@@ -6,10 +6,18 @@ u64 func_02016738(u32 x) {
     sign = x & 0x80000000;
     if ((s32)x < 0) x = -x;
     if (x == 0) return 0;
-    shift = __builtin_clz(x);
+    shift = __CLZ(x);
     x <<= shift;
     exp = 0x41e - shift;
     lo = x << 21;
-    hi = sign | (x >> 12) | (exp << 20);
+    hi = sign | ((x + x) >> 12) | (exp << 20);
     return ((u64)hi << 32) | lo;
 }
+
+unsigned int func_02016778(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4)
+{
+    unsigned int uVar15;
+    uVar15 = (param_2 ^ param_4) & 0x80000000;
+    return uVar15;
+}
+

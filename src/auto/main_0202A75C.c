@@ -311,12 +311,10 @@ extern u32 *data_0208b288;
 void func_0202af70(int p) {
   int lim;
   int x;
-  u32 *flags;
-  flags = (u32 *)data_0208b288;
-  if ((flags[3] & 0x200) == 0) {
+  if ((((u32 *)data_0208b288)[3] & 0x200) == 0) {
     return;
   }
-  if (func_0203089c()) {
+  if (func_0203089c(p)) {
     return;
   }
   func_020301e8(p);
@@ -359,10 +357,10 @@ void func_0202af70(int p) {
 void func_0202b060(int p) {
   int lim;
   int x;
-  if (!(data_0208b288[3] & 0x200)) {
+  if ((((u32 *)data_0208b288)[3] & 0x200) == 0) {
     return;
   }
-  if (func_0203089c()) {
+  if (func_0203089c(p)) {
     return;
   }
   func_020301e8(p);

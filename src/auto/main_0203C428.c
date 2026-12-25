@@ -68,7 +68,6 @@ void func_0203c4f8(void) {
     k1 = 0xa14;
     k2 = 0xa64;
     if (W(0xf94) > 0) {
-        s32 off = 0;
         s32 kk = k1;
         do {
             r = func_0203c69c(H + kk, r, n);
@@ -78,13 +77,12 @@ void func_0203c4f8(void) {
     }
     W(0x40)++;
     if (W(0xf94) > 0) {
-        s32 off = 0;
         i = 0;
         do {
-            func_0203b318(H + k2 + off, q, i);
+            func_0203b318(H + k2, q, i);
             i++;
             q += 0x9c;
-            off += 0x58;
+            k2 += 0x58;
         } while (i < W(0xf94));
     }
     if (W(0x40) != W(0x8)) return;

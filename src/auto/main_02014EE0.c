@@ -329,11 +329,11 @@ loop:
         *q = v + 1;
         return v + 1;
     }
-    if (q != base) goto clear;
-    *q = 1;
-    *(short *)(p + 2) = *(short *)(p + 2) + 1;
-    return p;
-clear:
+    if (q == base) {
+        *q = 1;
+        *(short *)(p + 2) = *(short *)(p + 2) + 1;
+        return p;
+    }
     *q-- = 0;
     goto loop;
 }

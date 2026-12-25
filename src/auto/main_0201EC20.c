@@ -49,7 +49,9 @@ void func_0201ed10(u8 *param) {
     if (obj == 0) return;
     do {
         if (data_02078e18 == obj[0xA8 / 4]) {
-            obj[0x78 / 4 + param[0]] -= param[1];
+            u32 i = param[0];
+            u32 v = param[1];
+            (obj + i)[0x78 / 4] -= v;
         }
         obj = (u32 *)obj[0x98 / 4];
     } while (obj != 0);
