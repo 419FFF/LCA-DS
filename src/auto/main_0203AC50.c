@@ -22,7 +22,7 @@ s32 func_0203ac50(s32 *p)
     s32 time = p[2];
     if (time < duration) {
         s32 start = p[0];
-        return start + func_020183a0(time * (p[1] - start), duration);
+        return start + _s32_div_f(time * (p[1] - start), duration);
     }
     return p[1];
 }

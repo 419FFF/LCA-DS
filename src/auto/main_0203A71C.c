@@ -4,6 +4,8 @@ typedef struct { u32 lo; u32 hi; } DecompPair8;
 typedef struct { void *first; u16 ids[4]; } Func0203a500Item;
 typedef struct { u32 b0 : 1; u32 b1 : 1; u32 b2 : 1; } Flags0203a8fc;
 extern void func_0203ad08(void *, u32);
+typedef struct { s32 b0 : 1; s32 b1 : 1; s32 b2 : 1; s32 b3 : 1; } PlayerFlags;
+typedef struct { u8 unk_000[0xe0]; u8 unk_0e0[0x28]; PlayerFlags flags; u8 unk_10c[0x24]; u32 unk_130; } Player;
 static inline void clearFlags_0203a8fc(Flags0203a8fc *f) { f->b0 = 0; f->b2 = 0; f->b1 = 0; }
 static inline BOOL testFlag_0203a8fc(u32 flags, u32 mask) { return (flags & mask) ? TRUE : FALSE; }
 void func_0203a270(u32 a, u32 b, u32 c, u32 d);
@@ -85,62 +87,18 @@ int func_0203a7d8(int param_1) {
 void func_0203a874(u32 a) { u32 t = func_02003ffc(); func_0203ae54(data_0209147c, a); func_02004010(t); }
 
 static inline void dec_0203a8ac(u32 *p) { *p = *p - 1; }
-#pragma optimization_level 1
-#pragma peephole on
-static volatile int func_0203a8ac(u32 param_1)
+int func_0203a8ac(void *param_1)
 {
   extern void func_02039110(void);
-  if (*(u32 *) (param_1 + 0x118) == 0)
+  u8 *self = (u8 *) param_1;
+  if (*(u32 *) (self + 0x118) == 0)
   {
     return;
   }
-  *(u32 *) (param_1 + 0x118) -= 1;
-  if (*(u32 *) (param_1 + 0x118) != 0)
+  *(u32 *) (u32) (u64) (u32) (self + 0x118) -= 1;
+  if (*(u32 *) (self + 0x118) != 0)
   {
     return;
   }
   func_02039110();
 }
-#pragma optimization_level reset
-static void func_0203a9d8(void *param_1)
-{
-  extern void func_02003440(void *);
-  extern void func_02039080(void *);
-  extern void func_0203a8fc(void *);
-  extern void func_020033cc(void *);
-  extern u32 data_02091494[5];
-  u32 flag;
-  func_02003440(data_02091494);
-  flag = *((u32 *) (((u8 *) param_1) + 0x108));
-  if ((((s32) (flag << 30)) >> 31) != 0)
-  {
-    func_02039080(param_1);
-  }
-  func_0203a8fc(param_1);
-  func_020033cc(data_02091494);
-}
-
-static void func_0203aa1c(void *param_1, u32 param_2)
-{
-  extern void func_0203a9d8(void *);
-  extern void func_0203ac8c(char *, u32);
-  unsigned char value = *((u32 *) (((char *) param_1) + 0x108));
-  if ((((s32) (value << 30)) >> 31) != 0)
-  {
-    func_0203a9d8(param_1);
-    value = 0xe0;
-    return;
-  }
-  if (param_2 == 0)
-  {
-    func_0203a9d8(param_1);
-    return;
-  }
-  func_0203ac8c(((char *) param_1) + value, 0);
-  {
-    u32 *p = (u32 *) (((char *) param_1) + 0x108);
-    *p |= 8;
-  }
-  *((u32 *) (((char *) param_1) + 0x130)) = 0;
-}
-

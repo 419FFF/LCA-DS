@@ -21,11 +21,27 @@ extern u32 data_020919c8;
 u32 func_0203d018(volatile u32 *state, u8 *p);
 u32 func_0203d07c(u32 *state, u8 *p);
 
+typedef struct {
+    u16 predictor;
+    u8 stepIndex;
+    u8 coarse;
+    u8 hi;
+    u8 lo;
+} DecodeState;
+
+typedef struct {
+    u32 main[8];
+    u32 mid[4];
+    u32 last[8];
+    DecodeState out;
+} Decoder;
+
 u8 *func_0203c69c(u8 *obj, u8 *hdr, int flag) {
-    u8 *out = obj + 0x50;
+    DecodeState *out;
     u8 *data;
     u32 v;
     if (flag == 0) {
+        out = (DecodeState *)(obj + 0x50);
         if (hdr == 0) {
             u8 *base = *(u8 **)&data_020919d0;
             u8 *a = *(u8 **)base;
@@ -36,40 +52,30 @@ u8 *func_0203c69c(u8 *obj, u8 *hdr, int flag) {
         }
         data = hdr + 0x14;
         v = func_0203d018((u32 *)obj, data);
-        *(u16 *)out = v >> 7;
-        out[2] = v & 0x7f;
-        out[3] = func_0203d07c((u32 *)(obj + 0x20), data + *(u32 *)(hdr + 4));
+        out->predictor = v >> 7;
+        out->stepIndex = v & 0x7f;
+        out->coarse = func_0203d07c((u32 *)(obj + 0x20), data + *(u32 *)(hdr + 4));
         v = func_0203d018((u32 *)(obj + 0x30), data + *(u32 *)(hdr + 8));
-        out[4] = v >> 8;
-        out[5] = v;
+        out->hi = v >> 8;
+        out->lo = v;
         return data + *(u32 *)(hdr + 0x10);
+    } else {
+        DecodeState *out2 = (DecodeState *)(u32)(u64)(u32)(obj + 0x50);
+        v = func_0203d018((u32 *)obj, 0);
+        out2->predictor = v >> 7;
+        out2->stepIndex = v & 0x7f;
+        out2->coarse = func_0203d07c((u32 *)(obj + 0x20), 0);
+        v = func_0203d018((u32 *)(obj + 0x30), 0);
+        out2->hi = v >> 8;
+        out2->lo = v;
+        return 0;
     }
-    v = func_0203d018((u32 *)obj, 0);
-    *(u16 *)out = v >> 7;
-    out[2] = v & 0x7f;
-    out[3] = func_0203d07c((u32 *)(obj + 0x20), 0);
-    v = func_0203d018((u32 *)(obj + 0x30), 0);
-    out[4] = v >> 8;
-    out[5] = v;
-    return 0;
 }
 
 void func_0203c7a4(void) {
     u32 i;
-    u32 off;
-    u32 n;
-    u8 *base;
     *(u16 *)((u8 *)data_020919cc + 0x23bc) = 0;
-    base = *(u8 **)&data_020919d0;
-    n = *(u32 *)(base + 0xf94);
-    if (n == 0) return;
-    i = 0;
-    off = 0;
-    do {
-        *(u32 *)(base + off + 0x6c) = 0;
-        i++;
-        off += 0x9c;
-        base = *(u8 **)&data_020919d0;
-        n = *(u32 *)(base + 0xf94);
-    } while (i < n);
+    for (i = 0; i < *(u32 *)(*(u8 **)&data_020919d0 + 0xf94); i++) {
+        *(u32 *)(*(u8 **)&data_020919d0 + i * 0x9c + 0x6c) = 0;
+    }
 }

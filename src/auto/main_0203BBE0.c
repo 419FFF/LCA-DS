@@ -28,43 +28,36 @@ static inline u8 LowNibble_0203bbe0(u32 value)
     return value & 0xf;
 }
 
+#pragma opt_propagation off
 void func_0203bbe0(s32 direction, u32 *p, u32 value)
 {
-  u8 new_var;
-  u32 mode;
+  u8 mode;
+  u8 low;
   if (value != 0)
-  {
-    *((u32 *) (((u8 *) p) + 0x8c)) = value;
-  }
+    p[0x23] = value;
   else
-  {
-    value = *((u32 *) (((u8 *) p) + 0x8c));
-  }
-  mode = (value >> 4) & 0xff;
-  new_var = value & 0xf;
-  new_var = *((u32 *) (((u8 *) p) + 0x8c));
-  value = new_var;
+    value = p[0x23];
+  mode = value >> 4;
+  low = value & 0xf;
   if (mode == 0xf)
   {
     if (direction == 0)
     {
-      p = (u32 *) (((u8 *) p) + 0x84);
-      *p = (*p) + ((new_var = new_var) << 2);
+      p -= -0x21;
+      *(u32 **)p += low;
     }
-    return;
   }
-  if (mode == 0xe)
+  else if (mode == 0xe)
   {
     if (direction == 0)
     {
-      p = (u32 *) (((u8 *) p) + 0x84);
-      *p = (*p) + new_var;
-      p = (u32 *) (((u8 *) p) + 0x84);
+      p -= -0x21;
+      *(u8 **)p += low;
     }
-    return;
   }
-  if (direction != 0)
+  else if (direction != 0)
   {
-    *p = (*p) + ((value & 0xffff) << 2);
+    p -= -0x21;
+    *(u32 **)p += (u16)value;
   }
 }

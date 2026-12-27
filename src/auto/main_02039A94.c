@@ -9,6 +9,9 @@ extern void func_0203a2e0(u32, u32, u32);
 extern void func_02004898(u32, u32);
 extern void func_020054a4(u32);
 
+typedef struct { u32 offset; u32 size; u32 address; u32 unk_0c; } Entry02039c4c;
+typedef struct { u8 unk_00[8]; u32 count; Entry02039c4c entries[1]; } Table02039c4c;
+
 extern u32 data_02091478;
 extern u32 data_0209147c[3];
 extern u32 data_02091488[3];
@@ -78,21 +81,16 @@ void func_02039c4c(u8 *obj, u32 base)
 {
     u32 i;
     u32 off;
-    u8 *cur;
-    u8 *e;
     func_02004458(base, obj, 0x30);
     *(u32 *)(obj + 0x84) = (*(u32 *)(obj + 0x18) == 0) ? 0 : base + *(u32 *)(obj + 0x18);
     *(u32 *)(obj + 0x7c) = (*(u32 *)(obj + 0x20) == 0) ? 0 : base + *(u32 *)(obj + 0x20);
     *(u32 *)(obj + 0x80) = (*(u32 *)(obj + 0x10) == 0) ? 0 : base + *(u32 *)(obj + 0x10);
-    cur = *(u8 **)(obj + 0x7c);
-    for (i = 0, off = 0; i < *(u32 *)(cur + 8); i++, off += 16) {
-        u32 val;
-        e = cur + 0xc;
-        val = *(u32 *)(e + off);
-        *(u32 *)(e + off + 8) = (val == 0) ? 0 : base + val;
-        cur = *(u8 **)(obj + 0x7c);
+    for (i = 0; i < (*(Table02039c4c **)(obj + 0x7c))->count; i++) {
+        u8 *entries = (u8 *)(*(Table02039c4c **)(obj + 0x7c))->entries;
+        off = i * sizeof(Entry02039c4c);
+        ((Entry02039c4c *)(entries + off))->address = (*(u32 *)(entries + off) == 0) ? 0 : base + *(u32 *)(entries + off);
     }
-    *(u32 *)&data_02091478 = (u32)obj;
+    data_02091478 = (u32)obj;
 }
 
 extern void *func_0203a060(u32 *, u32, u32, u32, u32);

@@ -4,49 +4,47 @@
 typedef struct { u32 x; u32 y; } Pair_02014dd4;
 
 int func_02014b40(const u8 *s1, const u8 *s2) {
-    int c1, c2, n;
-    u32 w1, w2;
+    u32 c1, c2, n;
     c1 = *s1;
     c2 = *s2;
-    if ((c1 - c2) != 0) return c1 - c2;
+    if ((c2 = c1 - c2) != 0) return c2;
     n = (u32)s1 & 3;
     if (((u32)s2 & 3) == n) {
         if (n != 0) {
             if (c1 == 0) return 0;
-            n = 3 - n;
-            while (n != 0) {
-                c1 = *++s1;
-                c2 = *++s2;
-                if (c1 - c2 != 0) return c1 - c2;
-                if (c1 == 0) return 0;
-                n--;
+            for (n = 3 - n; n != 0; n--) {
+                u32 a = *++s1;
+                u32 b = *++s2;
+                if ((b = a - b) != 0) return b;
+                if (a == 0) return 0;
             }
             s1++;
             s2++;
         }
-        w1 = *(u32 *)s1;
-        w2 = *(u32 *)s2;
-        while (((w1 + 0xfefefeff) & 0x80808080) == 0) {
-            if (w1 != w2) goto tail;
-            s1 += 4;
-            s2 += 4;
-            w1 = *(u32 *)s1;
-            w2 = *(u32 *)s2;
-        }
-        if (w1 != w2) {
+        c1 = *(u32 *)s1;
+        n = *(u32 *)s2;
+        if (((c1 + 0xfefefeff) & 0x80808080) == 0) {
+            while (c1 == n) {
+                c1 = *(u32 *)(s1 += 4);
+                n = *(u32 *)(s2 += 4);
+                if ((c1 + 0xfefefeff) & 0x80808080) goto reload;
+            }
             s1--;
             s2--;
+            goto bytes;
         }
+    reload:
+        c1 = *s1;
+        c2 = *s2;
+        if ((c2 = c1 - c2) != 0) return c2;
     }
-tail:
-    c1 = *s1;
-    c2 = *s2;
-    if (c1 - c2 != 0) return c1 - c2;
+bytes:
     if (c1 == 0) return 0;
     do {
-        c1 = *++s1;
-        c2 = *++s2;
-        if (c1 - c2 != 0) return c1 - c2;
+        u32 a = *++s1;
+        u32 b = *++s2;
+        if ((b = a - b) != 0) return b;
+        c1 = a;
     } while (c1 != 0);
     return 0;
 }

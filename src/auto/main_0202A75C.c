@@ -14,7 +14,7 @@ extern u16 data_02045aa8;
 extern u16 data_02045aaa;
 extern u16 data_02045aac;
 extern u16 data_02045ab0;
-extern u32 *data_0208b954;
+extern char data_0208b954[];
 extern u32 data_0208ad4c[];
 extern const short data_02046678[];
 extern u8 data_0208ad08;
@@ -31,10 +31,8 @@ void func_0202a75c(void)
   Pt tmp;
   u8 idx;
   u32 off;
-  u8 *new_var;
-  s32 f4;
+  s32 y;
   u32 fn;
-  s32 f2;
   idx = (u8) (data_0204813c - 0x40);
   if ((data_0208b290[data_0204813c] != 0) && (data_0208ad4c[idx] == 0))
   {
@@ -42,32 +40,29 @@ void func_0202a75c(void)
     tmp = func_0202a8e0((struct O *) o);
     pt = tmp;
     o[0x138] |= 4;
-    new_var = data_0208ad04;
     off = idx * 12;
     o[0x128] = *(((u8 *) (&data_02045aae)) + off);
     *((u32 *) (o + 0x70)) = *((u16 *) (((u8 *) (&data_02045aa8)) + off));
     *((u16 *) (o + 0x100)) = data_0204813c;
-    f2 = *((s16 *) (((u8 *) (&data_02045aaa)) + off));
-    *((s32 *) (o + 0x44)) = f2;
-    f4 = *((s16 *) (((u8 *) (&data_02045aac)) + off));
-    *((s32 *) (o + 0x48)) = f4;
+    *((s32 *) (o + 0x44)) = *((s16 *) (((u8 *) (&data_02045aaa)) + off));
+    y = *((s16 *) (((u8 *) (&data_02045aac)) + off));
+    *((s32 *) (o + 0x48)) = y;
     fn = *((u32 *) (((u8 *) (&data_02045ab0)) + off));
     if (fn == ((u32) func_0202ac08))
     {
       *((s32 *) (o + 0x6c)) = pt.x;
-      *((s32 *) (o + 0x24)) = pt.y + f4;
+      *((s32 *) (o + 0x24)) = pt.y + y;
     }
-    else
-      if (fn == ((u32) func_0202a998))
+    else if (fn == ((u32) func_0202a998))
     {
-      *((s32 *) (o + 0x24)) = new_var[0] + f4;
+      *((s32 *) (o + 0x24)) = data_0208ad04[0] + y;
       data_0208ad04[0] -= 0x20;
-      if (new_var[0] == 0x18)
+      if (data_0208ad04[0] == 0x18)
       {
         data_0208ad04[0] = 0x78;
       }
     }
-    func_02019a14(o);
+    func_02019a14(o, fn);
     data_0208ad4c[idx] = (u32) o;
   }
   data_0204813c++;
@@ -125,28 +120,24 @@ void func_0202a998(u8 *p) {
     }
 }
 
+extern char data_02048144[];
 void func_0202aae4(int param_1)
 {
-    extern u32 *data_0208b290;
-    extern u32 data_02048144[];
-    extern u32 data_0208ad4c[];
     u8 *self;
-    s32 x;
 
     self = (u8 *)param_1;
-    if ((*(u32 *)((u8 *)data_0208b288 + 0xc) & 0x10) != 0) {
+    if ((data_0208b288[3] & 0x10) != 0) {
         *(s32 *)(self + 0x20) = -64;
         *(u16 *)(self + 0x10e) = 0;
         return;
     }
-    if (*(u8 *)(self + 0x127) != 0) {
+    if (self[0x127] != 0) {
         func_0201980c(param_1, *(u32 *)(self + 0x70), 0xf);
     }
     *(u32 *)(self + 0x20) = *(u32 *)(self + 0x44);
     *(u32 *)(self + 0x24) = *(u32 *)(self + 0x48);
-    func_02012a1c((u32)data_0208b954, (u32)data_02048144, func_02034624(0x21), data_0208b290[*(u16 *)(self + 0x100)]);
-    x = *(s32 *)(self + 0x24);
-    func_02033fac((u32)data_0208b954, 3, ((x + (s32)((u32)(x >> 3) >> 0x1c)) * 0x1000) >> 16, 0xf, 0);
+    func_02012a1c(data_0208b954, data_02048144, func_02034624(0x21), data_0208b290[*(u16 *)(self + 0x100)]);
+    func_02033fac(data_0208b954, 3, (s16)(*(s32 *)(self + 0x24) / 16), 0xf, 0);
     if (data_0208b290[*(u16 *)(self + 0x100)] == 0) {
         func_0201ab78(param_1);
         data_0208ad4c[*(u16 *)(self + 0x100) - 0x40] = 0;

@@ -1,5 +1,23 @@
 /* 16 functions from 0x02026A78 to 0x02027960 (main), found by ds-decomp. */
 #include "common.h"
+typedef struct { s32 x; s32 y; u8 unk_8[0x2c]; } MapLayerPos;
+typedef struct {
+    u8 unk_0[0x19];
+    u8 layer;
+    u8 mode;
+    u8 unk_1b;
+    u8 unk_1c[0x18];
+    s32 x;
+    s32 y;
+    u8 unk_3c[0x48];
+    MapLayerPos layers[4];
+    u8 unk_154[6];
+    u8 step;
+} MapScroll;
+typedef struct { u8 unk_0[0x10]; s32 width; s32 height; } MapSize;
+#define MAP_SCROLL (*(MapScroll **)&data_0208b288)
+#define MAP_SIZE (*(MapSize **)&data_020799f8)
+
 extern u32 data_02079a3c[];
 extern u32 data_020799cc;
 extern u32 data_020799d0;
@@ -66,21 +84,18 @@ void func_02026bc4(unsigned short a, unsigned int b) { func_02034638((unsigned s
 
 unsigned int func_02026bdc(void *arg)
 {
+    typedef struct { unsigned char b[8]; } Name8;
     unsigned char i;
-    unsigned char tmp[8];
-    unsigned char *src;
-    int k;
+    Name8 tmp;
     extern unsigned char data_02079a94[80];
     extern unsigned int data_0208b288;
 
     for (i = 0; i < *(unsigned int *)(data_02079a94 + 0x28); i++) {
         unsigned char *ctx = (unsigned char *)data_0208b288;
-        src = (unsigned char *)(*(unsigned int *)(ctx + 0x178)
+        Name8 *p = (Name8 *)(u32)(u64)(u32)&tmp;
+        *p = *(Name8 *)(*(unsigned int *)(ctx + 0x178)
                 + ((unsigned int *)*(unsigned int *)(ctx + 0x188))[i] + 0x20);
-        for (k = 0; k < 8; k++) {
-            tmp[k] = src[k];
-        }
-        if (func_02014b40(tmp, arg) == 0) {
+        if (func_02014b40(p, arg) == 0) {
             return i;
         }
     }
@@ -89,17 +104,9 @@ unsigned int func_02026bdc(void *arg)
 
 void func_02026c88(u32 index, u8 *dst)
 {
+    typedef struct { u8 b[8]; } Bytes8;
     u8 *obj = (u8 *)data_0208b288;
-    u8 *src = (u8 *)*(u32 *)(obj + 0x178) + ((u32 *)*(u32 *)(obj + 0x188))[index & 7] + 0x20;
-    u32 i = 4;
-    do {
-        u8 c0 = src[0];
-        u8 c1 = src[1];
-        src += 2;
-        dst[0] = c0;
-        dst[1] = c1;
-        dst += 2;
-    } while (--i);
+    *(Bytes8 *)dst = *(Bytes8 *)((u8 *)*(u32 *)(obj + 0x178) + ((u32 *)*(u32 *)(obj + 0x188))[index & 7] + 0x20);
 }
 
 extern void func_02012950(void *, void *, unsigned int);
@@ -114,11 +121,71 @@ void func_02026ccc(unsigned int index, void *dst) {
     func_02012950(dst, base + indices[index], 0x20);
 }
 
+extern u32 data_02079a20;
+extern u8 data_02045c34[];
+void func_02026fc8(void);
+typedef u8 LayerNo;
+void func_02027050(u32 idx, LayerNo n);
+void func_02027094(int param_1, LayerNo param_2);
+void func_0202715c(int p0, ...);
+u32 func_0202857c(int *p);
+extern u8 func_02028568();
+
 void func_02026d0c(int param_1)
 {
-    u32 local_28[2];
-    local_28[0] = *(u32 *)(*(char **)&data_0208b288 + 0x178) + *(u32 *)(*(char **)&data_0208b288 + 0x18c);
+    int src = 0;
+    int pos;
+    u8 pal;
+    u8 anim;
+    u16 j;
+    u16 i;
+
+    pos = *(u32 *)(data_0208b288 + 0x178) + ((u32 *)*(u32 *)(data_0208b288 + 0x18c))[param_1];
     func_0203f70c();
+    data_020799f8 = pos;
+    data_02079a3c[0] = func_0202857c(&pos);
+    data_02079a3c[1] = func_0202857c(&pos);
+    data_02079a3c[2] = func_0202857c(&pos);
+    data_02079a3c[3] = func_0202857c(&pos);
+    data_02079a3c[4] = func_0202857c(&pos);
+    data_02079a3c[5] = func_0202857c(&pos);
+    ((u8 *)data_02079a3c)[0x18] = func_02028568(&pos);
+    ((u8 *)data_02079a3c)[0x19] = func_02028568(&pos);
+    ((u8 *)data_02079a3c)[0x1a] = func_02028568(&pos);
+    ((u8 *)data_02079a3c)[0x1b] = func_02028568(&pos);
+    *(u8 *)&data_020799cc = ((u8 *)data_02079a3c)[0x18] >> 3;
+    *(u8 *)&data_020799d0 = ((u8 *)data_02079a3c)[0x19] >> 3;
+    *(u8 *)&data_020799d8 = ((u8 *)data_02079a3c)[0x1a] >> 3;
+    for (i = 0; i < data_02079a3c[0]; i++) {
+        u32 size = func_0202857c(&pos);
+        src = pos;
+        pos += size;
+    }
+    for (j = 0; j < data_02079a3c[3]; j++) {
+        u32 size;
+        pal = func_02028568(&pos);
+        anim = func_02028568(&pos);
+        func_02028554(&pos);
+        size = func_0202857c(&pos);
+        if (j < 2) {
+            data_02079a2c[j] = pos;
+        }
+        pos += size;
+        func_02027094(pal, j);
+        func_02027050(anim, j);
+    }
+    *(u8 *)(data_0208b288 + 0x21) = data_02079a3c[3];
+    func_020285a4(src, 0, data_02079a20);
+    if (!(*(u32 *)(data_0208b288 + 0xc) & 0x40)) {
+        *(u32 *)(data_0208b290 + 0x180) = 0;
+        *(u32 *)(data_0208b288 + 0x1b4) = 0;
+        func_0202715c(pos);
+    }
+    func_02004428(*(u32 *)(data_0208b288 + 0x164), 0x5000200, 0x200);
+    func_02004428(*(u32 *)(data_0208b288 + 0x164), 0x5000600, 0x200);
+    func_02026fc8();
+    func_020345d0(*(u32 *)(data_0208b288 + 0x168), data_02045c34);
+    *(u16 *)(data_0208b288 + 0x32) = 0;
 }
 
 void func_02026fc8(void) {
@@ -134,7 +201,7 @@ void func_02026fc8(void) {
 }
 
 extern u32 data_02079a24[];
-void func_02027050(u32 idx, u32 n)
+void func_02027050(u32 idx, LayerNo n)
 {
     u8 *obj = (u8 *)data_0208b288;
     u32 val = *(u32 *)(obj + 0x178) + ((u32 *)(*(u32 *)(obj + 0x194)))[idx];
@@ -150,7 +217,8 @@ extern u32 data_020799f4;
 extern u32 data_02079a20;
 extern u32 data_02079a14;
 u32 func_0202857c(int *p);
-void func_02027094(int param_1, u32 param_2) {
+extern u8 func_02028568();
+void func_02027094(int param_1, LayerNo param_2) {
     int local;
     u32 n;
     u8 *base = (u8 *)data_0208b288;
@@ -288,39 +356,33 @@ void func_020274b4(void)
 }
 
 void func_02027740(u32 a);
+extern u32 data_02079a08;
 void func_02027584(void)
 {
-  char v;
-  if ((*((s32 *) ((*((u8 **) (&data_0208b288))) + 0x34))) < 0)
-  {
-    *((s32 *) ((*((u8 **) (&data_0208b288))) + 0x34)) = 0;
-  }
-  if ((*((s32 *) ((*((u8 **) (&data_0208b288))) + 0x38))) < 0)
-  {
-    *((s32 *) ((*((u8 **) (&data_0208b288))) + 0x38)) = 0;
-  }
-  ;
-  if ((*((s32 *) ((*((u8 **) (&data_0208b288))) + 0x34))) > (((*((s32 *) ((*((u8 **) (&data_020799f8))) + 0x10))) - 0x20) * 8))
-  {
-    *((s32 *) ((*((u8 **) (&data_0208b288))) + 0x34)) = (((*((s32 *) ((*((u8 **) (&data_020799f8))) + 0x10))) & 0xFFFFFFFFu) - 0x20) * 8;
-  }
-  v = ((*((s32 *) ((*((u8 **) (&data_020799f8))) + 0x14))) - 0x18) * 8;
-  if ((*((s32 *) ((*((u8 **) (&data_0208b288))) + 0x38))) > v)
-  {
-    *((s32 *) ((*((u8 **) (&data_0208b288))) + 0x38)) = v;
-  }
-  if ((((*((u8 **) (&data_0208b288)))[0x1b] == 0) && ((*((u8 **) (&data_0208b288)))[0x15a] == 0)) && ((*((u8 **) (&data_0208b288)))[0x1a] != 3))
-  {
-    func_02027790();
-  }
-  if ((*((u8 **) (&data_0208b288)))[0x15a] >= 5)
-  {
-    return;
-  }
-  func_02027740((*((u8 **) (&data_0208b288)))[0x15a]);
-  func_0201d5b8(*((u32 *) data_02079a0c), (u16 *) data_02079a2c[0], (*((s32 *) ((((*((u8 **) (&data_0208b288)))[0x19] * 0x34) + (*((u8 **) (&data_0208b288)))) + 0x84))) << 1, (*((s32 *) ((((*((u8 **) (&data_0208b288)))[0x19] * 0x34) + (*((u8 **) (&data_0208b288)))) + 0x88))) << 1, 0x40, data_02079a04, (*((u8 **) (&data_0208b288)))[0x15a]);
-  func_0201d5b8(*((u32 *) data_02079a08), (u16 *) data_02079a2c[1], (*((s32 *) (((((*((u8 **) (&data_0208b288)))[0x19] & 0xFFFFFFFFu) * 0x34) + (*((u8 **) (&data_0208b288)))) + 0x84))) << 1, (*((s32 *) ((((*((u8 **) (&data_0208b288)))[0x19] * 0x34) + (*((u8 **) (&data_0208b288)))) + 0x88))) << 1, 0x40, data_02079a00, (*((u8 **) (&data_0208b288)))[0x15a]);
-  (*((u8 **) (&data_0208b288)))[0x15a] = (*((u8 **) (&data_0208b288)))[0x15a] + 1;
+    if (MAP_SCROLL->x < 0) {
+        MAP_SCROLL->x = 0;
+    }
+    if (MAP_SCROLL->y < 0) {
+        MAP_SCROLL->y = 0;
+    }
+    if (MAP_SCROLL->x > (MAP_SIZE->width - 0x20) * 8) {
+        MAP_SCROLL->x = ((u32)MAP_SIZE->width - 0x20) * 8;
+    }
+    if (MAP_SCROLL->y > (MAP_SIZE->height - 0x18) * 8) {
+        MAP_SCROLL->y = ((u32)MAP_SIZE->height - 0x18) * 8;
+    }
+    if (MAP_SCROLL->unk_1b == 0 && MAP_SCROLL->step == 0 && MAP_SCROLL->mode != 3) {
+        func_02027790();
+    }
+    if (MAP_SCROLL->step >= 5) {
+        return;
+    }
+    func_02027740(MAP_SCROLL->step);
+    func_0201d5b8(data_02079a0c, (u16 *)data_02079a2c[0], MAP_SCROLL->layers[MAP_SCROLL->layer].x << 1,
+                  MAP_SCROLL->layers[MAP_SCROLL->layer].y << 1, 0x40, data_02079a04, MAP_SCROLL->step);
+    func_0201d5b8(data_02079a08, (u16 *)data_02079a2c[1], MAP_SCROLL->layers[MAP_SCROLL->layer].x << 1,
+                  MAP_SCROLL->layers[MAP_SCROLL->layer].y << 1, 0x40, data_02079a00, MAP_SCROLL->step);
+    MAP_SCROLL->step++;
 }
 
 extern unsigned int data_02079a08;
@@ -338,29 +400,26 @@ extern u32 data_02079a1c;
 extern u32 data_02079a10;
 extern u32 data_02079a00;
 extern u32 func_0202857c();
-extern int func_02028568();
 void func_02027790(void)
 {
-    u32 k;
+    u8 k;
     u16 *src;
     u32 cnt;
-    u32 idx;
+    u8 speed;
+    u8 idx;
+    u16 t;
+    s32 col;
+    s32 row;
+    u8 width;
+    u8 height;
+    u8 frames;
+    u16 tile;
+    u16 pos;
     u16 *map;
     u16 *dst;
-    s32 sv3;
-    s32 iv4;
-    s32 iv5;
-    s32 iv6;
-    s32 row;
-    s32 col;
-    s32 rb;
-    u16 u1;
-    u16 u2;
 
-    k = 0;
-    do {
-        src = (u16 *)data_02079a24[k];
-        if (src != 0) {
+    for (k = 0; k < 2; k++) {
+        if ((src = (u16 *)data_02079a24[k]) != 0) {
             if (k == 0) {
                 map = (u16 *)data_02079a1c;
                 dst = (u16 *)data_02079a04;
@@ -368,45 +427,33 @@ void func_02027790(void)
                 map = (u16 *)data_02079a10;
                 dst = (u16 *)data_02079a00;
             }
-            cnt = func_0202857c(&src);
-            if (*(u8 *)(data_0208b288 + 0x14) == 0 && k == 1) {
-                cnt = 0;
-            }
-            idx = 0;
-            if (cnt != 0) {
-                do {
-                    sv3 = func_02028568(&src);
-                    iv4 = func_02028568(&src);
-                    iv5 = func_02028568(&src);
-                    iv6 = func_02028568(&src);
-                    u1 = src[0];
-                    u2 = src[((map[idx] >> 8) * 2)];
-                    if (iv5 > 0) {
-                        rb = 0;
-                        row = 0;
-                        do {
-                            col = 0;
-                            if (iv4 > 0) {
-                                do {
-                                    dst[(u16)(u1 + (u16)(col + rb))] = (u16)(u2 + (s16)(col + rb));
-                                    col++;
-                                } while (col < iv4);
-                            }
-                            row++;
-                            rb += 0x20;
-                        } while (row < iv5);
+            if (*(u16 *volatile *)&src != 0) {
+                cnt = func_0202857c(&src);
+                if (*(u8 *)(data_0208b288 + 0x14) == 0 && k == 1) {
+                    cnt = 0;
+                }
+                for (idx = 0; idx < cnt; idx++) {
+                    speed = func_02028568(&src);
+                    width = func_02028568(&src);
+                    height = func_02028568(&src);
+                    frames = func_02028568(&src);
+                    pos = src[0];
+                    tile = src[(map[idx] >> 8) * 2];
+                    for (row = 0; row < height; row++) {
+                        for (col = 0; col < width; col++) {
+                            t = col + row * 0x20;
+                            dst[pos + t] = tile + t;
+                        }
                     }
-                    map[idx] += sv3;
-                    if ((s32)(u32)map[idx] >= iv6 * 0x100) {
-                        map[idx] = (u16)(map[idx] - iv6 * 0x100);
+                    map[idx] += speed;
+                    if (map[idx] >= frames << 8) {
+                        map[idx] -= frames << 8;
                     }
-                    src = src + iv6 * 2;
-                    idx = (idx + 1) & 0xff;
-                } while (idx < cnt);
+                    src += frames * 2;
+                }
             }
         }
-        k = (k + 1) & 0xff;
-    } while (k < 2);
+    }
 }
 
 extern u32 data_0208b288;

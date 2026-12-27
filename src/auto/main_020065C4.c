@@ -29,8 +29,7 @@ void func_020065c4(unsigned int *p, int a, int b)
 }
 
 int func_020065e4(int *o, int a, int b, int c, int d, int e, int f, int g) {
-    volatile int *v = o;
-    int *sub;
+    volatile int *v = (volatile int *)o;
     o[0x1c/4] = a;
     o[0x24/4] = c;
     o[0x30/4] = b;
@@ -42,8 +41,7 @@ int func_020065e4(int *o, int a, int b, int c, int d, int e, int f, int g) {
     o[0x40/4] = g ? g : (int)func_02006c6c;
     o[0x44/4] = o[0x3c/4];
     o[0x38/4] = 0;
-    sub = o + 4;
-    *sub = *sub | 2;
+    *(int *)(u32)(u64)(u32)&o[0x10/4] |= 2;
     return 1;
 }
 

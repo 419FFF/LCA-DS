@@ -15,7 +15,7 @@ void func_0201c0c4(int param_1) {
     func_0201c914(param_1, arg);
 }
 
-u32 func_0201c810(u32, u32);
+void func_0201c810(u32, u32);
 void func_0201c128(int *param_1)
 {
     u8 *o = (u8 *)param_1;
@@ -61,9 +61,6 @@ void func_0201c128(int *param_1)
 
 void func_0201c224(int *param_1)
 {
-    int iVar2;
-    int iVar1;
-
     if (*((unsigned char *)param_1 + 0x136) == *((unsigned char *)param_1 + 0x135)) {
         param_1[0x19] = param_1[0x19] | 0x20000;
         param_1[0xd] = 0;
@@ -75,14 +72,12 @@ void func_0201c224(int *param_1)
         case 0:
             if (param_1[7] >= param_1[2]) {
                 param_1[7] = param_1[2];
-                iVar1 = param_1[6];
-                iVar2 = param_1[1];
-                if (iVar1 != iVar2) {
-                    if (param_1[0x12] <= 0 && iVar1 <= iVar2) {
-                        param_1[6] = iVar2;
+                if (param_1[6] != param_1[1]) {
+                    if (param_1[0x12] <= 0 && param_1[6] <= param_1[1]) {
+                        param_1[6] = param_1[1];
                         *((unsigned char *)param_1 + 0x136) = *((unsigned char *)param_1 + 0x135);
-                    } else if (param_1[0x12] >= 0 && iVar1 >= iVar2) {
-                        param_1[6] = iVar2;
+                    } else if (param_1[0x12] >= 0 && param_1[6] >= param_1[1]) {
+                        param_1[6] = param_1[1];
                         *((unsigned char *)param_1 + 0x136) = *((unsigned char *)param_1 + 0x135);
                     }
                 } else {
@@ -93,14 +88,12 @@ void func_0201c224(int *param_1)
         case 1:
             if (param_1[5] >= param_1[0]) {
                 param_1[5] = param_1[0];
-                iVar1 = param_1[6];
-                iVar2 = param_1[1];
-                if (iVar1 != iVar2) {
-                    if (param_1[0x12] <= 0 && iVar1 <= iVar2) {
-                        param_1[6] = iVar2;
+                if (param_1[6] != param_1[1]) {
+                    if (param_1[0x12] <= 0 && param_1[6] <= param_1[1]) {
+                        param_1[6] = param_1[1];
                         *((unsigned char *)param_1 + 0x136) = *((unsigned char *)param_1 + 0x135);
-                    } else if (param_1[0x12] >= 0 && iVar1 >= iVar2) {
-                        param_1[6] = iVar2;
+                    } else if (param_1[0x12] >= 0 && param_1[6] >= param_1[1]) {
+                        param_1[6] = param_1[1];
                         *((unsigned char *)param_1 + 0x136) = *((unsigned char *)param_1 + 0x135);
                     }
                 } else {
@@ -111,14 +104,12 @@ void func_0201c224(int *param_1)
         case 2:
             if (param_1[7] <= param_1[2]) {
                 param_1[7] = param_1[2];
-                iVar1 = param_1[6];
-                iVar2 = param_1[1];
-                if (iVar1 != iVar2) {
-                    if (param_1[0x12] <= 0 && iVar1 <= iVar2) {
-                        param_1[6] = iVar2;
+                if (param_1[6] != param_1[1]) {
+                    if (param_1[0x12] <= 0 && param_1[6] <= param_1[1]) {
+                        param_1[6] = param_1[1];
                         *((unsigned char *)param_1 + 0x136) = *((unsigned char *)param_1 + 0x135);
-                    } else if (param_1[0x12] >= 0 && iVar1 >= iVar2) {
-                        param_1[6] = iVar2;
+                    } else if (param_1[0x12] >= 0 && param_1[6] >= param_1[1]) {
+                        param_1[6] = param_1[1];
                         *((unsigned char *)param_1 + 0x136) = *((unsigned char *)param_1 + 0x135);
                     }
                 } else {
@@ -129,14 +120,12 @@ void func_0201c224(int *param_1)
         case 3:
             if (param_1[5] <= param_1[0]) {
                 param_1[5] = param_1[0];
-                iVar1 = param_1[6];
-                iVar2 = param_1[1];
-                if (iVar1 != iVar2) {
-                    if (param_1[0x12] <= 0 && iVar1 <= iVar2) {
-                        param_1[6] = iVar2;
+                if (param_1[6] != param_1[1]) {
+                    if (param_1[0x12] <= 0 && param_1[6] <= param_1[1]) {
+                        param_1[6] = param_1[1];
                         *((unsigned char *)param_1 + 0x136) = *((unsigned char *)param_1 + 0x135);
-                    } else if (param_1[0x12] >= 0 && iVar1 >= iVar2) {
-                        param_1[6] = iVar2;
+                    } else if (param_1[0x12] >= 0 && param_1[6] >= param_1[1]) {
+                        param_1[6] = param_1[1];
                         *((unsigned char *)param_1 + 0x136) = *((unsigned char *)param_1 + 0x135);
                     }
                 } else {
@@ -151,7 +140,6 @@ void func_0201c224(int *param_1)
     func_0201c914(param_1, param_1);
 }
 
-u32 func_0201c810(u32 param_1,u32 param_2);
 void func_0201c468(u8 *o) {
     int *e = (int *)(*(int *)(o + 0xc8) + o[0x135] * 0xc);
     if (o[0x136] == o[0x135]) {
@@ -216,20 +204,15 @@ void func_0201c59c(u8 *o) {
         case 0:
             if (*(int *)(o + 0x1c) >= e[2]) {
                 *(int *)(o + 0x1c) = e[2];
-                if (*(int *)(o + 0x18) == e[1]) {
-                    o[0x136] = o[0x135];
-                } else if (*(int *)(o + 0x48) < 0) {
-                    if (*(int *)(o + 0x18) < e[1]) {
+                if (*(int *)(o + 0x18) != e[1]) {
+                    if (*(int *)(o + 0x48) < 0 && *(int *)(o + 0x18) < e[1]) {
                         *(int *)(o + 0x18) = e[1];
                         o[0x136] = o[0x135];
-                    } else if (*(int *)(o + 0x48) > 0) {
-                        if (*(int *)(o + 0x18) > e[1]) {
-                            *(int *)(o + 0x18) = e[1];
-                            o[0x136] = o[0x135];
-                        }
+                    } else if (*(int *)(o + 0x48) > 0 && *(int *)(o + 0x18) > e[1]) {
+                        *(int *)(o + 0x18) = e[1];
+                        o[0x136] = o[0x135];
                     }
-                } else if (*(int *)(o + 0x18) > e[1]) {
-                    *(int *)(o + 0x18) = e[1];
+                } else {
                     o[0x136] = o[0x135];
                 }
             }
@@ -237,20 +220,15 @@ void func_0201c59c(u8 *o) {
         case 1:
             if (*(int *)(o + 0x14) >= e[0]) {
                 *(int *)(o + 0x14) = e[0];
-                if (*(int *)(o + 0x18) == e[1]) {
-                    o[0x136] = o[0x135];
-                } else if (*(int *)(o + 0x48) < 0) {
-                    if (*(int *)(o + 0x18) < e[1]) {
+                if (*(int *)(o + 0x18) != e[1]) {
+                    if (*(int *)(o + 0x48) < 0 && *(int *)(o + 0x18) < e[1]) {
                         *(int *)(o + 0x18) = e[1];
                         o[0x136] = o[0x135];
-                    } else if (*(int *)(o + 0x48) > 0) {
-                        if (*(int *)(o + 0x18) > e[1]) {
-                            *(int *)(o + 0x18) = e[1];
-                            o[0x136] = o[0x135];
-                        }
+                    } else if (*(int *)(o + 0x48) > 0 && *(int *)(o + 0x18) > e[1]) {
+                        *(int *)(o + 0x18) = e[1];
+                        o[0x136] = o[0x135];
                     }
-                } else if (*(int *)(o + 0x18) > e[1]) {
-                    *(int *)(o + 0x18) = e[1];
+                } else {
                     o[0x136] = o[0x135];
                 }
             }
@@ -258,20 +236,15 @@ void func_0201c59c(u8 *o) {
         case 2:
             if (*(int *)(o + 0x1c) <= e[2]) {
                 *(int *)(o + 0x1c) = e[2];
-                if (*(int *)(o + 0x18) == e[1]) {
-                    o[0x136] = o[0x135];
-                } else if (*(int *)(o + 0x48) < 0) {
-                    if (*(int *)(o + 0x18) < e[1]) {
+                if (*(int *)(o + 0x18) != e[1]) {
+                    if (*(int *)(o + 0x48) < 0 && *(int *)(o + 0x18) < e[1]) {
                         *(int *)(o + 0x18) = e[1];
                         o[0x136] = o[0x135];
-                    } else if (*(int *)(o + 0x48) > 0) {
-                        if (*(int *)(o + 0x18) > e[1]) {
-                            *(int *)(o + 0x18) = e[1];
-                            o[0x136] = o[0x135];
-                        }
+                    } else if (*(int *)(o + 0x48) > 0 && *(int *)(o + 0x18) > e[1]) {
+                        *(int *)(o + 0x18) = e[1];
+                        o[0x136] = o[0x135];
                     }
-                } else if (*(int *)(o + 0x18) > e[1]) {
-                    *(int *)(o + 0x18) = e[1];
+                } else {
                     o[0x136] = o[0x135];
                 }
             }
@@ -279,20 +252,15 @@ void func_0201c59c(u8 *o) {
         case 3:
             if (*(int *)(o + 0x14) <= e[0]) {
                 *(int *)(o + 0x14) = e[0];
-                if (*(int *)(o + 0x18) == e[1]) {
-                    o[0x136] = o[0x135];
-                } else if (*(int *)(o + 0x48) < 0) {
-                    if (*(int *)(o + 0x18) < e[1]) {
+                if (*(int *)(o + 0x18) != e[1]) {
+                    if (*(int *)(o + 0x48) < 0 && *(int *)(o + 0x18) < e[1]) {
                         *(int *)(o + 0x18) = e[1];
                         o[0x136] = o[0x135];
-                    } else if (*(int *)(o + 0x48) > 0) {
-                        if (*(int *)(o + 0x18) > e[1]) {
-                            *(int *)(o + 0x18) = e[1];
-                            o[0x136] = o[0x135];
-                        }
+                    } else if (*(int *)(o + 0x48) > 0 && *(int *)(o + 0x18) > e[1]) {
+                        *(int *)(o + 0x18) = e[1];
+                        o[0x136] = o[0x135];
                     }
-                } else if (*(int *)(o + 0x18) > e[1]) {
-                    *(int *)(o + 0x18) = e[1];
+                } else {
                     o[0x136] = o[0x135];
                 }
             }
@@ -302,78 +270,71 @@ void func_0201c59c(u8 *o) {
     func_0201c810((u32)o, (u32)e);
 }
 
-u32 func_0201c810(u32 param_1, u32 param_2)
+void func_0201c810(u32 param_1, u32 param_2)
 {
-  u8 *p = (u8 *) param_1;
-  s32 *q = (s32 *) param_2;
-  s32 px = *((s32 *) (p + 0x20));
-  s32 py = *((s32 *) (p + 0x28));
-  s32 qx = q[0];
-  s32 qz = q[2];
-  s32 dx = (qx - (px & 0xFFFFFFFFFFFFFFFFu)) << 8;
-  s32 dz = (qz - py) << 8;
-  s32 sum = func_02012624(px - qx);
-  s32 x;
-  int new_var;
-  s32 z;
-  s32 w;
-  sum += func_02012624(py - qz);
-  if (sum != 0)
-  {
-    x = func_020183a0(dx, sum);
-    z = func_020183a0(dz, sum);
-    if (!((*((u32 *) (p + 0x64))) & 0x20000))
-    {
-      s32 v = x * (*((s32 *) (p + 0x74)));
-      new_var = 0x34;
-      v = v + (((u32) (v >> 7)) >> 0x18);
-      *((s32 *) (p + 0x2c)) = v >> 8;
-      v = z * (*((s32 *) (p + 0x74)));
-      v = v + (((u32) (v >> 7)) >> 0x18);
-      *((s32 *) (p + new_var)) = v >> 8;
+    s32 px, qx, qz, pz;
+    s32 delta[3];
+    s32 dist;
+    s32 sum;
+    s32 x, z;
+    u8 *p = (u8 *)param_1;
+    s32 *q = (s32 *)param_2;
+    px = *(s32 *)(p + 0x20);
+    qx = q[0];
+    pz = *(s32 *)(p + 0x28);
+    qz = q[2];
+    delta[0] = (qx - px) << 8;
+    delta[2] = (qz - pz) << 8;
+    dist = func_02012624(px - qx);
+    sum = dist + func_02012624(pz - qz);
+    if (sum != 0) {
+        x = _s32_div_f(delta[0], sum);
+        z = _s32_div_f(delta[2], sum);
+        if (!(*(u32 *)(p + 0x64) & 0x20000)) {
+            *(s32 *)(p + 0x2c) = x * *(s32 *)(p + 0x74) / 256;
+            *(s32 *)(p + 0x34) = z * *(s32 *)(p + 0x74) / 256;
+        }
+        if (x == 0 && z == 0) {
+            return;
+        }
+        p[0x13e] = ((0x16000 - func_02001548(z, x)) & 0xffff) / 0x4000;
+    } else {
+        *(s32 *)(p + 0x2c) = 0;
+        *(s32 *)(p + 0x34) = 0;
     }
-    if ((x == 0) && (z == 0))
-    {
-      return;
-    }
-    w = func_02001548(z, x);
-    w = (0x16000 - w) & 0xffff;
-    w = w + (((u32) (w >> 0xd)) >> 0x12);
-    p[0x13e] = w >> 0xe;
-  }
-  else
-  {
-    *((s32 *) (p + 0x2c)) = 0;
-    *((s32 *) (p + 0x34)) = 0;
-  }
 }
 
 int func_02012624(int);
-int func_020183a0(int, int);
+int _s32_div_f(int, int);
 int func_02001548(int, int);
 void func_0201c914(int param_1, int param_2) {
     int *p = (int *)param_1;
     int *q = (int *)param_2;
-    int x0 = p[8];
-    int x1 = q[0];
-    int dx = (x1 - x0) << 8;
-    int y0 = p[9];
-    int y1 = q[1];
-    int dy = (y1 - y0) << 8;
-    int z0 = p[10];
-    int z1 = q[2];
-    int dz = (z1 - z0) << 8;
-    int a = func_02012624(z0 - z1);
+    int dx, dy, dz;
+    int z1, z0;
+    int y1, y0;
+    int x1, x0;
+    int a;
     int total;
     int bx;
     int vx, vy, vz;
     int v;
     int s;
+    x0 = p[8];
+    x1 = q[0];
+    dx = (x1 - x0) << 8;
+    y0 = p[9];
+    y1 = q[1];
+    dy = (y1 - y0) << 8;
+    z0 = p[10];
+    z1 = q[2];
+    dz = (z1 - z0) << 8;
+    a = func_02012624(z0 - z1);
     total = a + (func_02012624(x0 - x1) + func_02012624(y0 - y1));
     if (total != 0) {
-        vx = func_020183a0(dx, total);
-        vy = func_020183a0(dy, total);
-        vz = func_020183a0(dz, total);
+        vx = _s32_div_f(dx, total);
+        vy = _s32_div_f(dy, total);
+        vz = _s32_div_f(dz, total);
         if (!(p[25] & 0x20000)) {
             int t;
             t = vx * p[29];
@@ -420,8 +381,8 @@ void func_0201ca68(int param_1, int param_2)
     py = *(s32 *)(p + 0x28);
     sum = func_02012624(px - ox);
     sum += func_02012624(py - oy);
-    x = func_020183a0((oy - py) << 8, sum);
-    y = func_020183a0((ox - px) << 8, sum);
+    x = _s32_div_f((oy - py) << 8, sum);
+    y = _s32_div_f((ox - px) << 8, sum);
     w = func_02001548(x, y);
     w = (0x16000 - w) & 0xffff;
     w = w + ((u32)(w >> 0xd) >> 0x12);
@@ -430,17 +391,19 @@ void func_0201ca68(int param_1, int param_2)
 
 void func_0201caf8(u8 *param_1) {
     u8 *other;
-    s32 d;
-    s32 e;
+    s32 dx;
+    s32 dy;
+    s32 dz;
 
     other = *(u8 **)(param_1 + 0xa8);
     if (other == 0) return;
 
-    d = *(s32 *)(other + 0x24) - *(s32 *)(param_1 + 0x24);
-    e = (*(s32 *)(other + 0x20) - *(s32 *)(param_1 + 0x20)) >> 5;
-    *(s32 *)(param_1 + 0x14) += e;
-    *(s32 *)(param_1 + 0x18) += d >> 5;
-    *(s32 *)(param_1 + 0x1c) += (*(s32 *)(other + 0x28) - *(s32 *)(param_1 + 0x28)) >> 5;
+    dx = *(s32 *)(other + 0x20) - *(s32 *)(param_1 + 0x20);
+    dy = *(s32 *)(other + 0x24) - *(s32 *)(param_1 + 0x24);
+    dz = *(s32 *)(other + 0x28) - *(s32 *)(param_1 + 0x28);
+    *(s32 *)(param_1 + 0x14) += dx >> 5;
+    *(s32 *)(param_1 + 0x18) += dy >> 5;
+    *(s32 *)(param_1 + 0x1c) += dz >> 5;
     if (*(u32 *)(param_1 + 0x64) & 0x80000000) {
         *(s8 *)(param_1 + 0x13e) = *(s8 *)(*(u8 **)(param_1 + 0xa8) + 0x13e);
     }
@@ -493,8 +456,8 @@ void func_0201bf84(u8 *p)
     oy = *(s32 *)(o + 0x28);
     sum = func_02012624(ox - px);
     sum += func_02012624(oy - py);
-    x = func_020183a0((px - ox) << 8, sum);
-    y = func_020183a0((py - oy) << 8, sum);
+    x = _s32_div_f((px - ox) << 8, sum);
+    y = _s32_div_f((py - oy) << 8, sum);
     v = x * *(s32 *)(p + 0x74);
     v = v + ((u32)(v >> 7) >> 0x18);
     *(s32 *)(p + 0x2c) = v >> 8;

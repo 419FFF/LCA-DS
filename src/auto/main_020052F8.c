@@ -71,10 +71,10 @@ static inline void IncrementByte(unsigned char *p)
     ++*p;
 }
 
-#pragma optimize_for_size on
+#pragma opt_propagation off
 void func_020052f8(int index)
 {
     unsigned char *p = (unsigned char *)&data_02076fc0[index];
-    *(p += 8) += 1;
+    p -= -8;
+    *p += 1;
 }
-#pragma optimize_for_size reset

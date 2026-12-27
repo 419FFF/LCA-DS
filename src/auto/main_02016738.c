@@ -14,7 +14,7 @@ u64 func_02016738(u32 x) {
     return ((u64)hi << 32) | lo;
 }
 
-unsigned int func_02016778(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4)
+unsigned int _dmul(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4)
 {
     unsigned int uVar15;
     uVar15 = (param_2 ^ param_4) & 0x80000000;

@@ -43,8 +43,6 @@ void func_0201f3ac(unsigned char *param_1)
         }
         func_0201c914(*(u8 **)&data_02078e18, (*(u8 **)&data_02078e18)[0x135] * 0xc + *(s32 *)((*(u8 **)&data_02078e18) + 0xc8));
         func_02019a14(*(u8 **)&data_02078e18, func_0201c59c);
-        *(u32 *)((*(u8 **)&data_02078e18) + 0x64) &= ~0xe0000;
-        return;
     } else {
         if ((*(u8 **)&data_02078e18)[0x134] == 1) {
             (*(u8 **)&data_02078e18)[0x136] = 0;
@@ -62,9 +60,6 @@ void func_0201f3ac(unsigned char *param_1)
         }
         func_0201c810(*(u8 **)&data_02078e18, (*(u8 **)&data_02078e18)[0x135] * 0xc + *(s32 *)((*(u8 **)&data_02078e18) + 0xc8));
         func_02019a14(*(u8 **)&data_02078e18, func_0201c468);
-        *(u32 *)((*(u8 **)&data_02078e18) + 0x64) &= ~0xe0000;
-        return;
     }
+    *(u32 *)((*(u8 **)&data_02078e18) + 0x64) &= ~0xe0000;
 }
-
-void func_0201f588(void){}

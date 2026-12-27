@@ -32,7 +32,11 @@ extern int func_02030194(int);
 extern void func_02024f80(int, int, int, int);
 extern void func_02001204(int, int, int, int);
 extern void func_02001450(int, int, int);
-extern void func_02012a1c(int, int, int, int);
+extern void func_02012a1c(void *, void *, ...);
+typedef struct Vec3S { s32 x, y, z; } Vec3S;
+#define gCursor data_02078e08
+#define gActors ((u8 **)&data_0208b294)
+#define gActorCount (*(s16 *)data_02075130)
 void func_0201afcc(void)
 {
     int iVar2;
@@ -133,116 +137,158 @@ void func_0201b38c(int param_1) {
 
 void func_0201b3e4(void)
 {
-    u16 i;
-    s32 n;
     u8 *found = 0;
-    u8 *p;
-    u8 *obj;
-    u16 j;
+    u16 i;
+    u16 rows;
 
-    n = *(s16 *)data_02075130;
-    for (i = 0; i < n; i++) {
-        obj = ((u8 **)&data_0208b294)[i];
-        if (*(u32 *)(obj + 0x64) & 0x100) {
-            found = obj;
+    for (i = 0; i < gActorCount; i++) {
+        if (*(u32 *)(gActors[i] + 0x64) & 0x100) {
+            found = gActors[i];
             break;
         }
     }
     if (found == 0) {
-        p = data_02078e08;
-        *(u32 *)(p + 0xa8) = 0;
-        p[0x125] = 8;
-        if (*(u32 *)(p + 0x9c) == 0) {
-            *(u16 *)(p + 0x10c) = 0x2a;
+        Vec3S pos;
+
+        *(u32 *)(gCursor + 0xa8) = 0;
+        gCursor[0x125] = 8;
+        if (*(u32 *)(gCursor + 0x9c) == 0) {
+            *(u16 *)(gCursor + 0x10c) = 0x2a;
         }
-        n = *(s16 *)data_02075130;
-        for (j = 0; j < n; j++) {
-            obj = ((u8 **)&data_0208b294)[j];
-            if (*(u32 *)(obj + 0x90) == (u32)p) {
-                *(u32 *)(obj + 0x64) |= 0x100;
-                if (*(u16 *)(obj + 0x10a) == 0) {
-                    break;
+        for (i = 0; i < gActorCount; i++) {
+            if (*(u8 **)(gActors[i] + 0x90) == gCursor) {
+                *(u32 *)(gActors[i] + 0x64) |= 0x100;
+                if (*(u16 *)(gActors[i] + 0x10a) != 0) {
+                    gActors[i][0x130] = 0;
+                    *(u16 *)(gActors[i] + 0x10a) = gActors[i][0x130];
+                    *(u32 *)data_0208b290 = *(u16 *)(gActors[i] + 0x10a);
                 }
-                obj[0x130] = 0;
-                *(u16 *)(obj + 0x10a) = obj[0x130];
-                *(u32 *)data_0208b290 = *(u16 *)(obj + 0x10a);
+                break;
             }
         }
+        pos = *(Vec3S *)gCursor;
+        pos.y -= 0x700;
+        *(Vec3S *)(gCursor + 0x20) = *(Vec3S *)(gCursor + 0x14) = pos;
     } else {
-        p = data_02078e08;
-        *(u32 *)(p + 0xa8) = (u32)found;
-        p[0x125] = 0;
-        if (*(u32 *)(p + 0x9c)) {
-            func_0201ab78();
+        Vec3S pos;
+
+        *(u8 **)(gCursor + 0xa8) = found;
+        gCursor[0x125] = 0;
+        if (*(u32 *)(gCursor + 0x9c) != 0) {
+            ((void (*)(u32))func_0201ab78)(*(u32 *)(gCursor + 0x9c));
+            *(u16 *)(gCursor + 0x10c) = 0;
+            *(u32 *)(gCursor + 0x9c) = 0;
         }
-        *(u16 *)(p + 0x10c) = 0;
-        *(u32 *)(p + 0x9c) = 0;
+        pos = *(Vec3S *)(found + 0x20);
+        pos.x += 512.0;
+        pos.z += -512.0;
+        pos.y -= func_02030194(found[0x13d]) + 0xa00;
+        *(Vec3S *)(gCursor + 0x20) = *(Vec3S *)(gCursor + 0x14) = pos;
+        if (*(u32 *)(found + 0x68) & 0x400) {
+            *(u32 *)(gCursor + 0x68) |= 0x400;
+        } else {
+            *(u32 *)(gCursor + 0x68) &= ~0x400;
+        }
+        for (i = 0; i < gActorCount; i++) {
+            if (*(u8 **)(gActors[i] + 0x90) != 0
+                && (*(u32 *)(*(u8 **)(gActors[i] + 0x90) + 0x64) & 0x100)
+                && data_0208ad18 == 0) {
+                *(u32 *)(*(u8 **)(gActors[i] + 0x90) + 0x64) &= ~0x100;
+                *(u32 *)(gActors[i] + 0x64) |= 0x100;
+                data_0208ad18 = 0x1e;
+                ((void (*)(int, int, int))func_02001204)(3, 0x3f, 0);
+                *(u32 *)(*(u8 **)(gActors[i] + 0x90) + 0x90) = 0;
+            }
+            if ((*(u32 *)(gActors[i] + 0x64) & 0x100) && *(u16 *)(gActors[i] + 0x10a) != 0) {
+                gActors[i][0x130] = 0;
+                *(u16 *)(gActors[i] + 0x10a) = gActors[i][0x130];
+                *(u32 *)data_0208b290 = *(u16 *)(gActors[i] + 0x10a);
+            }
+        }
+    }
+    rows = gActorCount + 2;
+    func_02024f80(6, 0xc, (u8)rows, data_02073100);
+    for (i = 0; i < gActorCount; i++) {
+        if (*(u32 *)(gActors[i] + 0x64) & 0x100) {
+            *(u16 *)(data_0208b288 + i * 2 + 0xe8) += 1;
+        } else if (*(u16 *)(data_0208b288 + i * 2 + 0xe8) != 0) {
+            if (!(data_0208b280 & 1)) {
+                *(u16 *)(data_0208b288 + i * 2 + 0xe8) -= 1;
+            }
+        }
+        func_02012a1c(data_0208b954, data_020477a4, i + 1,
+                      *(u16 *)(data_0208b288 + i * 2 + 0xe8) / 3600 % 60,
+                      *(u16 *)(data_0208b288 + i * 2 + 0xe8) / 60 % 60);
+        func_02001450((int)data_0208b954, (s16)(i + 7), 1);
+    }
+    if (data_0208ad18 != 0) {
+        data_0208ad18--;
     }
 }
 
 void func_0201980c(int, int, int);
 void func_0201b8ec(int param_1)
 {
-  unsigned int new_var;
-  if ((*((u32 *) (param_1 + 0x64))) & 0x2000000)
-  {
-    switch (*((u8 *) (param_1 + 0x13d)))
-    {
-      case 0:
-        func_0201980c(param_1, 4, 0);
-        break;
+    typedef struct {
+        u8 pad0[0x14];
+        s32 pos[3];
+        u8 pad20[0x24];
+        s32 vel[3];
+        u8 pad50[0x14];
+        u32 flags;
+        u8 pad68[8];
+        u32 unk_70;
+        u8 pad74[0x64];
+        u32 unk_d8;
+        u8 paddc[0x3c];
+        s16 timer;
+        u8 pad11a[0xb];
+        u8 unk_125;
+        s8 unk_126;
+        u8 pad127[8];
+        u8 unk_12f;
+        u8 pad130[0xd];
+        u8 unk_13d;
+    } Obj;
+    Obj *obj = (Obj *)param_1;
 
-      case 1:
-        func_0201980c(param_1, 0x17, 0);
-        break;
-
-      case 2:
-        func_0201980c(param_1, 0x52, 0);
-        break;
-
-      case 3:
-        func_0201980c(param_1, 0x1b9, 0);
-        break;
-
-      case 4:
-        func_0201980c(param_1, 0x1ba, 0);
-        break;
-
-      default:
-        break;
-
+    if (obj->flags & 0x2000000) {
+        switch (obj->unk_13d) {
+        case 0:
+            func_0201980c(param_1, 4, 0);
+            break;
+        case 1:
+            func_0201980c(param_1, 0x17, 0);
+            break;
+        case 2:
+            func_0201980c(param_1, 0x52, 0);
+            break;
+        case 3:
+            func_0201980c(param_1, 0x1b9, 0);
+            break;
+        case 4:
+            func_0201980c(param_1, 0x1ba, 0);
+            break;
+        }
+        if (obj->timer <= 0) {
+            if (obj->flags & 0x200) {
+                obj->flags &= ~0x200;
+                obj->timer = 1;
+            } else {
+                obj->unk_125 = 0;
+            }
+        }
     }
-
-    if ((*((s16 *) (param_1 + 0x118))) <= 0)
-    {
-      u32 flags = *((u32 *) (param_1 + 0x64));
-      if ((flags & 0x200) != 0)
-      {
-        flags &= ~0x200;
-        *((u32 *) (param_1 + 0x64)) = flags;
-        flags = param_1;
-        *((u16 *) (flags + 0x118)) = 1;
-      }
-      else
-      {
-        *((u8 *) (param_1 + 0x125)) = 0;
-      }
+    if (obj->unk_12f != 0 && obj->unk_126 <= 0) {
+        obj->unk_d8 = obj->unk_70;
     }
-  }
-  if (((*((u8 *) (param_1 + 0x12f))) != 0) && ((*((s8 *) (param_1 + 0x126))) <= 0))
-  {
-    *((u32 *) (param_1 + 0xd8)) = *((u32 *) (param_1 + 0x70));
-  }
-  *((u32 *) (param_1 + 0x14)) += *((u32 *) (param_1 + 0x44));
-  new_var = param_1;
-  *((u32 *) (new_var + 0x18)) += *((u32 *) (new_var + 0x48));
-  *((u32 *) (param_1 + 0x1c)) += *((u32 *) (new_var + 0x4c));
-  if (((*((u32 *) (new_var + 0x64))) & 0x10000) == 0)
-  {
-    return;
-  }
-  func_02015da0(func_02016738(*((int *) (param_1 + 0x48))), 51.2);
-  *((u32 *) (new_var + 0x48)) = func_0201633c();
+    obj->pos[0] += obj->vel[0];
+    obj->pos[1] += obj->vel[1];
+    obj->pos[2] += obj->vel[2];
+    if (obj->flags & 0x10000) {
+        func_02015da0(func_02016738(obj->vel[1]), 51.2);
+        obj->vel[1] = func_0201633c();
+    }
 }
 
 void func_0201ba34(int param_1) {
@@ -327,52 +373,55 @@ void func_0201bcf4(int param_1) {
 
 void func_0201bd18(int param_1)
 {
-  s16 *new_var;
-  int new_var2;
-  if (((*((u32 *) (data_0208b288 + 8))) & 0x400) != 0)
-  {
-    u8 *p;
-    *((s16 *) (((u8 *) (param_1 + 0x100)) + 0x12)) = ((data_02046678[(*((s16 *) (((u8 *) (param_1 + 0x100)) + 0xe))) & 0xff] << 7) >> 8) + 0x100;
-    new_var2 = 0x16;
-    if (1)
-    {
-      *((s16 *) (((u8 *) (param_1 + 0x100)) + 0xe)) += (*((s16 *) (((u8 *) (param_1 + 0x100)) + new_var2))) / 2;
-      *((s16 *) (((u8 *) (param_1 + 0x100)) + 0xe)) &= 0xff;
+    typedef struct {
+        u8 pad0[0x10e];
+        s16 angle;
+        u8 pad110[2];
+        s16 scale;
+        u8 pad114[2];
+        s16 speed;
+    } Wobble;
+    Wobble *obj = (Wobble *)param_1;
+
+    if ((*(u32 *)(data_0208b288 + 8) & 0x400) != 0) {
+        obj->scale = ((data_02046678[obj->angle & 0xff] << 7) >> 8) + 0x100;
+        obj->angle += obj->speed / 2;
+        obj->angle &= 0xff;
+    } else {
+        obj->scale = ((data_02046678[obj->angle & 0xff] * 0x28) >> 8) + 0xe7;
+        obj->angle += obj->speed;
+        obj->angle &= 0xff;
     }
-  }
-  else
-  {
-    u8 *p = (u8 *) (param_1 + 0x100);
-    *((s16 *) (((u8 *) (param_1 + 0x100)) + 0x12)) = ((data_02046678[(*(new_var = (s16 *) (p + 0xe))) & 0xff] * 0x28) >> 8) + 0xe7;
-    *((s16 *) (((u8 *) (param_1 + 0x100)) + 0xe)) += *((s16 *) (((u8 *) (param_1 + 0x100)) + new_var2));
-    *((s16 *) (((u8 *) (param_1 + 0x100)) + 0xe)) &= 0xff;
-  }
 }
 
 void func_0201bdcc(int param_1)
 {
-  int v = *((int *) (param_1 + 0x70));
-  int new_var;
-  int new_var2;
-  int a = (((v & 0xff0000) >> 16) * 6) >> 8;
-  int b = (((v & 0xff00) >> 8) * 6) >> 8;
-  int c = a + 0x200;
-  a = 0;
-  *((int *) (param_1 + 0x14)) = (*((int *) param_1)) + ((c * data_02046878[(*((short *) (param_1 + 0x10e))) & 0xff]) >> 8);
-  *((int *) (param_1 + 0x18)) = (*((int *) (param_1 + 4))) - ((c * data_02046678[(*((short *) (param_1 + 0x10e))) & 0xff]) >> 8);
-  new_var2 = v & 0xff;
-  do
-  {
-    do
-    {
-      new_var = b + 0x200;
-      *((int *) (param_1 + 0x1c)) = (*((int *) (param_1 + 8))) + ((new_var * data_02046678[(*((short *) (param_1 + 0x10e))) & 0xff]) >> 8);
-    }
-    while (a);
-    *((short *) (param_1 + 0x10e)) += new_var2;
-  }
-  while (a);
-  *((short *) (param_1 + 0x10e)) &= 0xff;
+    typedef struct {
+        s32 baseX;
+        s32 baseY;
+        s32 baseZ;
+        u8 padc[8];
+        s32 x;
+        s32 y;
+        s32 z;
+        u8 pad20[0x50];
+        s32 params;
+        u8 pad74[0x9a];
+        s16 angle;
+    } Orbit;
+    Orbit *obj = (Orbit *)param_1;
+    s32 params = obj->params;
+    s32 radius = (params & 0xff0000) >> 16;
+    s32 depth = (params & 0xff00) >> 8;
+    s32 speed = params & 0xff;
+
+    radius = ((radius * 6) >> 8) + 0x200;
+    depth = ((depth * 6) >> 8) + 0x200;
+    obj->x = obj->baseX + ((radius * data_02046878[obj->angle & 0xff]) >> 8);
+    obj->y = obj->baseY - ((radius * data_02046678[obj->angle & 0xff]) >> 8);
+    obj->z = obj->baseZ + ((depth * data_02046678[obj->angle & 0xff]) >> 8);
+    obj->angle += speed;
+    obj->angle &= 0xff;
 }
 
 void func_0201be98(u8 *p)

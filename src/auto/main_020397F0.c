@@ -22,7 +22,7 @@ typedef struct {
     u8 pad0[8]; u32 arg; u32 dst0; u32 dst1; u32 size; u32 chunk;
     u8 pad1[0x10]; u32 count; void (*fn)(u32, u32, u32, u32, u32); u32 arg2;
 } Func39140Obj;
-s32 func_020183a0(u32, u32);
+s32 _s32_div_f(u32, u32);
 static inline void Func39140Inc(u32 *p) { *p += 1; }
 
 extern u8 data_02090ea0[];

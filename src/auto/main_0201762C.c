@@ -56,7 +56,7 @@ u32 func_0201762c(volatile short a, u32 b)
   return 2;
 }
 
-s64 func_020183a0(volatile unsigned char param_1, u32 param_2)
+s64 _s32_div_f(volatile unsigned char param_1, u32 param_2)
 {
   s64 a = (param_1 & 0x80000000) ? ((((s64) param_1) << 1) | 1) : (param_1);
   s64 b = (param_2 & 0x80000000) ? ((((s64) param_2) << 1) | 1) : (param_2);

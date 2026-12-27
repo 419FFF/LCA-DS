@@ -1,154 +1,294 @@
 /* 4 functions from 0x02013350 to 0x02014174 (main), found by ds-decomp. */
 #include "common.h"
 
+/* A parsed printf conversion specification. */
+typedef struct {
+    u8 justification; /* 0 left, 1 right, 2 zero fill */
+    u8 sign;          /* 0 only minus, 1 plus, 2 space */
+    u8 hasPrecision;
+    u8 alternate;     /* '#' */
+    u8 argSize;
+    u8 conversion;
+    int width;
+    int precision;
+} PrintFormat;
+
+typedef struct {
+    u8 style;
+    s16 digits;
+} DecimalForm;
+
+typedef struct {
+    u8 sign;
+    u8 pad;
+    s16 exp;
+    struct {
+        u8 length;
+        u8 text[36];
+        u8 pad;
+    } sig;
+} DecimalText;
+
+extern char data_02047698[], data_020476a0[], data_020476a8[], data_020476ac[];
+extern char data_020476b0[], data_020476b8[], data_020476c0[], data_020476c4[];
+extern u16 data_0204013c[]; /* character classes; 0x200 is upper case */
+extern int func_02017c80(double a, double b); /* a < b */
+extern void func_020151c4(DecimalForm *form, double x, DecimalText *d);
+extern char *func_02014ce0(char *dst, const char *src);
+extern void func_020139a8(u8 *num, s32 n);
+
+static inline int isUpper(int c) {
+    if (c < 0 || c >= 0x80) {
+        return 0;
+    }
+    return data_0204013c[c] & 0x200;
+}
+
 extern double sub_0801A398(double);
 extern int sub_0801A12C(double, double);
 extern int sub_0801A0E0(double, double);
 extern char *sub_0801C378(void *, double, int, int, int *, char **, char **);
-char *func_02013350(void *data, double value, int ndigits, int flags, char *sign, int *decpt, int ch, int *length)
+char *func_02013350(double num, char *buff, PrintFormat format)
 {
-  char *s;
-  unsigned long long new_var5;
-  unsigned int new_var4;
-  int new_var3;
-  char *rve;
-  char *bp;
-  char **new_var8;
-  int new_var;
-  int mode;
-  int *new_var10;
-  int new_var2;
-  char *p;
-  int new_var9;
-  volatile char new_var6;
-  int *new_var7;
-  new_var10 = length;
-  new_var3 = ch == 'e';
-  new_var6 = 31;
-  new_var = flags & 1;
-  new_var4 = ch != 'G';
-  if (ch == 'f')
-  {
-    mode = 3;
-    do
-    {
-    }
-    while (0);
-  }
-  else
-  {
-    if (new_var5 = new_var3 || (ch == 'E'))
-    {
-      ndigits++;
-    }
-    mode = 2;
-  }
-  if (((u32) (((u32 *) (&value))[0] << new_var6)) >> new_var6)
-  {
-    value = sub_0801A398(value);
-    *sign = '-';
-  }
-  else
-  {
-    *sign = 0;
-  }
-  new_var8 = &p;
-  new_var5 = ch != 'g';
-  new_var2 = (new_var5 && new_var4) || ((double) new_var);
-  s = sub_0801C378(data, value, mode, ndigits, decpt, new_var8, &rve);
-  if (new_var2)
-  {
-    bp = s + ndigits;
-    new_var9 = sub_0801A0E0(value, 0.0) == 0;
-    if (ch == 'f')
-    {
-      *new_var10 = rve - s;
-      if (((*s) == '0') && sub_0801A12C(value, 0.0))
-      {
-        *decpt = (-(ndigits & 0xFFFFFFFFFFFFFFFF)) + ((0, 1));
-      }
-      bp += *(new_var7 = decpt);
-    }
-    if (new_var9)
-    {
-      rve = bp;
-    }
-    while (rve < bp)
-    {
-      *(rve++) = '0';
+    DecimalText dec;
+    DecimalForm form;
+    char *p;
+    u8 *q;
+    int n;
+    int digits;
+    int sign;
+    int intDigits;
+    int fracDigits;
+    u8 conversion = format.conversion;
+    int precision = format.precision;
+    u8 alternate = format.alternate;
+    u8 signOption = format.sign;
+
+    form.style = 0;
+    form.digits = 32;
+    func_020151c4(&form, num, &dec);
+
+    q = dec.sig.text + dec.sig.length;
+    while (dec.sig.length > 1 && *--q == '0') {
+        dec.sig.length--;
+        dec.exp++;
     }
 
-  }
-  return s;
+    switch (dec.sig.text[0]) {
+    case '0':
+        dec.exp = 0;
+        break;
+    case 'I':
+        if (func_02017c80(num, 0.0)) {
+            p = buff - 5;
+            if (isUpper(conversion)) {
+                func_02014ce0(p, data_02047698);
+            } else {
+                func_02014ce0(p, data_020476a0);
+            }
+        } else {
+            p = buff - 4;
+            if (isUpper(conversion)) {
+                func_02014ce0(p, data_020476a8);
+            } else {
+                func_02014ce0(p, data_020476ac);
+            }
+        }
+        return p;
+    case 'N':
+        if (dec.sign) {
+            p = buff - 5;
+            if (isUpper(conversion)) {
+                func_02014ce0(p, data_020476b0);
+            } else {
+                func_02014ce0(p, data_020476b8);
+            }
+        } else {
+            p = buff - 4;
+            if (isUpper(conversion)) {
+                func_02014ce0(p, data_020476c0);
+            } else {
+                func_02014ce0(p, data_020476c4);
+            }
+        }
+        return p;
+    }
+
+    dec.exp += dec.sig.length - 1;
+    p = buff;
+    *--p = 0;
+
+    switch (conversion) {
+    case 'g':
+    case 'G':
+        if (dec.sig.length > precision) {
+            func_020139a8((u8 *)&dec, precision);
+        }
+        if (dec.exp < -4 || dec.exp >= precision) {
+            if (alternate) {
+                precision--;
+            } else {
+                precision = dec.sig.length - 1;
+            }
+            if (conversion == 'g') {
+                conversion = 'e';
+            } else {
+                conversion = 'E';
+            }
+            goto exponential;
+        }
+        if (alternate) {
+            precision -= dec.exp + 1;
+        } else if ((precision = dec.sig.length - (dec.exp + 1)) < 0) {
+            precision = 0;
+        }
+        goto fixed;
+
+    case 'e':
+    case 'E':
+    exponential:
+        if (dec.sig.length > precision + 1) {
+            func_020139a8((u8 *)&dec, precision + 1);
+        }
+        n = dec.exp;
+        sign = '+';
+        if (n < 0) {
+            n = -n;
+            sign = '-';
+        }
+        for (digits = 0; n || digits < 2; digits++) {
+            *--p = n % 10 + '0';
+            n /= 10;
+        }
+        *--p = sign;
+        *--p = conversion;
+        if (buff - p + precision > 509) {
+            return 0;
+        }
+        if (dec.sig.length < precision + 1) {
+            for (n = precision + 1 - dec.sig.length + 1; --n;) {
+                *--p = '0';
+            }
+        }
+        for (n = dec.sig.length, q = dec.sig.text + dec.sig.length; --n;) {
+            *--p = *--q;
+        }
+        if (precision || alternate) {
+            *--p = '.';
+        }
+        *--p = dec.sig.text[0];
+        if (dec.sign) {
+            *--p = '-';
+        } else if (signOption == 1) {
+            *--p = '+';
+        } else if (signOption == 2) {
+            *--p = ' ';
+        }
+        break;
+
+    case 'f':
+    case 'F':
+    fixed:
+        if ((fracDigits = dec.sig.length - dec.exp - 1) < 0) {
+            fracDigits = 0;
+        }
+        if (fracDigits > precision) {
+            func_020139a8((u8 *)&dec, dec.sig.length - (fracDigits - precision));
+            if ((fracDigits = dec.sig.length - dec.exp - 1) < 0) {
+                fracDigits = 0;
+            }
+        }
+        if ((intDigits = dec.exp + 1) < 0) {
+            intDigits = 0;
+        }
+        if (intDigits + fracDigits > 509) {
+            return 0;
+        }
+        q = dec.sig.text + dec.sig.length;
+        for (n = 0; n < precision - fracDigits; n++) {
+            *--p = '0';
+        }
+        for (n = 0; n < fracDigits && n < dec.sig.length; n++) {
+            *--p = *--q;
+        }
+        for (; n < fracDigits; n++) {
+            *--p = '0';
+        }
+        if (precision || alternate) {
+            *--p = '.';
+        }
+        if (intDigits) {
+            for (n = 0; n < intDigits - dec.sig.length; n++) {
+                *--p = '0';
+            }
+            for (; n < intDigits; n++) {
+                *--p = *--q;
+            }
+        } else {
+            *--p = '0';
+        }
+        if (dec.sign) {
+            *--p = '-';
+        } else if (signOption == 1) {
+            *--p = '+';
+        } else if (signOption == 2) {
+            *--p = ' ';
+        }
+        break;
+    }
+    return p;
 }
 
 void func_020139a8(u8 *num, s32 n)
 {
-  u8 *d = num + 5;
+  u8 *d;
   u8 *q;
   u8 *r;
-  s32 len;
-  u32 carry;
-  u32 c;
+  int carry;
+  u8 c;
   if (n < 0)
   {
     zero:
     *((s16 *) (num + 2)) = 0;
-
     num[4] = 1;
     num[5] = '0';
     return;
   }
-  len = num[4];
-  if (n >= len)
+  if (n >= num[4])
   {
     return;
   }
-  q = (d + n) + 1;
-  c = (u8) ((*(--q)) - '0');
-  len = '0';
+  d = num + 5;
+  q = d + n + 1;
+  c = *--q - '0';
   if (c == 5)
   {
-    r = (d + len) - 1;
-    while ((r > q) && ((*r) == '0'))
-    {
-      r--;
-    }
-
-    if (r == q)
-    {
-      carry = q[-1] & 1;
-    }
-    else
-    {
-      carry = 1;
-    }
+    r = d + num[4];
+    while (--r > q && *r == '0')
+      ;
+    carry = (r == q) ? (q[-1] & 1) : 1;
   }
   else
   {
-    carry = c >= (5 + 1);
+    carry = c > 5;
   }
-  if (n != 0)
+  while (n != 0)
   {
-    do
+    c = *--q - '0' + carry;
+    carry = c > 9;
+    if (carry || c == 0)
     {
-      c = (u8) (((*(--q)) - '0') + carry);
-      carry = c > 9;
-      if (carry || (c == 0))
-      {
-        n--;
-      }
-      else
-      {
-        *q = c + len;
-        break;
-      }
+      n--;
     }
-    while (n != 0);
+    else
+    {
+      *q = c + '0';
+      break;
+    }
   }
   if (carry)
   {
-    *((s16 *) (num + 2)) = (*((s16 *) (num + 2))) + 1;
+    *((s16 *) (num + 2)) += 1;
     num[4] = 1;
     num[5] = '1';
     return;
@@ -158,68 +298,5 @@ void func_020139a8(u8 *num, s32 n)
     goto zero;
   }
   num[4] = n;
-}
-
-extern char *func_02013ad8(unsigned int a, unsigned int b, int c, unsigned int d, unsigned int e, unsigned int f, int g);
-char *func_02013ad8(unsigned int param_1, unsigned int param_2, int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, int param_7)
-{
-    if (param_7 > 0) {
-        return 0;
-    }
-    return (char *)param_3;
-}
-
-extern u64 func_02018198(u32 a, u32 b, u32 c, u32 d);
-extern int func_020181a4(u32 a, u32 b, u32 c, u32 d);
-char *func_02013e8c(u32 lo, u32 hi, char *buf, u32 flags, int width, int prec, int conv)
-{
-    char *p = buf;
-    int neg = 0;
-    int base = 10;
-    int digits = 0;
-    u64 v = ((u64)hi << 32) | lo;
-    char c;
-    *--p = '\0';
-    if (lo == 0 && hi == 0 && width == 0 && conv != 0x6f) {
-        return p;
-    }
-    switch (conv) {
-    case 0x64:
-    case 0x69:
-        base = 10;
-        if ((s32)hi < 0) {
-            neg = 1;
-            v = -(s64)v;
-        }
-        break;
-    case 0x6f:
-        base = 8;
-        break;
-    case 0x75:
-        base = 10;
-        break;
-    case 0x78:
-    case 0x58:
-        base = 16;
-        break;
-    }
-    do {
-        int d = func_020181a4((u32)v, (u32)(v >> 32), base, 0);
-        char ch = (char)d;
-        if (d < 10) {
-            ch = ch + '0';
-        } else if (conv == 0x78) {
-            ch = ch + 'W';
-        } else {
-            ch = ch + '7';
-        }
-        *--p = ch;
-        v = func_02018198((u32)v, (u32)(v >> 32), base, 0);
-        digits++;
-    } while (v != 0);
-    if (neg) {
-        *--p = '-';
-    }
-    return p;
 }
 

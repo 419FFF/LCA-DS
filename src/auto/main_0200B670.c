@@ -4,6 +4,28 @@
 int func_0200b314(int a, int b, int c, int d, u16 e, u16 f, u16 g);
 extern void func_0200bc30(void);
 
+typedef struct {
+    u16 aidBitmap;
+    u16 receivedBitmap;
+    u16 data[254];
+} DataSet; /* 0x200 */
+
+typedef struct {
+    /* 0x000 */ DataSet sets[4];
+    /* 0x800 */ u16 seqNum[4];
+    /* 0x808 */ u16 writeIndex;
+    /* 0x80a */ u16 sendIndex;
+    /* 0x80c */ u16 readIndex;
+    /* 0x80e */ u16 aidBitmap;
+    /* 0x810 */ u16 dataLength;
+    /* 0x812 */ u16 stationNumber;
+    /* 0x814 */ u16 dataSetLength;
+    /* 0x816 */ u16 port;
+    /* 0x818 */ u16 doubleMode;
+    /* 0x81a */ u16 currentSeqNum;
+    /* 0x81c */ u16 state;
+} DataSharingInfo;
+
 s32 func_0200b670(u8 *param_1, u16 *param_2, u32 param_3) {
     if (param_1 == NULL) {
         return 0;
@@ -19,58 +41,48 @@ s32 func_0200b670(u8 *param_1, u16 *param_2, u32 param_3) {
 
 void func_0200b6e0(u8 *buf, int flag)
 {
-  u16 new_var2;
-  int new_var;
-  u8 *p = (u8 *) func_0200a3a4();
-  int irq = func_02003ffc();
-  u16 cur = *((u16 *) (buf + 0x808));
-  volatile u16 zero;
-  int rc;
-  if ((*((u16 *) (buf + (cur << 9)))) == 0)
-  {
-    u16 mask;
-    u16 next;
-    u16 dst;
-    int old;
-    func_02003514((*((u8 **) (p + 4))) + 0x86, 2);
-    old = *((u16 *) (buf + 0x808));
-    next = (old + 1) % 4;
-    mask = (new_var2 = *((u16 *) ((*((u8 **) (p + 4))) + 0x86)));
-    new_var = (*((u16 *) (buf + 0x818))) == 1;
-    if (new_var)
-    {
-      dst = (next + 1) % 4;
+    DataSharingInfo *info = (DataSharingInfo *)buf;
+    u8 *work = (u8 *)func_0200a3a4();
+    int irq = func_02003ffc();
+
+    if (info->sets[info->writeIndex].aidBitmap == 0) {
+        u16 dst;
+        u16 next;
+        u16 old;
+        u16 mask;
+        int rc;
+
+        func_02003514(*(u8 **)(work + 4) + 0x86, 2);
+        mask = *(u16 *)(*(u8 **)(work + 4) + 0x86);
+        old = info->writeIndex;
+        next = (old + 1) % 4;
+        if (info->doubleMode == 1) {
+            dst = (next + 1) % 4;
+        } else {
+            dst = next;
+        }
+        {
+            volatile u16 zero = 0;
+            func_02004410(zero, &info->sets[dst], 0x200);
+        }
+        info->sets[dst].aidBitmap = info->aidBitmap & (mask | 1);
+        info->writeIndex = next;
+        info->sets[old].aidBitmap = info->aidBitmap;
+        if (flag == 1) {
+            info->sets[old].aidBitmap &= ~1;
+        }
+        func_02004010(irq);
+        rc = func_0200b314((int)func_0200bc30, (int)info, (int)&info->sets[old], info->dataSetLength,
+                           (u16)(info->aidBitmap & mask), info->port, 1);
+        if (rc == 7) {
+            info->seqNum[old] = 0xffff;
+            info->sendIndex = (info->sendIndex + 1) % 4;
+        } else if (rc == 0) {
+            return;
+        } else if (rc != 2) {
+            info->state = 5;
+        }
+    } else {
+        func_02004010(irq);
     }
-    else
-    {
-      dst = next;
-    }
-    zero = 0;
-    func_02004410(zero, buf + (next << 9), 0x200);
-    *((u16 *) (buf + (dst << 9))) = (*((u16 *) (buf + 0x80e))) & (mask | 1);
-    *((u16 *) (buf + 0x808)) = next;
-    *((u16 *) (buf + ((old << 9) & 0xFFFFFFFFFFFFFFFFu))) = *((u16 *) (buf + 0x80e));
-    if (flag == 1)
-    {
-      *((u16 *) (buf + (old << 9))) &= ~1;
-    }
-    func_02004010(irq);
-    rc = func_0200b314((int) func_0200bc30, (int) buf, (int) (buf + (old << 9)), *((u16 *) (buf + 0x814)), (u16) ((*((u16 *) (buf + 0x80e))) & mask), *((u16 *) (buf + 0x816)), 1);
-    if (rc == 7)
-    {
-      *((u16 *) ((buf + (old * 2)) + 0x800)) = 0xffff;
-      *((u16 *) (buf + 0x80a)) = ((*((u16 *) (buf + 0x80a))) + 1) % 4;
-      return;
-    }
-    if (rc == 0)
-    {
-      return;
-    }
-    if (rc != 2)
-    {
-      *((u16 *) (buf + 0x81c)) = 5;
-    }
-    return;
-  }
-  func_02004010(irq);
 }

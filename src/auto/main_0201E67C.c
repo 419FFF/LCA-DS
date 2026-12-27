@@ -59,24 +59,28 @@ void func_0201e7f4(void) {
 
 void func_0201e7f8(u8 *p) {
     struct E { int a, b, c; };
-    struct S { char p0[0x2c]; int f2c; int p30; int f34; char p38[0xc]; int f44; int f48; int f4c; char p50[0x14]; u32 f64; char p68[0x24]; struct E *f8c; char p90[0x96]; s8 f126; char p127[8]; s8 f12f; char p130[0xf]; s8 f13e; };
+    struct S { char p0[0x2c]; int f2c; int p30; int f34; char p38[0xc]; int f44; int f48; int f4c; char p50[0x14]; u32 f64; char p68[0x24]; struct E *f8c; char p90[0x96]; u8 f126; char p127[8]; u8 f12f; char p130[0xe]; s8 f13e; };
     extern struct E data_02046518[];
     extern s16 data_02046678[];
     extern void func_0201bb80();
     extern void func_02019a14();
     int k = (int)(1024.0 * (double)p[0] / 256.0);
-    struct E *e;
-    int sv;
-    int t;
+    int ang;
+    int x;
+    int z;
+    int c;
     if ((*(struct S **)&data_02078e18)->f8c == 0) (*(struct S **)&data_02078e18)->f8c = data_02046518;
-    e = &(*(struct S **)&data_02078e18)->f8c[(*(struct S **)&data_02078e18)->f13e];
-    sv = data_02046678[(64 - p[1]) & 0xff];
-    t = data_02046678[p[1]];
+    x = (*(struct S **)&data_02078e18)->f8c[(*(struct S **)&data_02078e18)->f13e].a;
+    z = (*(struct S **)&data_02078e18)->f8c[(*(struct S **)&data_02078e18)->f13e].c;
+    ang = p[1];
+    c = data_02046678[(u8)(64 - ang)];
+    x = x * c / 256;
+    z = z * c / 256;
     (*(struct S **)&data_02078e18)->f2c = 0;
     (*(struct S **)&data_02078e18)->f34 = 0;
-    (*(struct S **)&data_02078e18)->f44 = (k * (e->a * sv / 256)) / 128;
-    (*(struct S **)&data_02078e18)->f48 = (k * -t) / 32;
-    (*(struct S **)&data_02078e18)->f4c = (k * (e->c * sv / 256)) / 128;
+    (*(struct S **)&data_02078e18)->f44 = k * x / 128;
+    (*(struct S **)&data_02078e18)->f48 = k * -data_02046678[(u8)ang] / 32;
+    (*(struct S **)&data_02078e18)->f4c = k * z / 128;
     (*(struct S **)&data_02078e18)->f126 = p[2];
     if ((*(struct S **)&data_02078e18)->f12f != 0) {
         if (p[2] == 0) (*(struct S **)&data_02078e18)->f126 = 1;

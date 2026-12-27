@@ -13,10 +13,12 @@ extern void func_0203bc50();
 extern void func_0203bda0();
 u8 *func_0203c69c(u8 *obj, u8 *hdr, int flag);
 
+#pragma opt_propagation off
 void func_0203b9cc(void) {
-    u8 *g;
-    u8 *p;
     int i;
+    u8 *p;
+    u8 *g;
+    s16 *counter;
     if (*(s16 *)(*(u8 **)&data_020919cc + 0x2300 + 0xbc) == 0) return;
     i = 0;
     g = *(u8 **)&data_020919d0;
@@ -57,47 +59,56 @@ void func_0203b9cc(void) {
                 break;
             case 10:
                 func_0203bda0(p);
-                func_0203bb5c((u32 *)p);
                 break;
             }
+            func_0203bb5c((u32 *)p);
             g = *(u8 **)&data_020919d0;
             i++;
             p += 0x9c;
         } while (i < *(s32 *)(g + 0xf94));
     }
-    *(s16 *)(*(u8 **)&data_020919d0 + 0x38) += 1;
-    *(s16 *)(*(u8 **)&data_020919d0 + 0x3a) += 1;
+    counter = (s16 *)g;
+    counter -= -0x1c;
+    *counter += 1;
+    counter = *(s16 **)&data_020919d0;
+    counter -= -0x1d;
+    *counter += 1;
 }
-
 void func_0203bb5c(u32 *p) { u32 value = p[0x90/4]; if (value != 0) p[0x18/4] = value-1; }
 
-void func_0203bb70(s32 direction, u32 *p, u32 value) {
-    u32 mode;
-    u8 low;
-    u32 *q = p + 0x84/4;
-    if (value) *(u32*)((u8*)p+0x8c)=value;
-    else value=*(u32*)((u8*)p+0x8c);
-    mode=(value>>4)&0xff;
-    low=(u8)(value&0xf);
-    if (mode==15) {
-        if (direction == 0) {
-            q = p + 0x84/4;
-            *q = *q - (low<<2);
-        }
-        return;
+#pragma opt_propagation off
+void func_0203bb70(s32 direction, u32 *p, u32 value)
+{
+  u8 mode;
+  u8 low;
+  if (value != 0)
+    p[0x23] = value;
+  else
+    value = p[0x23];
+  mode = value >> 4;
+  low = value & 0xf;
+  if (mode == 0xf)
+  {
+    if (direction == 0)
+    {
+      p -= -0x21;
+      *(u32 **)p -= low;
     }
-    if (mode==14) {
-        if (direction == 0) {
-            q = p + 0x84/4;
-            *q = *q - low;
-        }
-        return;
+  }
+  else if (mode == 0xe)
+  {
+    if (direction == 0)
+    {
+      p -= -0x21;
+      *(u8 **)p -= low;
     }
-    if (direction) {
-        *q = *q - ((value<<16)>>14);
-    }
+  }
+  else if (direction != 0)
+  {
+    p -= -0x21;
+    *(u32 **)p -= (u16)value;
+  }
 }
-
 static inline void Advance32_0203bbe0(u32 **ptr, u32 count)
 {
     *ptr += count;

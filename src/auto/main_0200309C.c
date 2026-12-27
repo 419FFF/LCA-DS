@@ -35,63 +35,55 @@ u32 func_0200309c(void) {
 
 unsigned int func_02003114(void) { return 0; }
 
-u32 func_0200311c(void *p,u32 *out,u32 flags) {
-  u8 *b=p;
-  u32 token=func_02003ffc();
-  u32 mode;
-  if(*(u32*)(b+0x10)!=0) goto tail;
-  mode=flags&1;
-  if(mode!=0) {
-    func_02002a78(b+2);
-    if(*(u32*)(b+0x10)!=0) goto tail;
-  }
-  func_02004010(token);
-  return 0;
-tail:
-  if(out) *out=*(u32*)(*(u32*)(b+4)+(*(u32*)(b+0xc)<<2));
-  *(u32*)(b+0xc)=func_020183a0(*(u32*)(b+0xc)+1,*(u32*)(b+8));
-  *(u32*)(b+0x10)=*(u32*)(b+0x10)-1;
-  func_02002a04(b);
-  func_02004010(token);
-  return 1;
+u32 func_0200311c(void *p, u32 *out, u32 flags)
+{
+    u8 *b = p;
+    u32 token = func_02003ffc();
+
+    while (*(s32 *)(b + 0x10) == 0)
+    {
+        if (!(flags & 1))
+        {
+            func_02004010(token);
+            return 0;
+        }
+        func_02002a78(b + 2);
+    }
+    if (out != 0)
+    {
+        *out = (*(u32 **)(b + 4))[*(s32 *)(b + 0xc)];
+    }
+    *(s32 *)(b + 0xc) = (*(s32 *)(b + 0xc) + 1) % *(s32 *)(b + 0x8);
+    *(s32 *)(s32)(s64)(s32)(b + 0x10) -= 1;
+    func_02002a04(b);
+    func_02004010(token);
+    return 1;
 }
 
 extern unsigned int data_020473a8;
 extern unsigned int data_020751d4[3];
 u32 func_020031cc(void *p, u32 value, u32 flags)
 {
-  u8 *b = p;
-  u32 token = func_02003ffc();
-  if (((s32) (*((u32 *) (b + 0x8)))) > ((s32) (*((u32 *) (b + 0x10)))))
-  {
-    flags &= 1;
-    goto append;
-  }
-  if (flags != 0)
-  {
-    goto again;
-  }
-  fail:
-  func_02004010(token);
+    u8 *b = p;
+    u32 token = func_02003ffc();
 
-  return 0;
-  again:
-  func_02002a78(b);
-
-  if (((s32) (*((u32 *) (b + 0x8)))) <= ((s32) (*((u32 *) (b + 0x10)))))
-  {
-    goto fail;
-  }
-  append:
-  {
-    u32 index = func_020183a0((*((u32 *) (b + 0xc))) + (*((u32 *) (b + 0x10))));
-    *((u32 *) ((*((u32 **) (b + 4))) + index)) = value;
-    *((u32 *) (b + 0x10)) = (*((u32 *) (b + 0x10))) + 1;
-    func_02002a04(b + 2);
-  }
-
-  func_02004010(token);
-  return 1;
+    while (*(s32 *) (b + 0x8) <= *(s32 *) (b + 0x10))
+    {
+        if (!(flags & 1))
+        {
+            func_02004010(token);
+            return 0;
+        }
+        func_02002a78(b);
+    }
+    {
+        s32 index = (*(s32 *) (b + 0xc) + *(s32 *) (b + 0x10)) % *(s32 *) (b + 0x8);
+        (*(u32 **) (b + 4))[index] = value;
+        *(s32 *) (s32) (s64) (s32) (b + 0x10) += 1;
+        func_02002a04(b + 2);
+    }
+    func_02004010(token);
+    return 1;
 }
 
 void func_02003278(volatile unsigned char *p, unsigned int a, unsigned int b) {
@@ -142,22 +134,20 @@ void func_020032e4(void *p, void *node) {
 }
 
 u32 func_0200330c(u32 *p) {
-    u32 *g = (u32 *)data_020751d4;
-    u32 v;
+    u32 saved = func_02003ffc();
+    u32 thread = ((u32 *)data_020751d4)[2];
     u32 result;
-    func_02003ffc();
-    v = g[2];
     if (p[1] == 0) {
-        p[1] = v;
-        p[2] += 1;
+        p[1] = thread;
+        *(u32 *)(u32)(u64)(u32)&p[2] += 1;
         result = 1;
-    } else if (p[1] == v) {
-        p[2] += 1;
+    } else if (p[1] == thread) {
+        *(u32 *)(u32)(u64)(u32)&p[2] += 1;
         result = 1;
     } else {
         result = 0;
     }
-    func_02004010();
+    func_02004010(saved);
     return result;
 }
 
@@ -177,11 +167,11 @@ struct LkNode { u32 a; u32 b; u32 cnt; };
 void func_020033cc(void *p) {
     u32 *q = (u32 *)p;
     u32 token = func_02003ffc();
-    u32 *g = (u32 *)data_020751d4;
-    if (g[2] == q[1]) {
-        q[2] = q[2] - 1;
+    u32 current = ((u32 *)data_020751d4)[2];
+    if (q[1] == current) {
+        *(u32 *)(u32)(u64)(u32)&q[2] -= 1;
         if (q[2] == 0) {
-            func_020032c0(p, p);
+            func_020032c0((void *)current, p);
             q[1] = 0;
             func_02002a04(p);
         }
@@ -191,32 +181,25 @@ void func_020033cc(void *p) {
 
 void func_02003440(u32 *p)
 {
-  u32 token = func_02003ffc();
-  u32 *new_var;
-  u32 cur = ((u32 *) data_020751d4)[2];
-  u32 zero = 0;
-  for (;;)
-  {
-    if (p[1] == 0)
-    {
-      p[1] = cur;
-      p[2] = p[2];
-      p[2] = (*new_var) + 1;
-      new_var = &p[2];
-      func_020032e4((void *) cur, p);
-      break;
-    }
-    if (p[1] == cur)
-    {
-      p[2] = (*new_var) + 1;
-      break;
-    }
-    *((u32 *) (cur + 0x78)) = (u32) p;
-    func_02002a78(p);
-    *((u32 *) (cur + 0x78)) = zero;
-  }
+    u32 token = func_02003ffc();
+    u32 cur = ((u32 *)data_020751d4)[2];
 
-  func_02004010(token);
+    for (;;) {
+        if (p[1] == 0) {
+            p[1] = cur;
+            *(s32 *)(s32)(s64)(s32)&p[2] += 1;
+            func_020032e4((void *)cur, p);
+            break;
+        }
+        if (p[1] == cur) {
+            *(s32 *)(s32)(s64)(s32)&p[2] += 1;
+            break;
+        }
+        *(u32 *)(cur + 0x78) = (u32)p;
+        func_02002a78(p);
+        *(u32 *)(cur + 0x78) = 0;
+    }
+    func_02004010(token);
 }
 
 void func_020034d4(volatile unsigned char *p) {
@@ -254,35 +237,47 @@ void func_020035f0(unsigned int index, unsigned int value) {
 u32 func_02003604(u32 x) {
     switch (x) {
         case 0: return 0x0209a060;
-        case 1: return 0;
-        case 2: return 0x01ff8280;
-        case 3: return 0x027c0020;
-        case 4: return 0x027ff000;
-        case 5: return 0x037f8000;
+        case 2: return 0;
+        case 3: return 0x01ff8280;
+        case 4: return 0x027c0020;
+        case 5: return 0x027ff000;
+        case 6: return 0x037f8000;
         default: return 0;
     }
 }
 
 extern u32 data_027c0000[];
-u32 func_02003678(u32 x) {
- switch(x) {
- case 0: return 0x023c0000;
- case 1: return 0;
- case 2: return 0;
- case 3: return 0x02000000;
- case 4: {
-  u32 a = (u32)&data_027c0000;
-  s32 b = *(volatile s32 *)0x027c0004;
-  u32 c = 0x400;
-  u32 e = a + 0x3f80 - c;
-  if (b == 0) { u32 d = 0x027c0020; return a < d ? d : a; }
-  if (b < 0) return a - b;
-  return e - b;
- }
- case 5: return 0x027ff800;
- case 6: return 0x037f8000;
- default: return 0;
- }
+extern u8 SDK_SYS_STACKSIZE[];
+extern u8 SDK_IRQ_STACKSIZE[];
+u32 func_02003678(u32 x)
+{
+    switch (x) {
+    case 0:
+        return 0x023c0000;
+    case 2:
+        return 0;
+    case 3:
+        return 0x02000000;
+    case 4: {
+        u32 dtcm = (u32)&data_027c0000;
+        u32 irqBottom = dtcm + 0x3f80 - (u32)SDK_IRQ_STACKSIZE;
+        s32 sysSize = (s32)SDK_SYS_STACKSIZE;
+
+        if (sysSize == 0) {
+            return dtcm < 0x027c0020 ? 0x027c0020 : dtcm;
+        } else if (sysSize < 0) {
+            return dtcm - sysSize;
+        } else {
+            return irqBottom - sysSize;
+        }
+    }
+    case 5:
+        return 0x027ff800;
+    case 6:
+        return 0x037f8000;
+    default:
+        return 0;
+    }
 }
 
 u32 func_02003724(u32 index){return *(volatile u32*)(0x027ffda0+index*4);}
@@ -324,36 +319,41 @@ extern unsigned int data_02075418[3];
 
 extern u32 data_0207541c[];
 
-int func_020038ac(int index, int start, unsigned int end)
+int func_020038ac(int index, void *start, void *end)
 {
-  int i;
-  u32 *base;
-  int count;
-  u32 *node;
-  func_02003ffc();
-  base = (u32 *) data_0207541c[index];
-  count = base[1];
-  start = (start + 31) & (~31);
-  node = (u32 *) base[4];
-  for (i = 0; i < count; i++)
-  {
-    if (((s32) node[0]) <= (0 - 1))
-    {
-      node[0] = end - start;
-      end &= ~31;
-      ((u32 *) start)[0] = 0;
-      ((u32 *) start)[1] = 0;
-      ((u32 *) start)[2] = node[0];
-      node[1] = start;
-      node[2] = 0;
-      func_02004010();
-      return i;
-    }
-    node += 3;
-  }
+    typedef struct {
+        s32 size;
+        void *head;
+        void *tail;
+    } Node;
+    typedef struct {
+        u32 unk_0;
+        s32 count;
+        u32 unk_8;
+        u32 unk_c;
+        Node *nodes;
+    } Heap;
+    u32 token = func_02003ffc();
+    Heap *heap = (Heap *)data_0207541c[index];
+    int i;
 
-  func_02004010();
-  return -1;
+    start = (void *)(((u32)start + 31) & ~31);
+    end = (void *)((u32)end & ~31);
+    for (i = 0; i < heap->count; i++) {
+        Node *node = &heap->nodes[i];
+        if (node->size < 0) {
+            node->size = (u8 *)end - (u8 *)start;
+            ((u32 *)start)[0] = 0;
+            ((u32 *)start)[1] = 0;
+            ((u32 *)start)[2] = node->size;
+            node->head = start;
+            node->tail = 0;
+            func_02004010(token);
+            return i;
+        }
+    }
+    func_02004010(token);
+    return -1;
 }
 
 extern u32 data_0207541c[];
@@ -402,77 +402,73 @@ void func_02003a44(int index, int item, int value) {
   func_02004010(token);
 }
 
-u32 *func_02003ab8(int param_1, int param_2, int param_3) {
-    int token = func_02003ffc();
-    u32 *h = (u32 *)data_0207541c[param_1];
+u32 *func_02003ab8(int param_1, int param_2, int size) {
+    u32 *d;
     u32 *n;
-    u32 size;
+    u32 *h;
+    u32 rem;
+    int token = func_02003ffc();
+    h = (u32 *)data_0207541c[param_1];
     if (h == 0) {
         func_02004010(token);
         return 0;
     }
     if (param_2 < 0) param_2 = h[0];
-    h = (u32 *)(h[4] + param_2 * 12);
-    n = (u32 *)h[1];
-    size = param_3 + 0x20;
-    size = (size + 0x1f) & ~0x1f;
-    for (; n != 0; n = (u32 *)n[1]) {
-        if ((int)size <= (int)n[2]) break;
+    d = (u32 *)(h[4] + param_2 * 12);
+    size += 0x20;
+    size = ((u32)size + 0x1f) & ~0x1f;
+    for (n = (u32 *)d[1]; n != 0; n = (u32 *)n[1]) {
+        if (size <= (int)n[2]) break;
     }
     if (n == 0) {
         func_02004010(token);
         return 0;
     }
-    if (n[2] - size < 0x40) {
-        h[1] = func_02003cac(h[1], n);
+    rem = n[2] - size;
+    if (rem < 0x40) {
+        d[1] = func_02003cac(d[1], n);
     } else {
-        u32 rem = n[2] - size;
-        u32 *m = (u32 *)((u32)n + size);
+        u32 *m;
         n[2] = size;
+        m = (u32 *)((u32)n + size);
         m[2] = rem;
         m[0] = n[0];
         m[1] = n[1];
         if (m[1] != 0) ((u32 *)m[1])[0] = (u32)m;
         if (m[0] != 0) ((u32 *)m[0])[1] = (u32)m;
-        else h[1] = (u32)m;
+        else d[1] = (u32)m;
     }
-    h[2] = (u32)func_02003cd4((u32 *)h[2], n);
+    d[2] = (u32)func_02003cd4((u32 *)d[2], n);
     func_02004010(token);
     return n + 8;
 }
 
 int func_02003be4(int *param_1, int *param_2) {
-    int *piVar1;
-    int *piVar2;
-    int *piVar4;
+    int *prev;
+    int *next;
 
-    piVar1 = 0;
-    piVar2 = param_1;
-    if (piVar2 != 0 && param_2 > piVar2) {
-        do {
-            piVar1 = piVar2;
-            piVar2 = (int *)piVar2[1];
-        } while (piVar2 != 0 && param_2 > piVar2);
+    prev = 0;
+    for (next = param_1; next != 0; next = (int *)next[1]) {
+        if (param_2 <= next) break;
+        prev = next;
     }
-    param_2[1] = (int)piVar2;
-    param_2[0] = (int)piVar1;
-    if (piVar2 != 0) {
-        piVar2[0] = (int)param_2;
-        piVar4 = (int *)((int)param_2 + 8);
-        if ((int)param_2 + param_2[2] == (int)piVar2) {
-            *piVar4 += piVar2[2];
-            piVar2 = (int *)piVar2[1];
-            param_2[1] = (int)piVar2;
-            if (piVar2 != 0) piVar2[0] = (int)param_2;
+    param_2[1] = (int)next;
+    param_2[0] = (int)prev;
+    if (next != 0) {
+        next[0] = (int)param_2;
+        if ((u8 *)param_2 + param_2[2] == (u8 *)next) {
+            *(int *)(s32)(s64)(s32)(param_2 + 2) += next[2];
+            next = (int *)next[1];
+            param_2[1] = (int)next;
+            if (next != 0) next[0] = (int)param_2;
         }
     }
-    if (piVar1 != 0) {
-        piVar4 = (int *)((int)piVar1 + 8);
-        piVar1[1] = (int)param_2;
-        if ((int)piVar1 + piVar1[2] == (int)param_2) {
-            *piVar4 += param_2[2];
-            piVar1[1] = (int)piVar2;
-            if (piVar2 != 0) piVar2[0] = (int)piVar1;
+    if (prev != 0) {
+        prev[1] = (int)param_2;
+        if ((u8 *)prev + prev[2] == (u8 *)param_2) {
+            *(int *)(s32)(s64)(s32)(prev + 2) += param_2[2];
+            prev[1] = (int)next;
+            if (next != 0) next[0] = (int)prev;
         }
         return (int)param_1;
     }

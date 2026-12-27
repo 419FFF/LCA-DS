@@ -24,7 +24,20 @@ typedef struct {
     s8 unkE2;
     u8 unkE3;
     u8 unkE4;
+    u8 padE5[3];
+    u16 unkE8;
+    u16 unkEA;
+    u16 unkEC;
+    u16 unkEE;
+    u16 unkF0;
+    u16 unkF2;
+    u16 unkF4;
+    u16 unkF6;
+    u16 unkF8;
+    u8 padFA[0x38];
+    u8 unk132[1];
 } DecompStruct02037558;
+#define G (*(DecompStruct02037558 **)&data_0208b288)
 
 extern void func_02036704(void);
 
@@ -138,132 +151,105 @@ extern u16 data_0208b270;
 extern u32 data_02072c60[];
 int func_02037558(void)
 {
-    int ret;
-    int idx;
-    int i;
-    u32 v;
-    u32 w;
+    s8 sel = -1;
+    int ret = 0;
+    u16 i;
 
-    ret = 0;
-    idx = -1;
-    if ((s8)(*(u8 **)&data_0208b288)[0xe2] == -1) {
-        v = func_02034610(3);
-        func_02012a1c(data_0208b954, data_02072eb4, v);
+    if (G->unkE2 == -1) {
+        func_02012a1c(data_0208b954, data_02072eb4, func_02034610(3));
         func_02033fac(data_0208b954, -1, 10, 15, 0);
     } else {
-        if ((*(u8 **)&data_0208b288)[0xe3] != 0) {
-            if ((*(u8 **)&data_0208b288)[(s8)(*(u8 **)&data_0208b288)[0xe2] + 0xde] < 4) {
-                data_02090874 = 0;
-            } else {
+        if (G->unkE3 != 0) {
+            if (G->unkDE[G->unkE2] >= 4) {
+                sel = G->unkE2;
                 data_02090874 = 1;
-                idx = (s8)(*(u8 **)&data_0208b288)[0xe2];
+            } else {
+                data_02090874 = 0;
             }
         } else {
-            if (data_02075130[0] > 0) {
-                i = 0;
-                do {
-                    if ((*(u8 **)&data_0208b288)[i + 0xde] > 2) {
-                        if (idx == -1) {
-                            data_02090874 = 1;
-                            idx = (s8)i;
-                        } else {
-                            (*(u8 **)&data_0208b288)[0xe3] = 1;
-                            data_02090874 = 0;
-                        }
+            for (i = 0; i < *(volatile s16 *)data_02075130; i++) {
+                if (G->unkDE[i] >= 3) {
+                    if (sel != -1) {
+                        G->unkE3 = 1;
+                        data_02090874 = 0;
+                    } else {
+                        sel = i;
+                        data_02090874 = 1;
                     }
-                    i = (u16)(i + 1);
-                } while (i < data_02075130[0]);
+                }
             }
         }
-        v = func_02034610(4);
-        w = func_02034610(10);
-        func_02012a1c(data_0208b954, data_02072eb8, v, data_02090878 + 1, w);
+        func_02012a1c(data_0208b954, data_02072eb8, func_02034610(4), data_02090878 + 1, func_02034610(10));
         func_02033fac(data_0208b954, -1, 3, 15, 0);
-        v = func_02034610(5);
-        func_02012a1c(data_0208b954, data_02072ec4, v, (s8)(*(u8 **)&data_0208b288)[0xe2] + 1);
+        func_02012a1c(data_0208b954, data_02072ec4, func_02034610(5), G->unkE2 + 1);
         func_02033fac(data_0208b954, -1, 4, 14, 0);
-        v = func_02034610(6);
-        func_02012a1c(data_0208b954, data_02072ecc, v);
+        func_02012a1c(data_0208b954, data_02072ecc, func_02034610(6));
         func_02033fac(data_0208b954, -1, 8, 15, 0);
         for (i = 0; i < data_02075130[0]; i++) {
-            v = func_02034610(5);
-            func_02012a1c(data_0208b954, data_02072ed0, v, i + 1, (*(u8 **)&data_0208b288)[i + 0xde]);
-            func_02033fac(data_0208b954, -1, i + 10, 14, 0);
+            func_02012a1c(data_0208b954, data_02072ed0, func_02034610(5), i + 1, G->unkDE[i]);
+            func_02033fac(data_0208b954, -1, (s16)(i + 10), 14, 0);
         }
         if (data_02090874 != 0) {
-            v = func_02034610(7);
-            w = func_02034610(5);
-            func_02012a1c(data_0208b954, data_02072edc, v, w, idx + 1);
-            func_02033fac(data_0208b954, -1, i + 11, 15, 0);
+            func_02012a1c(data_0208b954, data_02072edc, func_02034610(7), func_02034610(5), sel + 1);
+            func_02033fac(data_0208b954, -1, (s16)(i + 11), 15, 0);
         }
     }
-    if (*(u16 *)((*(u8 **)&data_0208b288) + 0xf0) == 0) {
-        if (data_02090874 == 0) {
-            v = func_02034610(0xd);
-            func_02012a1c(data_0208b954, data_02072ef0, 0x23, v);
+    if (G->unkF0 == 0) {
+        if (data_02090874 != 0) {
+            func_02012a1c(data_0208b954, data_02072ee8, func_02034610(8));
+            func_02033fac(data_0208b954, -1, 0x11, 14, 0);
+            func_02012a1c(data_0208b954, data_02072eec, G->unkE4 ? func_02034610(0xb) : func_02034610(0xc));
+            func_02033fac(data_0208b954, -1, 0x12, 14, 0);
+            if ((data_0208b270 & 0x20) || (data_0208b270 & 0x10)) {
+                G->unkE4 ^= 1;
+            }
+            if (data_0208b270 & 1) {
+                if (G->unkE4 != 0) {
+                    G->unkD9 = 5;
+                    ret = 2;
+                } else {
+                    ret = 3;
+                }
+            }
+        } else {
+            func_02012a1c(data_0208b954, data_02072ef0, 0x23, func_02034610(0xd));
             if (data_02075130[1] == 0) {
                 func_02033fac(data_0208b954, -1, 0x15, 14, 0);
             }
             if (data_0208b270 & 0x10) {
-                data_02090870 = data_02090870 + 1;
+                data_02090870++;
                 if (data_02090870 == 8) {
                     data_02090870 = 0;
                 }
                 func_02001204(0x1e, 0x3f, 0);
             }
             if (data_0208b270 & 0x20) {
-                data_02090870 = data_02090870 - 1;
+                data_02090870--;
                 if (data_02090870 == 0xff) {
                     data_02090870 = 7;
                 }
                 func_02001204(0x1e, 0x3f, 0);
             }
             if (data_0208b270 & 1) {
-                u8 *s;
-                data_02090878 = data_02090878 + 1;
-                s = *(u8 **)&data_0208b288;
-                *(u16 *)(s + 0xe8) = 0;
-                *(u16 *)(s + 0xea) = 0;
-                *(u16 *)(s + 0xec) = 0;
-                *(u16 *)(s + 0xee) = 0;
-                *(u16 *)(s + 0xf2) = 0;
-                *(u16 *)(s + 0xf4) = 0;
-                *(u16 *)(s + 0xf6) = 0;
-                *(u16 *)(s + 0xf8) = 0;
+                data_02090878++;
+                G->unkE8 = 0;
+                G->unkEA = 0;
+                G->unkEC = 0;
+                G->unkEE = 0;
+                G->unkF2 = 0;
+                G->unkF4 = 0;
+                G->unkF6 = 0;
+                G->unkF8 = 0;
                 ret = 1;
-                func_02026ccc(func_02026bdc(data_02072c60[data_02090870]), s + 0x132);
-                v = func_02034610(9);
-                func_02012a1c(data_0208b954, data_02072ef8, v);
-                func_02033fac(data_0208b954, -1, 0x12, 15, 0);
-                func_02012a1c(data_0208b954, data_02072efc, s + 0x132);
-                func_02033fac(data_0208b954, -1, 0x13, 14, 0);
             }
-        } else {
-            u8 *s = *(u8 **)&data_0208b288;
-            v = func_02034610(8);
-            func_02012a1c(data_0208b954, data_02072ee8, v);
-            func_02033fac(data_0208b954, -1, 0x11, 14, 0);
-            if (s[0xe4] == 0) {
-                v = func_02034610(0xc);
-            } else {
-                v = func_02034610(0xb);
-            }
-            func_02012a1c(data_0208b954, data_02072eec, v);
-            func_02033fac(data_0208b954, -1, 0x12, 14, 0);
-            if ((data_0208b270 & 0x20) || (data_0208b270 & 0x10)) {
-                s[0xe4] = s[0xe4] ^ 1;
-            }
-            if (data_0208b270 & 1) {
-                if (s[0xe4] == 0) {
-                    ret = 3;
-                } else {
-                    ret = 2;
-                    s[0xd9] = 5;
-                }
-            }
+            func_02026ccc(func_02026bdc(data_02072c60[data_02090870]), G->unk132);
+            func_02012a1c(data_0208b954, data_02072ef8, func_02034610(9));
+            func_02033fac(data_0208b954, -1, 0x12, 15, 0);
+            func_02012a1c(data_0208b954, data_02072efc, G->unk132);
+            func_02033fac(data_0208b954, -1, 0x13, 14, 0);
         }
     } else {
-        *(u16 *)((*(u8 **)&data_0208b288) + 0xf0) = *(u16 *)((*(u8 **)&data_0208b288) + 0xf0) - 1;
+        G->unkF0--;
     }
     return ret;
 }

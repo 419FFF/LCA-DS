@@ -18,10 +18,10 @@ void func_02033a50(u32 a, u32 b);
 
 void func_0201effc(u8 *param_1)
 {
-    u32 *obj;
     struct Vec3 local;
-    u16 uVar1;
     u32 iVar3;
+    u16 uVar1;
+    u32 *obj;
 
     obj = *(u32 **)&data_02078e18;
     local = *(struct Vec3 *)((u8 *)obj + 0x20);

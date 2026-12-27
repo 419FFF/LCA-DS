@@ -32,39 +32,22 @@ void func_02004778(u32, u32, u32, u32, u32);
 extern u32 data_020754e8;
 void func_02003eb0(void)
 {
-  int new_var;
-  u32 address = *((volatile u32 *) 0x027ffd9c);
-  volatile u32 *new_var2;
-  if (address < 0x02600000)
-  {
-    goto clear_value;
-  }
-  if (address < 0x02800000)
-  {
-    data_02075448 = address;
-    goto validate;
-  }
-  new_var = 0x40000000;
-  clear_value:
-  data_02075448 = 0;
+    u32 address = *(volatile u32 *)0x027ffd9c;
 
-  new_var2 = (volatile u32 *) (func_02003d2c + 0xfdc);
-  validate:
-  if (data_02075448 == 0)
-  {
-    goto reset;
-    goto reset;
-  }
-
-  if ((func_0200309c() & new_var) == 0)
-  {
-  }
-  return;
-  reset:
-  *((volatile u32 *) 0x027ffd9c) = 0x027c3000;
-
-  *new_var2 = 0x027c3000;
-  data_02075440 = 0;
+    if (address >= 0x02600000 && address < 0x02800000) {
+        data_02075448 = address;
+    } else {
+        data_02075448 = 0;
+    }
+    if (data_02075448 == 0 || (func_0200309c() & 0x40000000) == 0) {
+        struct {
+            u8 pad[0xfdc];
+            u32 handler;
+        } *dtcm = (void *)0x027c3000;
+        *(volatile u32 *)0x027ffd9c = (u32)func_02003d2c;
+        dtcm->handler = (u32)func_02003d2c;
+    }
+    data_02075440 = 0;
 }
 
 void func_02003f40(u32 index) {

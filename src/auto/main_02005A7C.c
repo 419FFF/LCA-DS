@@ -10,156 +10,197 @@ void func_0200673c(void *param_1, int param_2);
 int func_02003ffc(void);
 void func_02004010(void *);
 void func_02002a78(void *);
-void func_020062d8(unsigned char *p, unsigned short value);
+typedef struct {
+    u32 name; /* up to three packed characters */
+} Archive;
+
+typedef struct {
+    Archive *arc;
+    u16 own_id;
+    u16 index;
+    u32 pos;
+} DirPos;
+
+typedef struct {
+    union {
+        DirPos dir;
+        struct {
+            Archive *arc;
+            u32 id;
+        } file;
+    } u;
+    u32 is_directory;
+    u32 name_len;
+    u8 name[128];
+} DirEntry;
+
+typedef struct {
+    u8 *buf;
+    u32 buf_len;
+    u16 total_len;
+    u16 dir_id;
+} PathInfo;
+
+typedef struct {
+    u8 unk_0x0[8];
+    Archive *arc;
+    u32 flags;
+    u8 unk_0x10[0xc];
+    union {
+        DirPos dir;
+        u32 file_id;
+    } prop;
+    u32 parent;
+    union {
+        struct {
+            DirEntry *entry;
+            u32 skip_name;
+        } read;
+        PathInfo path;
+        u32 words[6];
+    } arg;
+} File;
+
+void func_020062d8(File *p, u32 value);
+int func_020071f4(void *p);
+int func_02004588(const void *src, void *dst, u32 size);
+extern u8 data_020473ac[];
 void func_0200657c(unsigned char *p, unsigned int value);
 extern u32 data_020400f4[];
-u32 func_02005a7c(u8 *p) {
-    u8 buf[0x40];
-    u32 v;
-    u32 r4;
-    u16 r5;
+u32 func_02005a7c(File *p) {
+    Archive *arc = p->arc;
+    PathInfo *info = &p->arg.path;
+    DirEntry entry;
+    File file;
+    u32 dir_id;
+    u32 file_id;
 
-    func_020071f4(buf);
-    v = *(u32 *)(p + 0x8);
-    *(u32 *)(p + 0x8) = v;
-    if (*(u32 *)(p + 0xc) & 0x20) {
-        r5 = *(u16 *)(p + 0x20);
-        r4 = 0x10000;
+    func_020071f4(&file);
+    file.arc = p->arc;
+    if (((p->flags & 0x20) ? 1 : 0) != 0) {
+        dir_id = p->prop.dir.own_id;
+        file_id = 0x10000;
     } else {
-        r4 = *(s16 *)(p + 0x1c);
-        if (*(u16 *)(p + 0x34) == 0) {
-            r5 = *(u16 *)(p + 0x36);
+        file_id = p->prop.file_id;
+        if (info->total_len != 0) {
+            dir_id = info->dir_id;
+        } else {
+            u32 pos = 0;
+            u32 num = 0;
+            dir_id = 0x10000;
+            do {
+                func_020062d8(&file, pos);
+                if (pos == 0) {
+                    num = file.parent;
+                }
+                file.arg.read.entry = &entry;
+                file.arg.read.skip_name = 1;
+                while (func_020063d8(&file, 3) == 0) {
+                    if (entry.is_directory == 0 && entry.u.file.id == file_id) {
+                        dir_id = file.prop.dir.own_id;
+                        break;
+                    }
+                }
+            } while (dir_id == 0x10000 && ++pos < num);
         }
     }
-    if (r5 == 0) {
-        *(u16 *)(p + 0x2c) = 0;
+    if (dir_id == 0x10000) {
+        info->total_len = 0;
         return 1;
     }
-    return 0;
-}
+    if (info->total_len == 0) {
+        u32 id;
+        u32 len = 0;
 
-u32 func_02005e3c(u8 *param_1)
-{
-    int iVar7 = *(int *)(param_1 + 0x3c);
-    u8 *pcVar9 = *(u8 **)(param_1 + 0x38);
-    u32 uStack_b8, uStack_b4, uStack_b0;
-    int iStack_ac, iStack_a8;
-    u8 auStack_a4[128];
-    u8 cVar1, cVar5;
-    int iVar2, iVar4, iVar10, iVar11;
-
-    func_020063d8(param_1, 2);
-    cVar5 = *pcVar9;
-    if (cVar5 != 0) {
-        iVar10 = 0;
-        iVar11 = iVar10;
-        do {
-            while (1) {
-                cVar1 = pcVar9[iVar11];
-                iVar2 = iVar10;
-                if (cVar1 != 0 && cVar1 != '/' && cVar1 != '\\') iVar2 = 1;
-                if (iVar2 == 0) break;
-                iVar11++;
-            }
-            if (cVar1 != 0 || (iVar2 = 0, iVar7 != 0)) iVar2 = 1;
-            if (iVar11 == 0) {
-                return 1;
-            }
-            if (cVar5 == '.' && iVar11 == 1) {
-                pcVar9 = pcVar9 + 1;
-            } else if (cVar5 == '.' && iVar11 == 2 && pcVar9[1] == '.') {
-                if (*(short *)(param_1 + 0x20) != 0) {
-                    func_020062d8(param_1, *(u32 *)(param_1 + 0x28));
-                }
-                pcVar9 = pcVar9 + 2;
-            } else {
-                if (iVar11 > 0x7f) {
-                    return 1;
-                }
-                *(u32 **)(param_1 + 0x2c) = &uStack_b8;
-                *(u32 *)(param_1 + 0x30) = 0;
-                do {
-                    iVar4 = func_020063d8(param_1, 3);
-                    if (iVar4 != 0) return 1;
-                } while (iVar2 != iStack_ac || iVar11 != iStack_a8 ||
-                         func_02006274(pcVar9, auStack_a4, iVar11) != 0);
-                if (iVar2 == 0) {
-                    if (iVar7 == 0) {
-                        u32 *puVar8 = *(u32 **)(param_1 + 0x40);
-                        puVar8[0] = uStack_b8;
-                        puVar8[1] = uStack_b4;
-                        return 0;
-                    }
-                    return 1;
-                }
-                *(u32 *)(param_1 + 0x2c) = uStack_b8;
-                *(u32 *)(param_1 + 0x30) = uStack_b4;
-                *(u32 *)(param_1 + 0x34) = uStack_b0;
-                pcVar9 = pcVar9 + iVar11;
-                func_020063d8(param_1, 2);
-            }
-            pcVar9 = pcVar9 + (*pcVar9 != 0);
-            cVar5 = *pcVar9;
-            iVar11 = iVar10;
-        } while (cVar5 != 0);
-    }
-    if (iVar7 != 0) {
-        u32 *puVar8 = *(u32 **)(param_1 + 0x40);
-        puVar8[0] = *(u32 *)(param_1 + 0x1c);
-        puVar8[1] = *(u32 *)(param_1 + 0x20);
-        puVar8[2] = *(u32 *)(param_1 + 0x24);
-    }
-    return (iVar7 == 0);
-}
-
-u32 func_02006058(u8* p) {
-    u32* out = *(u32**)(p + 0x2c);
-    u8 hdr;
-    u16 v;
-    u32 cur[2];
-    u16* cnt = (u16*)(p + 0x22);
-    cur[0] = *(u32*)(p + 8);
-    cur[1] = *(u32*)(p + 0x24);
-    func_0200631c(cur, &hdr, 1);
-    out[4] = hdr & 0x7f;
-    out[3] = (hdr >> 7) & 1;
-    if (out[4] == 0) return 1;
-    if (*(u32*)(p + 0x30) != 0) {
-        cur[1] += out[4];
-    } else {
-        func_0200631c(cur, (u8*)out + 0x14, out[4]);
-        *((u8*)out + out[4] + 0x14) = 0;
-        if (out[3] != 0) {
-            func_0200631c(cur, &v, 2);
-            out[0] = *(u32*)(p + 8);
-            *(u16*)((u8*)out + 4) = v & 0xfff;
-            *(u16*)((u8*)out + 6) = 0;
-            out[2] = 0;
+        if (arc->name <= 0xff) {
+            len += 1;
+        } else if (arc->name <= 0xff00) {
+            len += 2;
         } else {
-            out[0] = *(u32*)(p + 8);
-            out[1] = *cnt;
-            *cnt = *cnt + 1;
+            len += 3;
         }
+        len += 2;
+        if (file_id != 0x10000) {
+            len += entry.name_len;
+        }
+        id = dir_id;
+        if (id != 0) {
+            func_020062d8(&file, id);
+            do {
+                func_020062d8(&file, file.parent);
+                file.arg.read.entry = &entry;
+                file.arg.read.skip_name = 1;
+                while (func_020063d8(&file, 3) == 0) {
+                    if (entry.is_directory != 0 && entry.u.dir.own_id == id) {
+                        len += entry.name_len + 1;
+                        break;
+                    }
+                }
+                id = file.prop.dir.own_id;
+            } while (id != 0);
+        }
+        info->total_len = len + 1;
+        info->dir_id = dir_id;
     }
-    *(u32*)(p + 0x24) = cur[1];
-    return 0;
-}
+    {
+        u8 *dst = info->buf;
+        u32 total;
+        u32 pos;
+        u32 len;
 
-int func_0200616c(u8 *p)
-{
-    struct T3 { u32 a, b, c; };
-    struct In { u32 obj; u32 ptr; } in;
-    struct Out { u32 off; u16 b; u16 c; } out;
-    u8 *rec = p + 0x2c;
-    u32 obj = *(u32 *)(p + 8);
-    in.obj = obj;
-    in.ptr = *(u32 *)(obj + 0x28) + *(u16 *)(rec + 4) * 8;
-    func_0200631c(&in, &out, 8);
-    *(struct T3 *)(p + 0x1c) = *(struct T3 *)rec;
-    if (*(u16 *)(rec + 6) == 0 && *(u32 *)(rec + 8) == 0) {
-        *(u16 *)(p + 0x22) = out.b;
-        *(u32 *)(p + 0x24) = *(u32 *)(obj + 0x28) + out.off;
-        *(u32 *)(p + 0x28) = out.c & 0xfff;
+        if (dst == 0) {
+            return 0;
+        }
+        total = info->total_len;
+        if (info->buf_len < total) {
+            return 1;
+        }
+        pos = 0;
+        if (arc->name <= 0xff) {
+            len = 1;
+        } else if (arc->name <= 0xff00) {
+            len = 2;
+        } else {
+            len = 3;
+        }
+        func_02004588(arc, dst + pos, len);
+        pos += len;
+        func_02004588(data_020473ac, dst + pos, 2);
+        func_020062d8(&file, dir_id);
+        if (file_id != 0x10000) {
+            u32 n;
+            file.arg.read.entry = &entry;
+            file.arg.read.skip_name = 0;
+            while (func_020063d8(&file, 3) == 0) {
+                if (entry.is_directory == 0 && entry.u.file.id == file_id) {
+                    break;
+                }
+            }
+            n = entry.name_len + 1;
+            func_02004588(entry.name, dst + total - n, n);
+            total -= n;
+        } else {
+            (dst + total)[-1] = 0;
+            total -= 1;
+        }
+        if (dir_id != 0) {
+            do {
+                func_020062d8(&file, file.parent);
+                file.arg.read.entry = &entry;
+                file.arg.read.skip_name = 0;
+                (dst + total)[-1] = '/';
+                total -= 1;
+                while (func_020063d8(&file, 3) == 0) {
+                    if (entry.is_directory != 0 && entry.u.dir.own_id == dir_id) {
+                        u32 n = entry.name_len;
+                        func_02004588(entry.name, dst + total - n, n);
+                        total -= n;
+                        break;
+                    }
+                }
+                dir_id = file.prop.dir.own_id;
+            } while (dir_id != 0);
+        }
     }
     return 0;
 }

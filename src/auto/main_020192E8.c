@@ -2,6 +2,29 @@
 #include "common.h"
 
 typedef struct { int key; int val; } SortEnt;
+
+/* One hardware sprite entry. */
+typedef struct {
+    u32 y : 8;
+    u32 affine : 2;
+    u32 mode : 2;
+    u32 mosaic : 1;
+    u32 color : 1;
+    u32 shape : 2;
+    u32 x : 9;
+    u32 matrix : 5;
+    u32 size : 2;
+    u16 tile : 10;
+    u16 priority : 2;
+    u16 palette : 4;
+    u16 param;
+} OamBits;
+typedef union {
+    u32 attr[2];
+    OamBits bits;
+} Oam;
+typedef struct { s32 x, y; } Offset2;
+typedef struct { u8 *data; u16 size; } TileCopy;
 extern u32 data_020799fc;
 extern u32 data_02078e24[4];
 void func_02019f18(u8 *, u32, u32);
@@ -66,82 +89,87 @@ void func_02019a1c(void) {
     }
 }
 
-void func_02019b74(u32 *dst, void *ents, u32 count) {
+void func_02019b74(Oam *dst, SortEnt *ents, u32 count)
+{
     extern u16 data_02078e34[];
     extern u16 data_02078df0;
     extern u16 data_02078df4;
     extern u16 data_02078de4;
-    extern u32 data_02078e0c[];
+    extern TileCopy *data_02078e0c;
     extern u32 *data_0208b288;
-    extern s16 data_02046878[];
-    extern s16 data_02046678[];
-    u16 i;
-    u32 local;
-    u32 cnt;
-    u32 n1;
-    u32 cv;
-    u32 w;
+    extern const s16 data_02046878[];
+    extern const s16 data_02046678[];
+    u16 *mtx = data_02078e34;
+    u16 i = 0;
     u8 *obj;
-    u16 *h;
-    u32 s24;
-    u32 s28;
     u32 n;
-    u32 *p;
-    s32 a;
-    s32 b;
-    s32 m;
-    u32 ix;
-    u32 sh;
+    s32 w;
+    s32 h;
+    s32 size;
+    u8 *src;
+    struct Off { volatile s32 x; s32 y; } off;
+    struct Tmp { volatile u32 a; volatile u32 b; } tmp;
+    u32 attr;
+    u32 attr1;
 
     if (count == 0) {
         return;
     }
-    i = 0;
     do {
-        obj = (u8 *)((u32 *)ents)[i * 2 + 1];
-        local = *(u32 *)(obj + 0xcc);
-        cnt = func_0202857c(&local);
-        n1 = func_02028554(&local);
-        func_02028554(&local);
-        s24 = 0;
-        s28 = 0;
-        while (cnt-- != 0) {
-            w = *(u32 *)(obj + 0x68) | func_0202857c(&local);
+        obj = (u8 *)ents[i].val;
+        src = *(u8 **)(obj + 0xcc);
+        n = func_0202857c(&src);
+        w = func_02028554(&src);
+        h = func_02028554(&src);
+        if (obj[0x138] & 4) {
+            off.y = 0;
+            off.x = 0;
+        } else {
+            off = *(struct Off *)&data_0208b288[0x44 / 4];
+        }
+        off.x = 0;
+        off.y = 0;
+        while (n-- != 0) {
+            tmp.a = attr = *(u32 *)(obj + 0x68) | func_0202857c(&src);
             if (data_02078de4 > 0x400 || data_02078df0 > 0x7f) {
                 break;
             }
-            dst[0] = w;
-            cv = func_02028568(&local);
-            dst[0] = (dst[0] & 0xfe00ffff) | (((*(u32 *)(obj + 0xc) - data_0208b288[0x34 / 4]) - s24 + cv) & 0x1ff) << 16;
-            cv = func_02028568(&local);
-            *(u8 *)dst = (u8)((*(u32 *)(obj + 0x10) - data_0208b288[0x38 / 4]) - s28 + cv);
-            h = (u16 *)(dst + 1);
-            *h = (*h & ~0xf000) | ((obj[0x128] & 0xf) << 12);
-            *h = (*h & ~0xc00) | ((obj[0x122] & 3) << 10);
-            *h = (*h & 0xfc00) | (data_02078de4 & 0x3ff);
-            n = func_02028554(&local);
+            dst->attr[0] = attr;
+            dst->bits.x = *(s32 *)(obj + 0xc) - data_0208b288[0x34 / 4] - off.x + func_02028568(&src);
+            dst->bits.y = *(s32 *)(obj + 0x10) - data_0208b288[0x38 / 4] - off.y + func_02028568(&src);
+            dst->bits.palette = obj[0x128];
+            dst->bits.priority = obj[0x122];
+            dst->bits.tile = data_02078de4;
+            size = func_02028554(&src);
+            data_02078e0c[data_02078df0].data = src;
+            data_02078e0c[data_02078df0].size = size;
+            src += size;
+            data_02078de4 += size >> 5;
             if (obj[0x133] != 0) {
                 if (data_02078df4 < 0x20) {
-                    ix = (obj[0x110] & 0xff) * 2;
-                    a = *(s16 *)(obj + 0x112);
-                    b = data_02046878[ix / 2];
-                    m = a * data_02046678[ix / 2];
-                    sh = (u32)(a * b * 0x100) >> 16;
-                    p = (u32 *)((u8 *)data_02078e0c + data_02078df4 * 8);
-                    *(u16 *)((u8 *)data_02078e34 + data_02078df4 * 8) = (u16)sh;
-                    *(u16 *)((u8 *)data_02078e34 + (data_02078df4 * 4 + 1) * 2) = (u16)((u32)(m * 0x100) >> 16);
-                    *(u16 *)((u8 *)data_02078e34 + (data_02078df4 * 4 + 2) * 2) = (u16)(-(u16)((u32)m >> 8));
-                    *(u16 *)((u8 *)data_02078e34 + (data_02078df4 * 4 + 3) * 2) = (u16)sh;
+                    s32 ang = *(s16 *)(obj + 0x110) & 0xff;
+                    s32 scale = *(s16 *)(obj + 0x112);
+                    u16 a = (scale * data_02046878[ang]) >> 8;
+                    u16 b = (scale * data_02046678[ang]) >> 8;
+                    dst->bits.x -= w >> 1;
+                    dst->bits.y -= h >> 1;
+                    dst->attr[0] &= ~0x3e000000;
+                    dst->attr[0] |= data_02078df4 << 25;
+                    mtx[data_02078df4 * 4] = a;
+                    mtx[data_02078df4 * 4 + 1] = b;
+                    mtx[data_02078df4 * 4 + 2] = -b;
+                    mtx[data_02078df4 * 4 + 3] = a;
                     data_02078df4++;
+                } else {
+                    attr = tmp.a & ~0x300;
+                    tmp.a = attr;
+                    attr1 = tmp.b;
+                    dst->attr[0] = attr;
+                    dst->attr[1] = attr1;
                 }
             }
-            dst += 2;
-            p = (u32 *)((u8 *)data_02078e0c + data_02078df4 * 8);
-            p[0] = local;
-            *(u16 *)&p[1] = n;
-            local += n;
-            data_02078de4 = data_02078de4 + (((s32)n) >> 5);
-            data_02078df4++;
+            dst++;
+            data_02078df0++;
         }
         i++;
     } while (i < count);
@@ -235,22 +263,20 @@ void func_0201a114(void)
   do
   {
     gap = (gap << 8) / 333;
-    if (swapped)
+    swapped = 0;
+    if (gap < 1)
     {
       gap = 1;
-      n = n;
-      swapped = gap < (n = 1);
     }
-    i = z;
+    i = 0;
     lim = n - gap;
     j = gap;
-    for (k = i; k < lim; k++, i++, j++)
+    for (k = 0; k < lim; k++, i++, j++)
     {
       if (a[i].key > a[j].key)
       {
         SortEnt t = a[i];
         a[i] = a[j];
-        swapped = z;
         a[j] = t;
         swapped = 1;
       }
@@ -262,18 +288,18 @@ void func_0201a114(void)
 
 extern u32 data_02078e18;
 extern u32 *data_0208b288;
+u32 func_02019954(void *p, u32 index) {
+    u32 *obj;
+    *(u32 *)((u8 *)p + 0x58) = index;
+    obj = data_0208b288;
+    return obj[0x178 / 4] + ((u32 *)obj[0x184 / 4])[index];
+}
 void func_02019930(void *a, u32 index) {
     register u32 *base = (u32 *)&data_0208b288;
     register u32 *obj = (u32 *)base[0];
     register u32 *offsets = (u32 *)obj[0x178/4];
     register u32 *arraybase = (u32 *)obj[0x17c/4];
     *(u32 *)((u8 *)a + 0xcc) = arraybase[index] + (u32)offsets;
-}
-u32 func_02019954(void *p, u32 index) {
-    u32 *obj;
-    *(u32 *)((u8 *)p + 0x58) = index;
-    obj = data_0208b288;
-    return obj[0x178 / 4] + ((u32 *)obj[0x184 / 4])[index];
 }
 extern void func_02001204(u32, u32, u32);
 extern void *func_0201a9cc(void *);
@@ -288,7 +314,6 @@ void func_020192e8(int param_1)
 {
     typedef struct { u32 a, b, c; } Vec3;
     u8 *p = (u8 *)param_1;
-    u8 *st;
 
     *(u32 *)(p + 0x14) += *(u32 *)(p + 0x2c);
     *(u32 *)(p + 0x18) += *(u32 *)(p + 0x30);
@@ -312,20 +337,14 @@ void func_020192e8(int param_1)
         func_02027960(param_1, param_1 + 0x20, param_1 + 0x14, *(u32 *)(p + 0xbc) + 0x10);
     }
     if (p[0x12f] == 0 && (*(u32 *)(p + 0x64) & 0x10000) != 0 && *(u32 *)(p + 0xd0) != 0) {
-        func_02016738(*(u32 *)(p + 0x30));
-        func_02015da0(0, 0, 0, 0);
-        *(u32 *)(p + 0x30) = func_0201633c();
+        *(s32 *)(p + 0x30) += 51.2;
     }
     if ((*(u32 *)(p + 0x64) & 0x2000000) != 0) {
         *(s32 *)(p + 0x2c) = (*(s32 *)(p + 0x2c) / 2) + (*(s32 *)(p + 0x2c) / 2) / 2;
         *(s32 *)(p + 0x34) = (*(s32 *)(p + 0x34) / 2) + (*(s32 *)(p + 0x34) / 2) / 2;
     }
-    if (*(u32 *)data_020799fc == 0) {
-        return;
-    }
-    if (((u8 *)*(u32 *)data_020799fc)[0x2a] == 0) {
-        return;
-    }
+    if (data_020799fc == 0) return;
+    if (((u8 *)data_020799fc)[0x2a] == 0) return;
     if (p[0x12f] == 0) return;
     if (*(u32 *)(p + 0x60) != 0) return;
     if ((*(u32 *)(p + 0x64) & 0x10000000) != 0) return;
@@ -333,36 +352,28 @@ void func_020192e8(int param_1)
     if (*(u32 *)(p + 0xd0) == 0) return;
     if ((*(u32 *)(p + 0x64) & 0x2000000) == 0) {
         func_0201adfc(param_1);
-        if (*(s32 *)(p + 0xc) < (s32)data_02078e24[0] || *(s32 *)(p + 0xc) > (s32)data_02078e24[2] ||
-            *(s32 *)(p + 0x10) < (s32)data_02078e24[1] || *(s32 *)(p + 0x10) > (s32)data_02078e24[3]) {
-            goto out_of_range;
+        if (*(s32 *)(p + 0xc) >= (s32)data_02078e24[0] && *(s32 *)(p + 0xc) <= (s32)data_02078e24[2] &&
+            *(s32 *)(p + 0x10) >= (s32)data_02078e24[1] && *(s32 *)(p + 0x10) <= (s32)data_02078e24[3]) {
+            *(u32 *)(p + 0x68) &= ~0x300;
+            p[0x133] = 0;
+            func_02033a50(p + 0xe4, func_02019954(p, 0x47));
+            *(s32 *)(p + 0x2c) = *(s32 *)(p + 0x30) = *(s32 *)(p + 0x34) = 0;
+        } else {
+            func_0201ab78(p);
         }
-        *(u32 *)(p + 0x68) &= ~0x300;
-        p[0x133] = 0;
-        func_02033a50(p + 0xe4, func_02019954(p, 0x47));
-        *(u32 *)(p + 0x34) = 0;
-        *(u32 *)(p + 0x30) = 0;
-        *(u32 *)(p + 0x2c) = 0;
-        return;
+    } else if ((*(u32 *)((u8 *)data_0208b288 + 8) & 4) == 0) {
+        *(u32 *)(p + 0x64) &= ~0x200;
+        if (((u8 *)data_0208b288)[0x1a] == 5) {
+            *(u16 *)(p + 0x118) = 0;
+            func_0201962c(param_1);
+        } else {
+            func_0201962c(param_1);
+            func_0202fcb4(param_1);
+            *(s32 *)(p + 0x2c) = *(s32 *)(p + 0x30) = *(s32 *)(p + 0x34) = 0;
+            *(u32 *)(p + 0xd0) = 0;
+        }
     }
-    st = (u8 *)data_0208b288;
-    if ((*(u32 *)(st + 8) & 4) != 0) return;
-    *(u32 *)(p + 0x64) &= ~0x200;
-    if (st[0x1a] == 5) {
-        *(u16 *)(p + 0x118) = 0;
-        func_0201962c(param_1);
-        return;
-    }
-    func_0201962c(param_1);
-    func_0202fcb4(param_1);
-    *(u32 *)(p + 0x34) = 0;
-    *(u32 *)(p + 0x30) = *(u32 *)(p + 0x34);
-    *(u32 *)(p + 0x2c) = *(u32 *)(p + 0x30);
-    *(u32 *)(p + 0xd0) = 0;
     *(u32 *)(p + 0x64) |= 2;
-    return;
-out_of_range:
-    func_0201ab78(p);
 }
 
 void func_0201962c(int param_1)

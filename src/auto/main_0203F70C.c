@@ -36,59 +36,66 @@ void func_0203f70c(void)
     *(volatile u16 *)0x05000000 = 0;
 }
 
+typedef struct { s32 x, y; } Position;
+
+typedef struct {
+    void *unk0[4];
+    Position pos;
+    u8 pad18[0x34 - 0x18];
+} AreaLayout;
+
+typedef struct {
+    u8 pad0[0xC];
+    u32 flags;
+    u8 pad10[6];
+    u8 areaLayout;
+    u8 backAreaLayout;
+    u8 altAreaLayout;
+    u8 backAltAreaLayout;
+    u8 pad1A[0x34 - 0x1A];
+    Position camera;
+    u8 pad3C[0x74 - 0x3C];
+    AreaLayout layouts[4];
+    u8 pad144[0x15A - 0x144];
+    u8 framesSinceRedraw;
+} GameState;
+
+#define gGame (*(GameState **)&data_0208b288)
+
 void func_0203f884(void)
 {
-  u8 **new_var;
-  u8 t;
-  u8 r5;
-  s32 a;
-  u8 **new_var2;
-  s32 b;
-  u32 idx;
-  new_var2 = (u8 **) (&data_0208b288);
-  if ((*((u8 *) (&data_02078dc8))) == 0)
-  {
-    if (!idx)
-    {
+    GameState *game;
+    u8 old = gGame->areaLayout;
+    u8 oldAlt;
+
+    if (data_02078dc8 == 0) {
+        return;
     }
-    return;
-  }
-  new_var = (u8 **) (&data_0208b288);
-  (*((u8 **) (&data_0208b288)))[0x16] = (*((u8 **) (&data_0208b288)))[0x17];
-  (*((u8 **) (&data_0208b288)))[0x17] = t;
-  if ((!((*((u32 *) ((*new_var2) + 0xc))) & 0x10)) && ((*((u8 **) (&data_0208b288)))[0x15a] >= 5))
-  {
-    r5 = (*new_var)[0x18];
-    func_0203f9fc();
-    (*((u8 **) (&data_0208b288)))[0x18] = (*((u8 **) (&data_0208b288)))[0x19];
-    (*((u8 **) (&data_0208b288)))[0x19] = r5;
-    (*((u8 **) (&data_0208b288)))[0x15a] = (5 * 0) * 5;
-    a = *((s32 *) ((*((u8 **) (&data_0208b288))) + 0x34));
-    b = *((s32 *) ((*((u8 **) (&data_0208b288))) + 0x38));
-    idx = (*((u8 **) (&data_0208b288)))[0x19];
-    *((s32 *) (((*((u8 **) (&data_0208b288))) + 0x84) + (idx * 0x34))) = a;
-    t = (*((u8 **) (&data_0208b288)))[0x16];
-    *((s32 *) (((*((u8 **) (&data_0208b288))) + 0x88) + (idx * 0x34))) = b;
-    *((s32 *) (((*((u8 **) (&data_0208b288))) + 0x84) + ((*((u8 **) (&data_0208b288)))[0x19] * 0x34))) -= 0x18;
-    idx = (*((u8 **) (&data_0208b288)))[0x19];
-    *((s32 *) (((*((u8 **) (&data_0208b288))) + 0x88) + (idx * 0x34))) -= 0x14;
-    idx = (*((u8 **) (&data_0208b288)))[0x19];
-    *((s32 *) (((*((u8 **) (&data_0208b288))) + 0x84) + (idx * 0x34))) >>= 4;
-    idx = (*((u8 **) (&data_0208b288)))[0x19];
-    *((s32 *) (((*((u8 **) (&data_0208b288))) + 0x88) + (idx * 0x34))) >>= 4;
-    idx = (*((u8 **) (&data_0208b288)))[0x19];
-    if ((*((s32 *) (((*((u8 **) (&data_0208b288))) + 0x84) + (idx * 0x34)))) < 0)
-    {
-      *((s32 *) (((*((u8 **) (&data_0208b288))) + 0x84) + (idx * 0x34))) = 0;
+    gGame->areaLayout = gGame->backAreaLayout;
+    gGame->backAreaLayout = old;
+    if (!(gGame->flags & 0x10)) {
+        if (gGame->framesSinceRedraw >= 5) {
+            oldAlt = gGame->altAreaLayout;
+            func_0203f9fc();
+            gGame->altAreaLayout = gGame->backAltAreaLayout;
+            gGame->backAltAreaLayout = oldAlt;
+            gGame->framesSinceRedraw = 0;
+            game = gGame;
+            game->layouts[game->backAltAreaLayout].pos = game->camera;
+            game->layouts[game->backAltAreaLayout].pos.x -= 0x18;
+            gGame->layouts[gGame->backAltAreaLayout].pos.y -= 0x14;
+            gGame->layouts[gGame->backAltAreaLayout].pos.x >>= 4;
+            gGame->layouts[gGame->backAltAreaLayout].pos.y >>= 4;
+            if (gGame->layouts[gGame->backAltAreaLayout].pos.x < 0) {
+                gGame->layouts[gGame->backAltAreaLayout].pos.x = 0;
+            }
+            if (gGame->layouts[gGame->backAltAreaLayout].pos.y < 0) {
+                gGame->layouts[gGame->backAltAreaLayout].pos.y = 0;
+            }
+        }
+        func_020274b4();
     }
-    idx = (*((u8 **) (&data_0208b288)))[0x19];
-    if ((*((s32 *) (((*((u8 **) (&data_0208b288))) + 0x88) + (idx * 0x34)))) < 0)
-    {
-      *((s32 *) (((*((u8 **) (&data_0208b288))) + 0x88) + (idx * 0x34))) = 0;
-    }
-  }
-  func_020274b4();
-  func_0203f5c4();
+    func_0203f5c4();
 }
 
 extern u8 *data_02079a0c;

@@ -33,12 +33,10 @@ unsigned int func_0200c9d0(unsigned int param_1, unsigned int param_2)
 void func_0200c9e0(param_1)
 int param_1;
 {
+    u16 b;
     u8 *cur;
     u16 a;
-    u16 b;
-    u32 base;
-    base = *(u32 *)&data_02078754;
-    cur = (u8 *)(base + param_1 * 0x5cc);
+    cur = *(u8 **)&data_02078754 + param_1 * 0x5cc;
     if (cur[0x1d4a] == 0) {
         return;
     }
@@ -48,7 +46,7 @@ int param_1;
     a = *(u16 *)(cur + 0x1d40);
     b = *(u16 *)(cur + 0x1d42);
     if (b <= a && a <= b + 2) {
-        *(u16 *)(cur + 0x1d40) = a + 1;
+        *(u16 *)(u32)(u64)(u32)(cur + 0x1d40) += 1;
         return;
     }
     *(u16 *)(cur + 0x1d40) = b;
@@ -84,78 +82,125 @@ void func_0200ca50(void) {
     return;
 }
 
+typedef struct {
+    u32 address;
+    u32 size;
+    void *buffer;
+    u32 state;
+} CacheEntry;
+typedef struct {
+    u32 unk_0;
+    u32 unk_4[3];
+    CacheEntry entries[4];
+} CacheWork;
+typedef struct {
+    u8 fileInfo[0x59c];
+    u32 offsets[7];
+    u16 sequence;
+    u16 unk_5ba;
+    u16 bitmap;
+    u8 unk_5be[4];
+    u8 valid;
+    u8 unk_5c3;
+    CacheWork *cache;
+    u32 *segments;
+} ParentSlot;
+typedef struct {
+    u8 unk_0[0x10];
+    CacheEntry *entry;
+    u8 unk_14[0xc];
+} CacheTask;
+typedef struct {
+    u8 unk_0[0x1524];
+    u8 slotCount;
+    u8 slotIndex;
+    u8 unk_1526[0x1788 - 0x1526];
+    ParentSlot slots[16];
+    u8 unk_7448[0x7c60 - 0x7448];
+    CacheTask task;
+} ParentWork;
+typedef struct {
+    u32 destination;
+    u32 size;
+    u32 romOffset;
+    u8 segment;
+} BlockInfo;
+typedef struct {
+    u8 type;
+    u16 slot;
+    u16 sequence;
+} BlockHeader;
+#define PARENT_WORK (*(ParentWork **)&data_02078754)
+void func_0200ce98(void *arg);
 int func_0200cbe4(void)
 {
-    u8 *base;
-    u8 *cur;
-    u32 out[4];
-    u8 st[6];
-    s32 i;
-    u32 uVar2;
-    u32 uVar3;
-    u32 *piVar8;
-    u32 *puVar6;
-    s32 k;
-    u8 bIdx;
+    BlockInfo info;
+    BlockHeader header;
+    u8 i;
+    u32 data;
+    u32 address;
+    CacheWork *cache;
+    ParentSlot *slot;
+    CacheTask *task;
+    ParentWork *work;
+    u32 offset;
 
-    base = *(u8 **)&data_02078754;
-    if (base[0x1524] == 0) {
+    if (PARENT_WORK->slotCount == 0) {
         return 0x15;
     }
-    i = 0;
-    do {
-        base[0x525] = (base[0x525] + 1) & 0xf;
-        cur = base + base[0x525] * 0x5cc;
-        if (cur[0x1d4a] != 0 && *(u16 *)(cur + 0x1d44) != 0) {
+    for (i = 0; i < 16; i++) {
+        work = *(ParentWork *volatile *)&data_02078754;
+        work->slotIndex = (work->slotIndex + 1) % 16;
+        if (PARENT_WORK->slots[PARENT_WORK->slotIndex].valid != 0 && PARENT_WORK->slots[PARENT_WORK->slotIndex].bitmap != 0) {
             break;
         }
-        i++;
-    } while (i < 16);
+    }
     if (i == 16) {
         return 0x15;
     }
-    func_0200c9e0();
-    base = *(u8 **)&data_02078754;
-    cur = base + base[0x525] * 0x5cc;
-    if (func_0200e064(out, base + 0x1d24 + base[0x525] * 0x5cc, *(u16 *)(cur + 0x1d40), base + 0x1788 + base[0x525] * 0x5cc) == 0) {
+    func_0200c9e0(PARENT_WORK->slotIndex);
+    if (func_0200e064(&info, PARENT_WORK->slots[PARENT_WORK->slotIndex].offsets, PARENT_WORK->slots[PARENT_WORK->slotIndex].sequence, &PARENT_WORK->slots[PARENT_WORK->slotIndex]) == 0) {
         return 0x15;
     }
-    base = *(u8 **)&data_02078754;
-    st[0] = 4;
-    *(u16 *)&st[2] = base[0x525];
-    cur = base + base[0x525] * 0x5cc;
-    *(u16 *)&st[4] = *(u16 *)(cur + 0x1d40);
-    uVar3 = func_02011a1c(st);
-    base = *(u8 **)&data_02078754;
-    bIdx = out[3];
-    cur = base + base[0x525] * 0x5cc;
-    uVar2 = (out[2] - *(u32 *)(cur + bIdx * 4 + 0x1d24)) + *(u32 *)(*(u8 **)(cur + 0x1d50) + bIdx * 4);
-    piVar8 = *(u32 **)(cur + 0x1d4c);
-    if (func_020112cc(piVar8, uVar2, uVar3, out[1]) == 0) {
-        cur = base + 0x7c60;
-        if (func_020115dc(cur) == 0 && *piVar8 != 0) {
-            k = 0;
-            puVar6 = 0;
-            do {
-                if (piVar8[k * 4 + 4 + 3] == 2) {
-                    if (puVar6 == 0 || piVar8[k * 4 + 4] < *puVar6) {
-                        puVar6 = &piVar8[k * 4 + 4];
-                    }
+    header.type = 4;
+    header.slot = PARENT_WORK->slotIndex;
+    header.sequence = PARENT_WORK->slots[PARENT_WORK->slotIndex].sequence;
+    data = func_02011a1c(&header, PARENT_WORK);
+    {
+        u32 seg = info.segment;
+        u32 rom = info.romOffset;
+        u8 *cur = (u8 *)PARENT_WORK;
+        u32 *table;
+        cur += cur[0x1525] * 0x5cc;
+        offset = *(u32 *)(cur + seg * 4 + 0x1d24);
+        table = *(u32 **)(cur + 0x1d50);
+        address = rom - offset + table[seg];
+        cache = *(CacheWork **)(cur + 0x1d4c);
+    }
+    if (func_020112cc(cache, address, data, info.size) == 0) {
+        task = &PARENT_WORK->task;
+        if (func_020115dc(task) == 0 && cache->unk_0 != 0) {
+            CacheEntry *oldest = 0;
+            CacheEntry *entries = cache->entries;
+            int k;
+
+            for (k = 0; k < 4; k++) {
+                if (entries[k].state == 2 && (oldest == 0 || oldest->address > entries[k].address)) {
+                    oldest = &entries[k];
                 }
-                k++;
-            } while (k < 4);
-            if (puVar6 == 0) {
+            }
+            if (oldest == 0) {
                 func_02004078();
             }
-            *piVar8 = 0;
-            puVar6[3] = 1;
-            *puVar6 = uVar2 & 0xffffffe0;
-            *(u32 **)(base + 0x7c60 + 0x10) = puVar6;
-            func_02011448(base + 0x7c60, 0x5cc, 0, 4);
+            cache->unk_0 = 0;
+            oldest->state = 1;
+            oldest->address = address & ~0x1f;
+            task->entry = oldest;
+            func_02011448(task, func_0200ce98, 0, 4);
         }
         return 0x15;
     }
-    return func_0200ecc0(out[1] + 6, *(u16 *)(base + base[0x525] * 0x5cc + 0x1d44));
+    return func_0200ecc0(info.size + 6, PARENT_WORK->slots[PARENT_WORK->slotIndex].bitmap, PARENT_WORK);
 }
 
 extern u32 data_02078754;

@@ -84,14 +84,14 @@ u8 data_02075130[4];
 
 void func_02033af0(char *s) {
     int i = 0;
-    char *dst = (char *)&data_0208afd8 + (*(u8 *)&data_0208afd0 << 5);
-    u8 n;
+    char *dst = data_0208afd8[data_0208afd0];
     while (*s != 0 && i < 31) {
         *dst++ = *s++;
         i++;
     }
-    n = *(u8 *)&data_0208afd0;
-    *(u8 *)&data_0208afd0 = n + 1;
-    ((char *)&data_0208afd8)[(n << 5) + i] = 0;
-    if (*(u8 *)&data_0208afd0 >= 20) { *(u8 *)&data_0208afd0 = 0; }
+    data_0208afd8[data_0208afd0][i] = 0;
+    data_0208afd0++;
+    if (data_0208afd0 >= 20) {
+        data_0208afd0 = 0;
+    }
 }

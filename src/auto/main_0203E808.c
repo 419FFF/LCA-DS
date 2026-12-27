@@ -46,64 +46,65 @@ extern void func_0203eba4(u32);
 extern void func_0203eb64(u32);
 extern void func_0203eb24(u32);
 extern void func_0203c4e0(u32);
-void func_0203e808(int param_1, int param_2, u32 param_3)
+extern void func_02024f80(u32, u32, u8, u16 *);
+typedef struct {
+  u32 unk_0;
+  u32 unk_4;
+  u32 unk_8;
+  u32 unk_c;
+  u32 unk_10;
+  u32 unk_14;
+  u32 unk_18;
+} ThreadConfig;
+void func_0203e808(int index, u32 heap, u32 heapSize)
 {
-  u32 local_30[8];
-  u32 uVar5;
-  u32 uVar6;
+  ThreadConfig config;
 
-  if (data_020952a0 != 0)
+  if (data_020952bc != 0)
   {
     func_0203e620();
   }
-  data_020952c8 = 0xffffffff;
-  data_020952d0 = 0xffffffff;
-  data_020952cc = 0xffffffff;
-  data_020952d8 = 8;
-  if (param_2 != 0)
+  data_020952dc = -1;
+  data_020952a0 = -1;
+  data_020952cc = -1;
+  data_020952c8 = 8;
+  if (heap != 0)
   {
     data_020952c4 = 0;
-    data_020952b0 = 0;
-    func_0203e4a8(0, (u32)&data_020952b4, 0, 0, param_2, param_3);
+    data_020952a8 = 0;
+    func_0203e4a8(0, 0x52800, 0, 0, heap, heapSize);
   }
   else
   {
     if (data_020952c4 == 0)
     {
-      data_020952c4 = func_02003ab8(0, 0xffffffff, (u32)&data_020952b4);
+      data_020952c4 = func_02003ab8(0, -1, 0x52800);
     }
-    data_020952b0 = (u32)&data_020952b4;
-    func_0203e4a8(data_020952c4, (u32)&data_020952b4, 0, data_020952b8, 0, 0);
+    data_020952a8 = 0x52800;
+    func_0203e4a8(data_020952c4, 0x52800, 0, (u32)data_020730ec, 0, 0);
   }
-  uVar6 = data_020952d8;
-  data_020952a8 = 0;
-  data_020952a4 = 0;
-  data_020952d8 = 0;
-  func_0203e2d0(uVar6);
-  uVar5 = func_0203ddcc(data_020730ec[param_1]);
-  data_020952d0 = uVar5;
-  if (param_2 == 0)
-  {
-    uVar5 = func_0203ea70(data_020730a4[param_1]);
-    data_020952ac = uVar5;
-    uVar5 = func_0203ea70(data_020730c8[param_1]);
-    data_020952dc = uVar5;
-    uVar5 = func_0203ddcc(data_0207305c[param_1]);
-    data_020952a4 = uVar5;
-  }
-  local_30[0] = data_02073040[0];
-  uVar5 = func_0203ca40(local_30, 5, data_020952d8, 0x10, 1);
-  data_020952b8 = uVar5;
-  func_0203ccc8(data_020952a4);
-  uVar5 = data_020952a0;
-  data_020952a0 = 1;
-  func_0203eba4(uVar5);
-  func_0203eb64(data_02073080[0]);
-  func_0203eb24(data_020952dc);
-  func_0203c4e0(1);
-  data_020952a8 = data_020952dc;
+  data_020952d0 = 0;
   data_020952b0 = 0;
-  return;
+  data_020952cc = 0;
+  func_0203e2d0(data_020952c8);
+  data_020952dc = func_0203ddcc(data_020730a4[index]);
+  if (heap == 0)
+  {
+    data_020952d0 = func_0203ea70(data_020730c8[index]);
+    data_020952b0 = func_0203ea70(data_0207305c[index]);
+    data_020952cc = func_0203ddcc(data_02073080[index]);
+  }
+  config = *(ThreadConfig *)data_02073040;
+  config.unk_10 = data_020952b0;
+  data_020952ac = func_0203ca40((u32 *)&config, 5, data_020952c8, 0x10, 1);
+  func_0203ccc8(data_020952cc);
+  data_020952bc = 1;
+  func_0203eba4(data_020952d8);
+  func_0203eb64(data_020952a4);
+  func_0203eb24(data_020952b8);
+  func_0203c4e0(1);
+  data_020952d4 = data_020952a4;
+  data_020952b4 = 0;
 }
 
 int func_0203ea70(void *arg) {
@@ -139,12 +140,10 @@ int func_0203ebe4(unsigned int a, unsigned int b, unsigned int c) {
         }
         return func_0203e008(v & 0x7fffffffu, a, b, c);
     }
-    v = data_020952dc;
-    r = (int)v;
-    if (v == 0xffffffffu) {
-        return r;
+    if (data_020952dc != 0xffffffffu) {
+        return func_0203e008(data_020952dc, a, b, c);
     }
-    return func_0203e008(v, a, b, c);
+    return -1;
 }
 
 void func_0203ec80(void) {
@@ -287,15 +286,10 @@ void func_0203ef0c(u8 *param)
 
 void func_0203f0d4(void)
 {
-  u8 uVar6 = 5;
-  u32 uVar3;
-  u32 uVar4;
-  s32 iVar2;
-  u16 cVar1;
-  s32 r9;
-  s32 r8;
-  u32 local0 = 0x1f;
-  u32 local1 = 0xb;
+  s32 color = 5;
+  s32 limit;
+  s32 i;
+  u16 width;
   if (((s32) ((*((u16 *) 0x027fffa8)) & 0x8000)) >> 15)
   {
     func_020084fc();
@@ -305,73 +299,52 @@ void func_0203f0d4(void)
   {
     func_02034a78();
     func_0203495c();
-    if (func_02034fc0() != 1)
+    while (func_02034fc0() != 1)
     {
-      do
-      {
-        VBlankIntrWait();
-      }
-      while (func_02034fc0() != 1);
+      VBlankIntrWait();
     }
     func_02034914();
   }
   func_020010c0(2);
-  {
-    u32 *reg = (u32 *) 0x04001000;
-    *reg = ((*reg) & 0xffffe0ff) | (iVar2 = 0x1800);
-  }
+  *(u32 *) 0x04001000 = (*(u32 *) 0x04001000 & 0xffffe0ff) | 0x1800;
   func_020013e8(0xc0, (u32) data_0208b314, 0x80);
   func_020013e8(0, data_02073100, 0x800);
   data_02078dc8 = 1;
-  iVar2 = 0;
-  do
+  for (i = 0; i < 0x3c; i++)
   {
     func_02034604();
-    iVar2 = iVar2 + 1;
   }
-  while (iVar2 < 0x3c);
-  func_0203459c(*((u32 *) ((*((u32 *) data_0208b288)) + 0x16c)), (u32) data_02045bf4);
-  if ((*((u8 *) ((*((u32 *) data_0208b288)) + 0x128))) == 3)
+  func_0203459c(*(u32 *) (data_0208b288 + 0x16c), (u32) data_02045bf4);
+  if (*(u8 *) (data_0208b288 + 0x128) == 3)
   {
-    uVar6 = 6;
+    color = 6;
   }
-  uVar3 = func_02034610(0x1e);
-  cVar1 = func_02012a1c(data_0208b954, &data_02073104, uVar3);
-  func_02024f80(8, (u8) (cVar1 + 2), 6, data_02073100);
+  width = func_02012a1c(data_0208b954, &data_02073104, func_02034610(0x1e));
+  func_02024f80(8, (u8) (width + 2), color, (u16 *) data_02073100);
   func_02001450(data_0208b954, 10, 1);
-  if ((*((u8 *) ((*((u32 *) data_0208b288)) + 0x128))) == 3)
+  if (*(u8 *) (data_0208b288 + 0x128) == 3)
   {
-    uVar3 = func_02034610(0x1f);
-    func_02012a1c(data_0208b954, &data_02073108, uVar3);
+    func_02012a1c(data_0208b954, &data_02073108, func_02034610(0x1f));
     func_02001450(data_0208b954, 0xb, 1);
   }
   func_02000fb4(2);
-  r9 = 0x3c;
-  r8 = 0;
+  limit = 0x3c;
   if (data_02075120 != 0)
   {
-    r9 = 0x258;
+    limit = 0x258;
   }
-  if (r9 <= 0)
-  {
-    return;
-  }
-  do
+  for (i = 0; i < limit; i++)
   {
     func_02034604();
-    uVar4 = func_02034610(0x1e);
-    cVar1 = func_02012a1c(data_0208b954, &data_0207310c, uVar4);
-    func_02024f80(8, (u8) (cVar1 + 2), uVar6, data_02073100);
+    width = func_02012a1c(data_0208b954, &data_0207310c, func_02034610(0x1e));
+    func_02024f80(8, (u8) (width + 2), color, (u16 *) data_02073100);
     func_02001450(data_0208b954, 10, 1);
-    if ((*((u8 *) ((*((u32 *) data_0208b288)) + 0x128))) == 3)
+    if (*(u8 *) (data_0208b288 + 0x128) == 3)
     {
-      uVar4 = func_02034610(local0);
-      func_02012a1c(data_0208b954, &data_02073110, uVar4);
-      func_02001450(data_0208b954, local1, 1);
+      func_02012a1c(data_0208b954, &data_02073110, func_02034610(0x1f));
+      func_02001450(data_0208b954, 0xb, 1);
     }
-    r8 = r8 + 1;
   }
-  while (r8 < r9);
 }
 
 #pragma opt_propagation off
@@ -393,6 +366,7 @@ void func_0203f370(u32 a, u32 b, u32 c, u32 d, u16 e, u16 f) {
 extern unsigned int data_0208b288;
 extern unsigned short data_04000054, data_04000050, data_04001054;
 extern unsigned int data_02079928;
+void func_0203f44c(void);
 void func_0203f3d4(void) {
     func_0203f44c();
     if (*(u8 *)(*(u32 *)&data_0208b288 + 0x1a) == 3) {
@@ -405,26 +379,24 @@ void func_0203f3d4(void) {
     func_0203fab0();
 }
 
-int func_0203f44c(void)
+void func_0203f44c(void)
 {
-  extern unsigned char data_0208aeb4;
-  unsigned char new_var;
-  extern unsigned char data_020799cc;
-  extern unsigned char data_020799d8;
-  extern unsigned char data_020799d0;
-  int k;
-  if (data_0208aeb4 != 0)
-  {
-    if (1)
-    {
-      return;
+    extern u8 data_0208aeb4;
+    extern u8 data_020799cc;
+    extern u8 data_020799d8;
+    extern u8 data_020799d0;
+    u16 r, g, b;
+
+    if (data_0208aeb4 != 0) {
+        return;
     }
-  }
-  if (((!data_020799cc) && (!data_020799cc)) && (!data_020799cc))
-  {
-  }
-  k = 16 - (*((unsigned short *) data_0208b288));
-  *((volatile unsigned short *) 0x5000000) = (unsigned short) (((((unsigned short) (((new_var = data_020799d8) * k) >> 4)) << 10) | (((unsigned short) (((unsigned short) (data_020799d0 * k)) >> 4)) << 5)) | ((unsigned short) ((data_020799cc * k) >> 4)));
+    r = data_020799cc;
+    g = data_020799d0;
+    b = data_020799d8;
+    r = (r * (16 - *(u16 *)data_0208b288)) >> 4;
+    g = (g * (16 - *(u16 *)data_0208b288)) >> 4;
+    b = (b * (16 - *(u16 *)data_0208b288)) >> 4;
+    *(volatile u16 *)0x5000000 = (b << 10) | (g << 5) | r;
 }
 
 extern u8 data_020799cc;

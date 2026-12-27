@@ -20,12 +20,10 @@ void func_0200657c(unsigned char *p, unsigned int value);
 void func_0200657c(unsigned char *p, unsigned int value)
 {
   int irq = func_02003ffc();
-  unsigned char **new_var;
+
   func_020072a0(p);
-  *((unsigned int *) (p + 0x14)) = value;
-  *((unsigned int *) (0xc + p)) &= ~0xf;
-  *((unsigned int *) (p + 0x14)) = value;
-  new_var = &p;
-  func_02002a04((*new_var) + 0x18);
-  func_02004010((void *) irq);
+  *(u32 *)(u32)(u64)(u32)(p + 0xc) &= ~0xf;
+  *(u32 *)(p + 0x14) = value;
+  func_02002a04(p + 0x18);
+  func_02004010((void *)irq);
 }

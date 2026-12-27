@@ -63,12 +63,6 @@ void func_020126cc(u32 *p);
 void func_02012700(u32 a, u32 *b);
 
 extern u8 * _L_02011aec;
-u32 const LITERAL1_ADDR = 0x27ffc30;
-u32 const LITERAL2_VAL = 0xffff;
-u32 const ADDR2_OFFSET = 0x50c;
-u32 const ADDR3_OFFSET = 0x518;
-extern u32 data_02078794[];
-static const u32 lit_pool[] = {0x50c, 0xffff};
 
 int func_020124b4();
 int func_020124b4(int a, S8 b, S8 c, u32 flags);

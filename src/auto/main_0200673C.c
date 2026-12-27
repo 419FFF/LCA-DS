@@ -24,21 +24,20 @@ extern List660 data_020770ac;
 int func_02006cc0(int, int);
 
 void func_0200673c(void *self, int param_2) {
-    int param_1 = (int)self;
-    u32 *flag = (u32 *)(param_1 + 0x10);
-    u32 flags = *flag;
-    if (flags & 0x100) {
-        *flag = flags & ~0x100;
-        func_0200657c((unsigned char *)*(int *)(param_1 + 0x18), param_2);
-        if (func_02006a24(param_1)) {
+    u8 *obj = (u8 *)self;
+    if (((*(u32 *)(obj + 0x10) & 0x100) ? 1 : 0) != 0) {
+        u8 *p = *(u8 **)(obj + 0x18);
+        *(u32 *)(u32)(u64)(u32)(obj + 0x10) &= ~0x100;
+        func_0200657c(p, param_2);
+        if (func_02006a24(obj)) {
             func_02006984();
         }
     } else {
-        int p = *(int *)(param_1 + 0x18);
+        u8 *p = *(u8 **)(obj + 0x18);
         int r = func_02003ffc();
         *(int *)(p + 0x14) = param_2;
-        *flag &= ~0x200;
-        func_02002a04(param_1 + 0xc);
+        *(u32 *)(u32)(u64)(u32)(obj + 0x10) &= ~0x200;
+        func_02002a04(obj + 0xc);
         func_02004010((void *)r);
     }
 }

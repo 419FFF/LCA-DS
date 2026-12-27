@@ -78,9 +78,9 @@ int func_0200cf34(void)
             r4 = r4 | (1 << i);
         }
     }
-    st[0] = (u8)(2 + 1);
+    st[0] = 3;
     *(u16 *)&st[2] = r5;
-    ret = func_02011a1c(st);
+    ret = func_02011a1c(st, base);
     if (ret != 0) {
         base = *(u8 **)&data_02078754;
         func_02004588(base + 0x1788 + r5 * 0x5cc, ret, 0xe4);
@@ -110,31 +110,96 @@ void func_0200d128(void *arg)
     } while (i <= 15);
 }
 
-extern int *unk_0834;
-u16 func_0200c9d0(u16, int);
-u32 func_020118d8(int, void *, u32);
-void func_0200d1d0(int param_1, u32 param_2)
-{
-    u8 auStack_50[2];
-    u8 uVar1;
+/* The wireless multiboot parent's work area (data_02078754 points to it). */
+typedef struct {
+    u8 color : 4;
+    u8 playerNo : 4;
+    u8 name[0x15];
+} MbUserInfo;
 
-    if (param_2 == 0) {
-        return;
-    }
-    if (param_2 > 0xf) {
-        return;
-    }
-    uVar1 = func_020118d8(param_1 + 10, auStack_50, param_2);
-    switch (auStack_50[0]) {
-    case 9:
-        break;
-    case 10:
-        break;
-    case 11:
-        break;
-    default:
-        break;
-    }
+typedef struct {
+    u8 pad0[0x14];
+    u32 ggid;
+    u8 maxPlayers;
+} MbGameInfo;
+
+typedef struct {
+    u8 data[0x5b0];
+    MbGameInfo *info;
+    u8 pad5b4[4];
+    u16 currentBlock;  /* 0x1d40 */
+    u16 nextBlock;     /* 0x1d42 */
+    u16 doneMask;      /* 0x1d44 */
+    u16 playerMask;    /* 0x1d46 */
+    u16 memberMask;    /* 0x1d48 */
+    u8 active;         /* 0x1d4a */
+    u8 pad5c3[9];
+} MbFile;
+
+typedef struct {
+    u8 pad0[0x1340];
+    MbUserInfo user[15];   /* 0x1340 */
+    u16 version[15];       /* 0x148a */
+    u32 ggid[16];          /* 0x14a8 */
+    u32 state[15];         /* 0x14e8 */
+    u8 pad1524[2];
+    u8 fileId[15];         /* 0x1526 */
+    u8 memberCount;        /* 0x1535 */
+    u16 memberMask;        /* 0x1536 */
+    u8 pad1538[0x21c];
+    u16 request[15];       /* 0x1754 */
+    u8 pad1772[0x16];
+    MbFile file[16];       /* 0x1788 */
+} MbParent;
+
+typedef struct {
+    u8 type;
+    u16 block;
+    u8 data[0x10];
+} MbMessage;
+
+typedef struct {
+    u32 ggid;
+    MbUserInfo user;
+    u16 version;
+    u8 rest[4];
+} MbRequest;
+
+#define gParent (*(MbParent **)&data_02078754)
+
+u16 func_0200c9d0(u16, int);
+u8 *func_020118d8(int, void *, u32);
+void func_0200dc2c(int, int, void *);
+
+static inline void mbSetBit(u16 *mask, u32 id)
+{
+    *mask |= 1 << id;
 }
 
-extern u8 data_020473b4;
+static inline void mbClearBit(u16 *mask, u32 id)
+{
+    *mask &= ~(1 << id);
+}
+
+static inline void mbIncrement(u8 *count)
+{
+    (*count)++;
+}
+
+static inline void mbSetRequest(u32 index, MbRequest *req, u32 id)
+{
+    gParent->ggid[index] = req->ggid;
+    gParent->version[index] = req->version;
+    func_02004588(&req->user, &gParent->user[index], sizeof(MbUserInfo));
+    gParent->user[index].playerNo = (u8)id;
+}
+
+static inline void mbJoinFile(u32 id, u32 file)
+{
+    mbIncrement((u8 *)(data_02078754 + 0x1535));
+    mbSetBit((u16 *)(data_02078754 + 0x1536), id);
+    gParent->fileId[id - 1] = file;
+    mbSetBit((u16 *)(data_02078754 + file * 0x5cc + 0x1d46), id);
+    mbSetBit((u16 *)(data_02078754 + file * 0x5cc + 0x1d48), id);
+    gParent->request[id - 1] = 0;
+}

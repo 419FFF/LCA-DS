@@ -19,97 +19,40 @@ extern void func_0203d970(u8 *obj);
 extern u32 data_020919c8;
 
 void func_0203c428(u32 *p, s16 *out, s32 count) {
-    u32 remaining = p[3];
-    s8 *base;
-    u32 phase, inc;
+    s32 sample;
     s32 scale;
+    s8 *base;
+    u32 phase;
+    u32 inc;
+    u32 remaining = p[3];
+    u32 zero;
     if (remaining == 0) return;
-    scale = p[6]; base = (s8 *)p[0]; phase = p[1]; inc = p[2];
-    if (count > 0) {
-        do {
-            if (phase >= remaining) {
-                phase -= remaining;
-                base += p[4];
-                remaining = p[5];
-                p[3] = remaining;
-                p[4] = 0;
-                if (remaining == 0) return;
-            }
-            count--;
-            *out = *out + (s16)((s8)base[phase >> 12] * scale);
-            out++;
-            phase += inc;
-        } while (count > 0);
+    scale = p[6];
+    base = (s8 *)p[0];
+    phase = p[1];
+    inc = p[2];
+    zero = 0;
+    while (count > 0) {
+        sample = phase >> 12;
+        if (phase >= remaining) {
+            phase -= remaining;
+            base += p[4];
+            remaining = p[5];
+            p[3] = remaining;
+            p[4] = zero;
+            if (remaining == 0) return;
+            sample = phase >> 12;
+        }
+        sample = base[sample];
+        phase += inc;
+        sample = (s32)((u32)sample << 24) >> 24;
+        sample *= scale;
+        sample = *out + (s16)sample;
+        *out = sample;
+        out++;
+        count--;
     }
-    p[0] = (u32)base; p[1] = phase; p[3] = remaining;
-}
-
-void func_0203c4e0(u32 value) {
-    *(u32 *)((u8 *)data_020919cc + 0x2000 + 0x3c0) = value;
-}
-
-void func_0203c4f8(void) {
-    #define G (*(u8 **)&data_020919cc)
-    #define H (*(u8 **)&data_020919d0)
-    #define W(o) (*(s32 *)(H + (o)))
-    s32 i, n;
-    u8 *r;
-    u8 *q;
-    s32 k1;
-    s32 k2;
-    if (*(s16 *)(G + 0x23bc) == 0) return;
-    r = 0;
-    i = 0;
-    *(u16 *)(H + 0x38) = 0;
-    *(u16 *)(H + 0x3a) = 0;
-    *(u8 *)(H + 0x4c) = 0;
-    q = H + 0x54;
-    n = W(0x40);
-    k1 = 0xa14;
-    k2 = 0xa64;
-    if (W(0xf94) > 0) {
-        s32 kk = k1;
-        do {
-            r = func_0203c69c(H + kk, r, n);
-            i++;
-            kk += 0x58;
-        } while (i < W(0xf94));
-    }
-    W(0x40)++;
-    if (W(0xf94) > 0) {
-        i = 0;
-        do {
-            func_0203b318(H + k2, q, i);
-            i++;
-            q += 0x9c;
-            k2 += 0x58;
-        } while (i < W(0xf94));
-    }
-    if (W(0x40) != W(0x8)) return;
-    W(0x44)++;
-    if ((u32)W(0x44) >= *(u32 *)(*(u8 **)H + 0x34)) {
-        W(0x44) = 0;
-        W(0x48)++;
-        if (*(s32 *)(G + 0x23c0) == 0) *(s16 *)(G + 0x23bc) = 0;
-    }
-    W(0x40) = 0;
-}
-
-u32 func_0203d018(volatile u32 *state, u8 *p);
-u32 func_0203d07c(u32 *state, u8 *p);
-void func_0203c7a4(void) {
-    u32 i;
-    u32 off;
-    u8 *base;
-    *(u16 *)((u8 *)data_020919cc + 0x23bc) = 0;
-    base = *(u8 **)&data_020919d0;
-    if (*(u32 *)(base + 0xf94) == 0) return;
-    i = 0;
-    off = 0;
-    do {
-        *(u32 *)(base + off + 0x6c) = 0;
-        i++;
-        off += 0x9c;
-        base = *(u8 **)&data_020919d0;
-    } while (i < *(u32 *)(base + 0xf94));
+    p[0] = (u32)base;
+    p[1] = phase;
+    p[3] = remaining;
 }

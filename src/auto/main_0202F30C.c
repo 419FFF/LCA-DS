@@ -6,14 +6,14 @@ extern u8 *data_0208b28c;
 extern void func_020301e4(void);
 extern void func_0202f76c();
 extern void func_02027960();
-extern u16 data_0208b288;
+extern u8 *data_0208b288;
 extern void *data_02078e18;
 u16 param_1;
 extern void func_0202f838();
 extern u32 data_020799fc;
-extern u32 data_02075120;
-extern u32 data_0208aeb0;
-extern u32 data_0208aec4[3];
+extern u16 data_02075120;
+extern u8 data_0208aeb0;
+extern s32 data_0208aec4[3];
 extern u32 data_02045f98;
 extern u32 data_02045f9c[23];
 extern u32 data_020799f8;
@@ -38,72 +38,105 @@ void func_0202f30c(u8 *p) {
 
 void func_0202f424(void)
 {
-  u8 *s;
+  typedef struct { s32 x, y; } Vec2;
+  int flags;
   u8 *p;
-  int saved_x;
-  int saved_y;
-  u16 flags;
+  Vec2 old;
+  int active;
   int dx;
   int dy;
   int vx;
   int vy;
+  int moveY;
+  int moveX;
+  u8 *cam = data_0208b288;
 
-  s = *(u8 **)&data_0208b288;
-  p = *(u8 **)(s + 0x1b4);
-  saved_x = *(int *)(s + 0x34);
-  saved_y = *(int *)(s + 0x38);
+  active = 1;
+  p = *(u8 **)(cam + 0x1b4);
+  old = *(Vec2 *)(cam + 0x34);
   if (p == 0) {
     return;
   }
-  if (s[0x1f] != 0) {
+  if (cam[0x1f] != 0) {
     return;
   }
   if (*(u32 *)(p + 0x64) & 0x1000) {
     return;
   }
-  dx = *(int *)(p + 0xc) - saved_x - 0x70;
-  dy = *(int *)(p + 0x10) - saved_y - 0x42;
+  dx = (*(s32 *)(p + 0xc) - *(s32 *)(cam + 0x34) - 0x70) << 8;
+  dy = (*(s32 *)(p + 0x10) - *(s32 *)(cam + 0x38) - 0x42) << 8;
+  if (data_02075120 != 0) {
+    active = 0;
+  }
   flags = *(u16 *)(p + 0xfe);
-  if ((flags & 0x100) == 0 && (flags & 0x200) == 0 || *(s16 *)(s + 0x30) != 0 || data_02075120 != 0) {
-    data_0208aeb0 = 0;
-    vx = 0;
-    vy = 0;
-  } else {
+  if (((flags & 0x100) || (flags & 0x200)) && *(u16 *)(cam + 0x30) == 0 && active) {
     if (flags & 0x20) {
       vx = 0x5000;
       vy = 0x5000;
-      if (s[0x1a] != 5) p[0x13e] = 7;
+      if (cam[0x1a] != 5) {
+        p[0x13e] = 7;
+      }
     } else if (flags & 0x10) {
-      vy = -0x5000;
-      vx = vy;
-      if (s[0x1a] != 5) p[0x13e] = 3;
-    } else if (flags & 0x40) {
-      vy = 0x5000;
       vx = -0x5000;
-      if (s[0x1a] != 5) p[0x13e] = 1;
-    } else if (flags & 0x80) {
       vy = -0x5000;
+      if (cam[0x1a] != 5) {
+        p[0x13e] = 3;
+      }
+    } else if (flags & 0x40) {
+      vx = -0x5000;
+      vy = 0x5000;
+      if (cam[0x1a] != 5) {
+        p[0x13e] = 1;
+      }
+    } else if (flags & 0x80) {
       vx = 0x5000;
-      if (s[0x1a] != 5) p[0x13e] = 5;
+      vy = -0x5000;
+      if (cam[0x1a] != 5) {
+        p[0x13e] = 5;
+      }
     } else {
-      vx = 0;
-      vy = 0;
+      vx = vy = 0;
     }
     data_0208aeb0 = 1;
+  } else {
+    data_0208aeb0 = 0;
+    if ((*(u32 *)(p + 0x64) & 0x2000000) && (*(u32 *)(cam + 0xc) & 0x200) && !(*(u32 *)(cam + 8) & 0x100)
+        && !(*(u32 *)(p + 0x64) & 0x80)) {
+      if (p[0x131] == 0 && *(u16 *)(cam + 0x30) == 0 && ((flags = *(u16 *)(p + 0xfe)) & 0xf0) && p[0x130] == 0) {
+        vx = data_0208aec4[0] * ((Vec12 *)&data_02045f98)[*(s8 *)(p + 0x13e)].x;
+        vy = data_0208aec4[1] * ((Vec12 *)data_02045f9c)[*(s8 *)(p + 0x13e)].x;
+        data_0208aec4[0] += 2;
+        data_0208aec4[1] += 1;
+        data_0208aec4[0] = data_0208aec4[0] > 0x46 ? 0x46 : data_0208aec4[0];
+        data_0208aec4[1] = data_0208aec4[1] > 0x32 ? 0x32 : data_0208aec4[1];
+      } else {
+        vx = vy = 0;
+        data_0208aec4[0] = 0;
+        data_0208aec4[1] = 0;
+      }
+    } else {
+      vx = vy = 0;
+    }
   }
-  dx = (dx * 0x100 - vx) >> 12;
-  dy = (dy * 0x100 - vy) >> 12;
-  if (dx > 3) dx = 3;
-  if (dx < -3) dx = -3;
-  if (dy > 2) dy = 2;
-  if (dy < -2) dy = -2;
-  *(int *)(s + 0x34) += dx;
-  *(int *)(s + 0x38) += dy;
-  if ((u32)(((*(int *)(data_02045f98 + 0x10)) - 0x20) * 8) <= ((*(u32 *)(s + 0x34)) & 0xffff)) {
-    *(int *)(s + 0x34) = saved_x;
+  moveX = (dx - vx) >> 12;
+  moveY = (dy - vy) >> 12;
+  if (moveX > 3) {
+    moveX = 3;
+  } else if (moveX < -3) {
+    moveX = -3;
   }
-  if ((u32)(((*(int *)(*(int *)data_020799f8 + 0x14)) - 0x18) * 8) <= ((*(u32 *)(s + 0x38)) & 0xffff)) {
-    *(int *)(s + 0x38) = saved_y;
+  if (moveY > 2) {
+    moveY = 2;
+  } else if (moveY < -2) {
+    moveY = -3;
+  }
+  *(s32 *)(data_0208b288 + 0x34) += moveX;
+  *(s32 *)(data_0208b288 + 0x38) += moveY;
+  if ((u16)*(s32 *)(data_0208b288 + 0x34) >= (*(u32 *)(data_020799f8 + 0x10) - 0x20) * 8) {
+    *(s32 *)(data_0208b288 + 0x34) = old.x;
+  }
+  if ((u16)*(s32 *)(data_0208b288 + 0x38) >= (*(u32 *)(data_020799f8 + 0x14) - 0x18) * 8) {
+    *(s32 *)(data_0208b288 + 0x38) = old.y;
   }
 }
 
@@ -138,7 +171,7 @@ void func_0202f76c(void)
 }
 
 extern u16 data_02046678[256];
-extern u8 data_0208aeb8[4];
+extern u16 data_0208aeb8;
 extern u8 data_0208aeb4[4];
 extern u8 data_0208b294[16];
 extern void func_0201980c(void *, u16, s32);
@@ -147,30 +180,106 @@ extern void func_02001234(s32);
 extern void func_02019a0c(void *, void *);
 extern s32 func_020166fc(void);
 extern s32 func_02017e80(s32, s32, s32, s32);
-void func_0202f838(u8 *p)
-{
-    u8 *q;
-    u8 *o;
-    s32 i;
-    u8 *ptr;
+extern void func_0201baf0(void);
 
-    data_0208b294[0] = 0;
-    func_020166fc();
-    q = (u8 *)func_02017e80(0, 0, 0, 0);
-    if (q == 0) {
-        data_0208b294[0] = data_0208b294[0] + 1;
+typedef struct {
+    u8 unk_00[0x20];
+    s32 x;
+    s32 y;
+    u8 unk_28[0x3c];
+    u32 flags;
+    u32 unk_68;
+    u32 scalePhase;
+    u32 bobPhase;
+    u8 unk_74[0x8e];
+    u16 unk_102;
+    u8 unk_104[0xe];
+    u16 unk_112;
+    u16 flashTimer;
+    u8 unk_116[0x11];
+    u8 unk_127;
+    u8 palette;
+    u8 unk_129[6];
+    u8 unk_12f;
+    u8 unk_130;
+    u8 unk_131[2];
+    u8 unk_133;
+} FloatObject;
+
+typedef struct {
+    u16 fadeLevel;
+    u8 unk_02[0x1d];
+    u8 unk_1f;
+    u8 unk_20[0x10];
+    u16 timer;
+} FloatGame;
+
+#define FLOAT_PLAYERS ((FloatObject **)data_0208b294)
+#define FLOAT_GAME (*(FloatGame **)&data_0208b288)
+
+extern void func_0202fb30(u8 *p);
+void func_0202f838(FloatObject *o)
+{
+    FLOAT_PLAYERS[0]->palette = 0;
+    if (data_0208aeb8 >= 240.0) {
+        data_0208aeb4[0] = 1;
     } else {
-        data_0208aeb8[0] = 1;
+        data_0208aeb8++;
     }
-    if (((*(u32 *)(*(u8 **)&data_0208b288 + 0x64)) & 0x200) != 0) {
-        if (data_0208aeb8[0] == 0) return;
-        *(u8 *)(*(u8 **)&data_0208b288 + 0x130) = 0;
-        *(u16 *)(*(u8 **)&data_0208b288 + 0x102) = 0;
-        *(u8 *)(*(u8 **)&data_0208b288 + 0x12f) = 1;
-        *(u32 *)(*(u8 **)&data_0208b288 + 0x64) &= ~0x200;
-        func_0202f30c(*(u8 **)&data_0208b288);
+    if (FLOAT_PLAYERS[0]->flags & 0x200) {
+        if (data_0208aeb4[0] == 0) {
+            return;
+        }
+        FLOAT_PLAYERS[0]->unk_130 = 0;
+        FLOAT_PLAYERS[0]->unk_102 = 0;
+        FLOAT_PLAYERS[0]->unk_12f = 1;
+        FLOAT_PLAYERS[0]->flags &= ~0x200;
+        func_0202f30c((u8 *)FLOAT_PLAYERS[0]);
+        FLOAT_PLAYERS[0]->unk_112 = FLOAT_PLAYERS[0]->palette;
+        FLOAT_PLAYERS[0]->flashTimer = 0x78;
+        func_02019a0c(FLOAT_PLAYERS[0], func_0201baf0);
+        func_0201ab78(o);
+        func_02001234(1);
+        data_0208aeb4[0] = 0;
+        FLOAT_GAME->unk_1f = 0;
+        FLOAT_GAME->timer = FLOAT_GAME->unk_1f;
         return;
     }
+    if (o->unk_127 != 0 && !(FLOAT_PLAYERS[0]->flags & 0x200)) {
+        o->palette = 0xc;
+        o->x = 0x78;
+        o->y = 0x50;
+        func_0201980c(o, 0x267, 0);
+        o->unk_133 = 1;
+        o->unk_68 |= 0x300;
+    }
+    o->unk_112 = 0x100 - ((((s16 *)data_02046678)[o->scalePhase & 0xff] * 0x80) >> 8);
+    o->scalePhase++;
+    o->scalePhase &= 0xff;
+    o->y = ((((s16 *)data_02046678)[o->bobPhase & 0xff] * 0x14) >> 8) + 0x50;
+    o->bobPhase += 4;
+    o->bobPhase &= 0xff;
+    if (FLOAT_PLAYERS[0]->flags & 0x200) {
+        FLOAT_PLAYERS[0]->flags &= ~0x200;
+    }
+    if (data_0208aeb4[0] != 0 && FLOAT_GAME->timer >= 0x78) {
+        if (FLOAT_GAME->fadeLevel < 0xf) {
+            FLOAT_GAME->fadeLevel++;
+        }
+        if (FLOAT_GAME->fadeLevel != 0xf) {
+            return;
+        }
+        func_0201ab78(o);
+        func_0202fb30((u8 *)FLOAT_PLAYERS[0]);
+        FLOAT_GAME->timer = 0;
+        FLOAT_PLAYERS[0]->unk_112 = FLOAT_PLAYERS[0]->palette;
+        FLOAT_PLAYERS[0]->flashTimer = 0x78;
+        func_02019a0c(FLOAT_PLAYERS[0], func_0201baf0);
+        data_0208aeb8 = 0;
+        data_0208aeb4[0] = 0;
+        return;
+    }
+    FLOAT_GAME->timer++;
 }
 
 void func_0202fb30(u8 *p)

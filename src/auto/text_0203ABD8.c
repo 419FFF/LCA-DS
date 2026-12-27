@@ -37,17 +37,7 @@ int func_0203ac18(int param_1) {
 
 void func_0203ac30(u32 *p)
 {
-  int current = p[2];
-  int *new_var2;
-  int limit = p[3];
-  int new_var;
-  new_var = 1;
-  new_var2 = (int *) (((char *) p) + 8);
-  if (current < limit)
-  {
-    int *q = new_var2;
-    unsigned long long x = *q;
-    x = x + new_var;
-    *q = x;
-  }
+    if ((s32)p[2] < (s32)p[3]) {
+        *(u32 *)(s32)(s64)(s32)&p[2] += 1;
+    }
 }

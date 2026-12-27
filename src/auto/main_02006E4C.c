@@ -39,13 +39,11 @@ static inline void ClearStatus_02006e4c(u32 *stat, u32 mask)
 
 int func_02006e4c(void *a)
 {
-  u32 *p;
   if (func_020067d4(a, 8) == 0)
     return 0;
-  *((int *) (((u8 *) a) + 0x8)) = 0;
-  *(p = (u32 *) (((u8 *) a) + 0x10)) = 0xe;
-  p--;
-  *p &= ~0x30;
+  *(u32 *)((u8 *)a + 0x8) = 0;
+  *(u32 *)((u8 *)a + 0x10) = 0xe;
+  *(u32 *)(u32)(u64)(u32)((u8 *)a + 0xc) &= ~0x30;
   return 1;
 }
 

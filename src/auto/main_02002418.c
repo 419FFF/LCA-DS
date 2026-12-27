@@ -146,13 +146,19 @@ extern void func_02004444(u32, void *, u32);
 void func_020026e8(void)
 {
   volatile u32 zero;
+  u32 state;
   volatile u16 *p;
   if (data_020751c4 != 0) return;
   data_020751c4 = 1;
   *(u32 *)0x027ffff0 = 0;
   func_02002680(0x7e, 0x027ffff0, 0);
   p = (volatile u16 *)0x027ffff0;
-  while (p[3] != 0) func_02002470();
+  /* FAKEMATCH: the original relies on func_02002470 leaving r1 alone (it only
+     touches r0 and r12); passing p in r1 and reading it back as the high word of
+     a u64 result does the same. */
+  while ((state = p[3]) != 0) {
+    p = (volatile u16 *)(u32)(((u64 (*)(u32, volatile u16 *))func_02002470)(state, p) >> 32);
+  }
   *(u32 *)0x027fffb0 = 0xffffffff;
   *(u32 *)0x027fffb4 = 0xffff0000;
   zero = 0;
@@ -210,59 +216,43 @@ u32 func_02002828(void *a, void *b, void *c, void *d, u32 e) {
         t->v = (int)b;
         func_02002e08(t);
         func_020028dc();
-        func_02004010(irq);
-        return 1;
     }
     func_02004010(irq);
-    return 0;
+    return 1;
 }
 
 void func_020028dc(void)
 {
   extern u32 **data_020751cc;
-    extern u32 data_020751c8;
-  u8 *puVar1;
-  int iVar5;
-  int iVar2;
-  int iVar3;
-  puVar1 = (u8 *) data_020751d4;
-  if ((*((u16 *) (puVar1 + 4))) != 0)
+  extern u32 data_020751c8;
+  u8 *info = (u8 *) data_020751d4;
+  int current;
+  int next;
+  if (*(u16 *) (info + 4) != 0 || func_02004054() == 0x12)
   {
-    goto rest;
+    *(u16 *) info = 1;
+    return;
   }
-  if (func_02004054() != 0x12)
-  {
-    goto rest;
-  }
-  iVar2 = func_020029a4();
-  *((u16 *) puVar1) = 1;
-  return;
-  rest:
-  iVar5 = *((int *) data_020751cc);
-
-  iVar2 = func_020029a4();
-  if (iVar5 == iVar2)
+  current = *(int *) data_020751cc;
+  next = func_020029a4();
+  if (current == next || next == 0)
   {
     return;
   }
-  if (iVar2 != 0)
+  if (func_02002f04(current) != 0)
   {
-    iVar3 = func_02002f04(iVar5);
-    if (iVar3 != 0)
-    {
-      return;
-    }
-    if (data_020751c8 != 0)
-    {
-      ((void (*)(int, int)) data_020751c8)(iVar5, iVar2);
-    }
-    if ((*((u32 *) (puVar1 + 0x10))) != 0)
-    {
-      ((void (*)(int, int)) (*((u32 *) (puVar1 + 0x10))))(iVar5, iVar2);
-    }
-    *((int *) (((u8 *) data_020751d4) + 8)) = iVar2;
-    func_02002f50(iVar2);
+    return;
   }
+  if (data_020751c8 != 0)
+  {
+    ((void (*)(int, int)) data_020751c8)(current, next);
+  }
+  if (*(u32 *) (info + 0x10) != 0)
+  {
+    ((void (*)(int, int)) *(u32 *) (info + 0x10))(current, next);
+  }
+  *(int *) ((u8 *) data_020751d4 + 8) = next;
+  func_02002f50(next);
 }
 
 extern u32 name;
@@ -364,6 +354,34 @@ void func_02002b38(int param_1, u32 param_2, u32 param_3, int param_4, int param
 }
 
 extern u32 data_020751d4[3];
+/* thread control block, only the fields used here */
+typedef struct OSThread {
+    u8 context[0x64];
+    u32 state;
+    struct OSThread *next;
+    u32 id;
+    u32 priority;
+    void *profiler;
+    u8 pad_78[0xc];
+    u32 stackBottom;
+    u32 stackTop;
+    u32 stackWarningOffset;
+    u16 joinQueue;
+} OSThread;
+typedef struct OSThreadInfo {
+    u16 isNeedRescheduling;
+    u16 maxEntry;
+    u16 irqDepth;
+    OSThread *current;
+    OSThread *list;
+    void *switchCallback;
+    OSThread *entry[16];
+} OSThreadInfo;
+/* linker symbols whose address is a size */
+extern u8 SDK_SYS_STACKSIZE[];
+extern u8 SDK_IRQ_STACKSIZE[];
+#define OSi_ThreadInfo (*(OSThreadInfo *)data_020751d4)
+#define OSi_IdleThread (*(OSThread *)data_02075228)
 static void func_02003fe8(void) { }
 static void func_02004060(void) { }
 extern u32 data_02075228[3];
@@ -371,38 +389,49 @@ void func_02002b38();
 void func_020027d8();
 void func_02002c40(void) {
     extern u32 data_020751d0;
-    extern u32 data_020752bc[];
-    extern u32 **data_020751cc;
-    extern u32 data_02075418;
+    extern OSThread data_020752bc;
+    extern OSThread *data_020751dc;
+    extern OSThread **data_020751cc;
+    extern u32 data_02075418[];
     int i;
-    u32 *stk;
-    u32 sz = 0;
-    u32 *t = data_020752bc;
-    if (data_020751d0 != 0) return;
+    u32 lo;
+    u32 hi;
+
+    if (data_020751d0 != 0) {
+        return;
+    }
     data_020751d0 = 1;
-    for (i = 0; i < 16; i++) data_020751d4[5 + i] = 0;
-    t[0x1c] = 16;
-    t[0x1b] = 0;
-    t[0x19] = 1;
-    t[0x1a] = 0;
-    t[0x1d] = 0;
-    data_020751d4[5] = (u32)t;
-    data_020751d4[3] = (u32)t;
-    data_020751d4[2] = (u32)t;
-    data_020751cc = (u32 **)0x27c0020;
-    stk = (u32 *)((u32)data_027c0000 + 0x3fc0 - 0x400 - sz);
-    t[0x22] = (u32)stk;
-    t[0x21] = (u32)stk;
-    t[0x23] = 0;
-    stk[-1] = 0xfddb597d;
-    *(u32 *)t[0x21] = 0x7bf9dd5b;
-    *(u16 *)(t + 0x24) = 0;
-    ((u16 *)data_020751d4)[1] = 16;
-    ((u16 *)data_020751d4)[0] = 0;
-    ((u16 *)data_020751d4)[2] = 0;
+    for (i = 0; i < 16; i++) {
+        OSi_ThreadInfo.entry[i] = 0;
+    }
+    data_020751cc = &data_020751dc;
+    data_020752bc.priority = 16;
+    data_020752bc.id = 0;
+    data_020752bc.state = 1;
+    data_020752bc.next = 0;
+    data_020752bc.profiler = 0;
+    OSi_ThreadInfo.entry[0] = &data_020752bc;
+    OSi_ThreadInfo.list = &data_020752bc;
+    OSi_ThreadInfo.current = &data_020752bc;
+    if ((u32)SDK_SYS_STACKSIZE == 0) {
+        lo = 0x27c0020 - (u32)SDK_SYS_STACKSIZE;
+    } else {
+        lo = (u32)data_027c0000 + 0x3fc0 - (u32)SDK_IRQ_STACKSIZE - (u32)SDK_SYS_STACKSIZE;
+    }
+    hi = (u32)data_027c0000 + 0x3fc0 - (u32)SDK_IRQ_STACKSIZE;
+    data_020752bc.stackTop = hi;
+    data_020752bc.stackBottom = lo;
+    data_020752bc.stackWarningOffset = 0;
+    ((u32 *)data_020752bc.stackTop)[-1] = 0xfddb597d;
+    *(u32 *)data_020752bc.stackBottom = 0x7bf9dd5b;
+    data_020752bc.joinQueue = 0;
+    OSi_ThreadInfo.maxEntry = 16;
+    OSi_ThreadInfo.isNeedRescheduling = 0;
+    OSi_ThreadInfo.irqDepth = 0;
+    *(OSThreadInfo **)0x27fffa0 = &OSi_ThreadInfo;
     func_020027ec(0);
-    func_02002b38(data_02075228, func_020027d8, 0, data_02075418, 0xc8, 0x1f);
-    data_02075228[0x70 / 4] = 0x20;
-    data_02075228[0x64 / 4] = 1;
+    func_02002b38(&OSi_IdleThread, func_020027d8, 0, data_02075418, 0xc8, 0x1f);
+    OSi_IdleThread.priority = 0x20;
+    OSi_IdleThread.state = 1;
 }
 

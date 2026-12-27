@@ -9,31 +9,51 @@ extern void func_0200b6e0();
 extern void func_0200b890();
 extern void func_02004428();
 
-void func_0200b890(u8 *p, int bit, int param_3) {
-    u32 m = 1 << bit;
-    u16 mask = (u16)(m << 16 >> 16);
-    u16 avail = *(u16 *)(p + 0x80e);
+/* The wireless data sharing buffer (WMDataSharingInfo in the SDK). */
+typedef struct {
+    u16 aidBitmap;
+    u16 receivedBitmap;
+    u16 data[254];
+} DataSet; /* 0x200 */
+
+typedef struct {
+    /* 0x000 */ DataSet ds[4];
+    /* 0x800 */ u16 seqNum[4];
+    /* 0x808 */ u16 writeIndex;
+    /* 0x80a */ u16 sendIndex;
+    /* 0x80c */ u16 readIndex;
+    /* 0x80e */ u16 aidBitmap;
+    /* 0x810 */ u16 dataLength;
+    /* 0x812 */ u16 stationNumber;
+    /* 0x814 */ u16 dataSetLength;
+    /* 0x816 */ u16 port;
+    /* 0x818 */ u16 doubleMode;
+    /* 0x81a */ u16 currentSeqNum;
+    /* 0x81c */ u16 state;
+} DataSharingInfo;
+
+void func_0200b890(DataSharingInfo *info, int aid, void *data) {
+    u16 mask = 1 << aid;
     u16 idx;
-    int r;
-    u16 *q;
-    if ((avail & mask) == 0) { return; }
-    idx = *(u16 *)(p + 0x808);
-    q = (u16 *)(p + (idx << 9));
-    if ((mask & *q) == 0) {
-        if (*(u16 *)(p + 0x818) != 1) { return; }
-        idx = (u16)((idx + 1) % 4);
-        if ((mask & *(u16 *)(p + (idx << 9))) == 0) { return; }
-        q = (u16 *)(p + (idx << 9));
+    int buf;
+    int irq;
+
+    if ((info->aidBitmap & mask) == 0) return;
+    idx = info->writeIndex;
+    if ((mask & info->ds[idx].aidBitmap) == 0) {
+        if (info->doubleMode != 1) return;
+        idx = (idx + 1) % 4;
+        if ((mask & info->ds[idx].aidBitmap) == 0) return;
     }
-    r = func_0200b62c(p, avail, (u8 *)q + 4);
-    if (param_3 != 0) {
-        func_02004428(param_3, r, *(u16 *)(p + 0x810));
+    buf = func_0200b62c(info, info->aidBitmap, info->ds[idx].data, aid);
+    if (data != 0) {
+        func_02004428(data, buf, info->dataLength);
     } else {
-        volatile u16 z = 0;
-        func_02004410(z, r, *(u16 *)(p + 0x810));
+        volatile u16 zero = 0;
+        func_02004410(zero, buf, info->dataLength);
     }
-    func_02003ffc();
-    *(u16 *)(p + (idx << 9)) &= ~mask;
-    *(u16 *)(p + (idx << 9) + 2) |= mask;
-    func_02004010();
+    irq = func_02003ffc();
+    info->ds[idx].aidBitmap &= ~mask;
+    info->ds[idx].receivedBitmap |= mask;
+    func_02004010(irq);
 }

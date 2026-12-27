@@ -43,11 +43,46 @@ int func_0203aff4(int p, unsigned int v) {
     return 0;
 }
 
+/* Frame heap: the allocator follows the common heap header. */
+typedef struct {
+    void *head;
+    void *tail;
+} FrameHeap;
+
+static inline u32 GetUIntPtr(const void *ptr) {
+    return (u32)ptr;
+}
+
+static inline void *AddU32ToPtr(const void *ptr, u32 value) {
+    return (void *)(GetUIntPtr(ptr) + value);
+}
+
+static inline FrameHeap *GetFrameHeap(void *heap) {
+    return (FrameHeap *)AddU32ToPtr(heap, 0x24);
+}
+
+static inline u32 RoundUp(u32 value, u32 alignment) {
+    return (value + alignment - 1) & ~(alignment - 1);
+}
+
+static inline void *RoundUpPtr(const void *ptr, u32 alignment) {
+    return (void *)RoundUp(GetUIntPtr(ptr), alignment);
+}
+
+static inline u32 GetPtrOffset(const void *start, const void *end) {
+    return GetUIntPtr(end) - GetUIntPtr(start);
+}
+
 int func_0203b064(int p, int v) {
-    struct { u8 pad[0x24]; unsigned int a[2]; } *s = (void *)p;
-    unsigned int n = func_02012624(v) - 1;
-    unsigned int x = (n + s->a[0]) & ~n;
-    return x > s->a[1] ? 0 : s->a[1] - x;
+    u32 *q;
+    u32 m, n, e, x;
+    v = func_02012624(v);
+    q = (u32 *)(s32)(s64)(s32)(p + 0x24);
+    m = ~(v - 1);
+    n = v - 1;
+    e = q[1];
+    x = (n + q[0]) & m;
+    return x > e ? 0 : e - x;
 }
 
 

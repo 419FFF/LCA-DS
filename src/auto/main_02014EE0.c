@@ -1,179 +1,216 @@
 /* 12 functions from 0x02014EE0 to 0x02015DA0 (main), found by ds-decomp. */
 #include "common.h"
 
-extern u64 func_02016778(u32 a, u32 b, u32 c, u32 d);
-extern u64 func_02014dd4(u32 a, u32 b, u32 c, u32 d);
+/* The math library's ldexp and its double to decimal conversion (ansi_fp). */
+
+#define HI(x) (*(1 + (s32 *)&(x)))
+#define LO(x) (*(s32 *)&(x))
+
+#define FP_NAN 1
+#define FP_INFINITE 2
+#define FP_ZERO 3
+#define FP_NORMAL 4
+#define FP_SUBNORMAL 5
+
+typedef struct {
+    u8 sign;
+    u8 pad;
+    s16 exp;
+    struct {
+        u8 length;
+        u8 text[32];
+        u8 pad;
+    } sig;
+} Decimal;
+
+static inline int fpclassify(double x)
+{
+    switch (HI(x) & 0x7ff00000) {
+    case 0x7ff00000:
+        if ((HI(x) & 0x000fffff) || (LO(x) & 0xffffffff)) {
+            return FP_NAN;
+        } else {
+            return FP_INFINITE;
+        }
+    case 0:
+        if ((HI(x) & 0x000fffff) || (LO(x) & 0xffffffff)) {
+            return FP_SUBNORMAL;
+        } else {
+            return FP_ZERO;
+        }
+    }
+    return FP_NORMAL;
+}
+
+double func_02014e20(double x, int *eptr);
+double func_02014dd4();
+
+extern u64 _dmul(u32 a, u32 b, u32 c, u32 d);
 extern u64 func_02015da0(u32 a, u32 b, u32 c, u32 d);
 extern int func_02017b94(int a, int b, u32 c, u32 d);
 void func_02015c00(int *p, s32 n);
-u64 func_02014ee0(u32 param_1, u32 param_2, int param_3)
+double func_02014ee0(double x, int n)
 {
-    u32 lo = param_1;
-    u32 hi = param_2;
-    int kind;
-    int e;
-    u64 r;
-    if ((hi & 0x7ff00000) == 0) {
-        kind = (((hi & 0xfffff) == 0) && (lo == 0)) ? 3 : 5;
-    } else if ((hi & 0x7ff00000) == 0x7ff00000) {
-        kind = (((hi & 0xfffff) == 0) && (lo == 0)) ? 2 : 1;
-    } else {
-        kind = 4;
+    s32 k, hx, lx;
+
+    if (fpclassify(x) <= FP_INFINITE || x == 0.0) {
+        return x;
     }
-    if (kind < 3 || func_02017b94(0, 0, lo, hi) != 0) {
-        return ((u64)hi << 32) | lo;
-    }
-    e = (hi & 0x7ff00000) >> 20;
-    if (e == 0) {
-        if (lo == 0 && (hi & 0x7fffffff) == 0) {
-            return ((u64)hi << 32) | lo;
+    hx = HI(x);
+    lx = LO(x);
+    k = (hx & 0x7ff00000) >> 20;
+    if (k == 0) {
+        if ((lx | (hx & 0x7fffffff)) == 0) {
+            return x;
         }
-        r = func_02016778(lo, hi, 0, 0x43500000);
-        lo = (u32)r;
-        hi = (u32)(r >> 32);
-        e = ((hi & 0x7ff00000) >> 20) - 0x36;
-        if (param_3 < -50000) {
-            return func_02016778(0xc2f8f359, 0x1a56e1f, 0, 0);
+        x *= 1.80143985094819840000e+16;
+        hx = HI(x);
+        k = ((hx & 0x7ff00000) >> 20) - 54;
+        if (n < -50000) {
+            return 1.0e-300 * x;
         }
     }
-    if (e == 0x7ff) {
-        return func_02015da0(lo, hi, lo, hi);
+    if (k == 0x7ff) {
+        return x + x;
     }
-    if (e + param_3 > 0x7fe) {
-        r = func_02014dd4(0x8800759c, 0x7e37e43c, lo, hi);
-        return func_02016778(0x8800759c, 0x7e37e43c, (u32)r, (u32)(r >> 32));
+    k = k + n;
+    if (k > 0x7fe) {
+        return 1.0e300 * func_02014dd4(1.0e300, x);
     }
-    if (e + param_3 > 0) {
-        hi = (hi & 0x800fffff) | ((u32)(e + param_3) << 20);
-        return ((u64)hi << 32) | lo;
+    if (k > 0) {
+        HI(x) = (hx & 0x800fffff) | (k << 20);
+        return x;
     }
-    if (e + param_3 > -54) {
-        if (param_3 > 50000) {
-            r = func_02014dd4(0xc2f8f359, 0x1a56e1f, lo, hi);
-            return func_02016778(0xc2f8f359, 0x1a56e1f, (u32)r, (u32)(r >> 32));
+    if (k <= -54) {
+        if (n > 50000) {
+            return 1.0e300 * func_02014dd4(1.0e300, x);
+        } else {
+            return 1.0e-300 * func_02014dd4(1.0e-300, x);
         }
-        r = func_02014dd4(0xc2f8f359, 0x1a56e1f, lo, hi);
-        return func_02016778(0xc2f8f359, 0x1a56e1f, (u32)r, (u32)(r >> 32));
     }
-    hi = (hi & 0x800fffff) | ((u32)(e + 0x36) << 20);
-    return func_02016778(0, 0x3c900000, lo, hi);
+    k += 54;
+    HI(x) = (hx & 0x800fffff) | (k << 20);
+    return x * 5.55111512312578270212e-17;
 }
 
 void func_0201528c();
+void func_020154e4();
+void func_02015988();
+void func_02015b30(u8 *param_1, u64 value);
+int func_02015d24(u32 first, ...);
 
-void func_020151c4(s16 *param_1, u32 param_2, u32 param_3, u8 *param_4) {
-    u8 *p;
-    u8 *q;
-    s32 n;
-    s32 i;
-    p = param_4;
-    n = param_1[1];
-    func_0201528c((void *)p);
-    if (p[5] > 9) {
+static inline int count_trailing_zero(double x)
+{
+    u32 *l = (u32 *)&x;
+
+    if (l[0]) {
+        return func_02015d24(l[0]);
+    }
+    return func_02015d24(l[1] | 0x00100000) + 32;
+}
+
+void func_020151c4(s16 *form, double x, Decimal *d)
+{
+    int digits = form[1];
+    int i;
+
+    func_0201528c(d, x);
+    if (d->sig.text[0] > 9) {
         return;
     }
-    if (n > 0x20) {
-        n = 0x20;
+    if (digits > 32) {
+        digits = 32;
     }
-    func_02015c00((int *)p, n);
-    for (; p[4] < n; ) {
-        i = p[4];
-        p[4]++;
-        q = p + i;
-        q[5] = 0;
+    func_02015c00((int *)d, digits);
+    while (d->sig.length < digits) {
+        d->sig.text[d->sig.length++] = 0;
     }
-    *(s16 *)(p + 2) = *(s16 *)(p + 2) - (p[4] - 1);
-    if (p[4] > 0) {
-        i = 0;
-        do {
-            q = p + i;
-            q[5] += 0x30;
-            i++;
-        } while (i < p[4]);
+    d->exp -= d->sig.length - 1;
+    for (i = 0; i < d->sig.length; ++i) {
+        d->sig.text[i] += '0';
     }
 }
 
-void func_0201528c(u8 *out, u32 lo, u32 hi)
+void func_0201528c(Decimal *d, double x)
 {
-    u32 sign = hi & 0x80000000;
-    int kind;
-    int e;
-    u64 v;
-    int n;
-    int d;
-    u8 buf[38];
-    u8 buf2[38];
-    if (func_02017b94(0, 0, lo, hi) != 0) {
-        out[0] = sign != 0;
-        *(u16 *)(out + 2) = 0;
-        out[4] = 1;
-        out[5] = 0;
+    u8 sign = (HI(x) & 0x80000000) ? 1 : 0;
+
+    if (x == 0.0) {
+        d->sign = sign;
+        d->exp = 0;
+        d->sig.length = 1;
+        d->sig.text[0] = 0;
         return;
     }
-    if ((hi & 0x7ff00000) == 0x7ff00000 && (hi & 0xfffff) == 0) {
-        kind = 3;
-    } else if ((hi & 0x7ff00000) == 0x7ff00000) {
-        kind = 1;
-    } else {
-        kind = 4;
-    }
-    if (kind > 2) {
-        out[0] = sign != 0;
-        *(u16 *)(out + 2) = 0;
-        out[4] = 1;
-        out[5] = kind == 1 ? 0x4e : 0x49;
+    if (fpclassify(x) <= FP_INFINITE) {
+        d->sign = sign;
+        d->exp = 0;
+        d->sig.length = 1;
+        d->sig.text[0] = fpclassify(x) == FP_NAN ? 'N' : 'I';
         return;
     }
-    out[0] = sign != 0;
-    *(u16 *)(out + 2) = 0;
-    out[4] = 1;
-    out[5] = kind == 1 ? 0x4e : 0x49;
+    if (sign) {
+        x = -x;
+    }
+    {
+        int exp;
+        double frac = func_02014e20(x, &exp);
+        int num_bits = 53 - count_trailing_zero(frac);
+        Decimal int_d, pow2_d;
+
+        func_020154e4(&pow2_d, exp - num_bits);
+        func_02015b30((u8 *)&int_d, (u64)func_02014ee0(frac, num_bits));
+        func_02015988(d, &int_d, &pow2_d);
+        d->sign = sign;
+    }
 }
 
 extern u8 data_020476d0[], data_02047700[], data_02047728[], data_02047740[], data_02047750[], data_02047758[], data_02047760[], data_02047768[], data_02047770[], data_02047774[], data_02047778[], data_0204777c[], data_02047780[], data_02047784[], data_02047788[], data_0204778c[], data_02047790[], data_02047794[], data_02047798[], data_0204779c[], data_020477a0[];
 
-void func_020154e4(u16 *r5, s32 r4) {
-    extern void func_020158c4(void *, void *, int);
-    extern void func_02015988(void *, void *, void *);
-    u16 buf[19];
-    u16 pad[19];
-    u16 *p;
-    u16 *q;
-    int n;
-    if (r4 < -0x35) {
-        if (r4 == -0x40) {
-            func_020158c4(buf, (void *)0, -1);
+void func_020158c4(u8 *p, u8 *s, s16 v);
+void func_020154e4(Decimal *result, s32 exp)
+{
+    Decimal temp;
+    Decimal temp2;
+
+    switch (exp) {
+    case -64: func_020158c4((u8 *)result, data_020476d0, -20); return;
+    case -53: func_020158c4((u8 *)result, data_02047700, -16); return;
+    case -32: func_020158c4((u8 *)result, data_02047728, -10); return;
+    case -16: func_020158c4((u8 *)result, data_02047740, -5); return;
+    case -8: func_020158c4((u8 *)result, data_02047750, -3); return;
+    case -7: func_020158c4((u8 *)result, data_02047758, -3); return;
+    case -6: func_020158c4((u8 *)result, data_02047760, -2); return;
+    case -5: func_020158c4((u8 *)result, data_02047768, -2); return;
+    case -4: func_020158c4((u8 *)result, data_02047770, -2); return;
+    case -3: func_020158c4((u8 *)result, data_02047774, -1); return;
+    case -2: func_020158c4((u8 *)result, data_02047778, -1); return;
+    case -1: func_020158c4((u8 *)result, data_0204777c, -1); return;
+    case 0: func_020158c4((u8 *)result, data_02047780, 0); return;
+    case 1: func_020158c4((u8 *)result, data_02047784, 0); return;
+    case 2: func_020158c4((u8 *)result, data_02047788, 0); return;
+    case 3: func_020158c4((u8 *)result, data_0204778c, 0); return;
+    case 4: func_020158c4((u8 *)result, data_02047790, 1); return;
+    case 5: func_020158c4((u8 *)result, data_02047794, 1); return;
+    case 6: func_020158c4((u8 *)result, data_02047798, 1); return;
+    case 7: func_020158c4((u8 *)result, data_0204779c, 2); return;
+    case 8: func_020158c4((u8 *)result, data_020477a0, 2); return;
+    }
+
+    func_020154e4(&temp, (s32)(exp + ((u32)(exp & 0x80000000) >> 31)) >> 1);
+    func_02015988(result, &temp, &temp);
+    if (exp & 1) {
+        temp2 = *result;
+        if (exp > 0) {
+            func_020158c4((u8 *)&temp, data_02047784, 0);
+        } else {
+            func_020158c4((u8 *)&temp, data_0204777c, -1);
         }
-        return;
+        func_02015988(result, &temp2, &temp);
     }
-    switch (r4 + 0x20) {
-    case 0x1:
-        func_020158c4(buf, data_020476d0, -0x13);
-        break;
-    default:
-        break;
-    }
-    func_020154e4(buf, r4 / 2);
-    func_02015988(r5, buf, buf);
-    if ((r4 & 1) == 0) return;
-    p = buf + 0x13;
-    q = r5;
-    for (n = 9; n != 0; n--) {
-        p[0] = q[0];
-        p[1] = q[1];
-        p += 2;
-        q += 2;
-    }
-    *p = *q;
-    if (r4 < 1) {
-        func_020158c4(buf, (void *)0, -1);
-    } else {
-        func_020158c4(buf, (void *)0, 0);
-    }
-    func_02015988(r5, buf + 0x13, buf);
 }
 
-void func_020158c4(u8 *p, u8 *s, u16 v)
+void func_020158c4(u8 *p, u8 *s, s16 v)
 {
     int i;
     u8 c;
@@ -208,100 +245,86 @@ L:
 
 void func_02015988(u8 *out, u8 *a, u8 *b)
 {
+    typedef struct { u8 sign; u8 pad; s16 exp; u8 length; u8 text[32]; } Decimal;
+    Decimal *result = (Decimal *)out;
+    Decimal *x = (Decimal *)a;
+    Decimal *y = (Decimal *)b;
     u8 buf[68];
-    u8 *dst;
-    u8 *end;
     u32 acc = 0;
-    int k;
-    int lo, hi, cnt;
-    int count;
+    int i = x->length + y->length - 1;
+    u8 *ip = buf + i + 1;
+    u8 *ep = ip;
 
-    out[0] = 0;
-    dst = buf + a[4] + b[4];
-    end = dst;
-    for (k = a[4] + b[4] - 1; k > 0; k--) {
-        lo = k - b[4];
-        if (lo < 0) lo = 0;
-        hi = k - 1 < b[4] - 1 ? k - 1 : b[4] - 1;
-        cnt = hi + 1;
-        if (a[4] - lo < cnt) cnt = a[4] - lo;
-        {
-            u8 *pa = a + 5 + lo;
-            u8 *pb = b + 5 + hi;
-            while (cnt > 0) {
-                acc += *pa * *pb;
-                pa++;
-                pb--;
-                cnt--;
-            }
+    result->sign = 0;
+    while (i > 0) {
+        int k = y->length - 1;
+        int j = i - k - 1;
+        int l;
+        int m;
+        u8 *jp;
+        u8 *kp;
+
+        if (j < 0) {
+            j = 0;
+            k = i - 1;
         }
-        *--dst = (u8) (acc % 10);
-        acc = acc / 10;
+        jp = x->text + j;
+        kp = y->text + k;
+        l = k + 1;
+        m = x->length - j;
+        if (l > m) l = m;
+        for (; l > 0; l--, jp++, kp--) {
+            acc += *jp * *kp;
+        }
+        *--ip = acc % 10;
+        acc /= 10;
+        i--;
     }
-    *(s16 *)(out + 2) = *(s16 *)(a + 2) + *(s16 *)(b + 2);
+
+    result->exp = x->exp + y->exp;
     if (acc != 0) {
-        *--dst = (u8) acc;
-        *(u16 *)(out + 2) = *(u16 *)(out + 2) + 1;
+        *--ip = acc;
+        result->exp++;
     }
-    count = 0;
-    while (dst < end) {
-        out[5 + count] = *dst++;
-        count++;
-        if (count >= 32) break;
+
+    for (i = 0; i < 32 && ip < ep; i++, ip++) {
+        result->text[i] = *ip;
     }
-    out[4] = count;
-    if (dst >= end) return;
-    if (*dst < 5) return;
-    if (*dst == 5) {
-        u8 *q;
-        for (q = dst + 1; q < end; q++) {
-            if (*q != 0) {
-                func_02015c64(out, out[4]);
-                return;
+    result->length = i;
+
+    if (ip < ep && *ip >= 5) {
+        if (*ip == 5) {
+            u8 *p = ip + 1;
+            while (p < ep) {
+                if (*p != 0) goto round;
+                p++;
             }
+            if ((ip[-1] & 1) == 0) return;
         }
-        if ((dst[-1] & 1) == 0) return;
+    round:
+        func_02015c64(out, result->length);
     }
-    func_02015c64(out, out[4]);
 }
 
-void func_02015b30(u8 *param_1, u32 param_2, u32 param_3)
+void func_02015b30(u8 *param_1, u64 value)
 {
-    u8 *cnt;
-    u8 *s;
-    u8 *e;
-    u8 t;
-    u8 idx;
-    u32 lo;
-    u32 hi;
-    u8 d;
-    u64 q;
-    cnt = param_1 + 4;
-    param_1[0] = 0;
-    *cnt = 0;
-    hi = param_3;
-    lo = param_2;
-    if (hi != 0 || lo != 0) {
-        do {
-            idx = param_1[4];
-            *cnt = *cnt + 1;
-            d = func_020181a4(lo, hi, 10, 0);
-            param_1[idx + 5] = d;
-            q = func_02018198(lo, hi, 10, 0);
-            hi = (u32)(q >> 32);
-            lo = (u32)q;
-        } while (hi != 0 || lo != 0);
+    Decimal *result = (Decimal *)param_1;
+    u8 *i;
+    u8 *j;
+
+    result->sign = 0;
+    result->sig.length = 0;
+    for (; value != 0; value /= 10) {
+        result->sig.text[result->sig.length++] = value % 10;
     }
-    s = param_1 + 5;
-    e = s + param_1[4] - 1;
-    while (s < e) {
-        t = *s;
-        *s = *e;
-        *e = t;
-        s++;
-        e--;
+    i = result->sig.text;
+    j = result->sig.text + result->sig.length;
+    for (; i < --j; ++i) {
+        u8 t = *i;
+        *i = *j;
+        *j = t;
     }
-    *(u16 *)(param_1 + 2) = param_1[4] - 1;
+    result->exp = result->sig.length - 1;
 }
 
 void func_02015c00(int *p, int n)
@@ -322,23 +345,21 @@ int func_02015c64(int p, int n)
 {
     unsigned char *base = (unsigned char *)(p + 5);
     unsigned char *q = base + n - 1;
-    unsigned int v;
-loop:
-    v = *q;
-    if (v < 9) {
-        *q = v + 1;
-        return v + 1;
+    for (;;) {
+        unsigned int v = *q;
+        if (v < 9) {
+            *q = v + 1;
+            return v + 1;
+        }
+        if (q == base) {
+            *q = 1;
+            *(short *)(p + 2) = *(short *)(p + 2) + 1;
+            return p;
+        }
+        *q-- = 0;
     }
-    if (q == base) {
-        *q = 1;
-        *(short *)(p + 2) = *(short *)(p + 2) + 1;
-        return p;
-    }
-    *q-- = 0;
-    goto loop;
 }
 
-void func_02015cb0(void) { return; }
 
 s32 func_02015cb4(u8 *param_1, s32 param_2)
 {

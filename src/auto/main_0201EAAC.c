@@ -12,15 +12,7 @@ void func_02033908(u32, u32);
 extern u32 data_0208b294;
 struct Vec3 { u32 x, y, z; };
 
-void func_0201eaac(unsigned char *p)
-{
-  u32 base = *(u32 *) &data_02078e18;
-
-  if (*(u32 *) (base + p[0] * 4 + 0x78) == p[1])
-  {
-    func_02033908(base + 0xe4, p[2]);
-  }
-}
+void func_0201eaac(unsigned char *p){u32 base=*(u32 *)&data_02078e18;if(*(u32 *)(base+p[0]*4+0x78)==p[1])func_02033908(base+0xe4,p[2]);}
 
 void func_0201eaf8(u8 *param) {
     u32 *value = (u32 *)(data_02078e18 + 0x78 + ((u32)param[0] << 2));

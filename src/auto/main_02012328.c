@@ -63,33 +63,20 @@ void func_020126cc(u32 *p);
 void func_02012700(u32 a, u32 *b);
 
 extern u8 * _L_02011aec;
-u32 const LITERAL1_ADDR = 0x27ffc30;
-u32 const LITERAL2_VAL = 0xffff;
-u32 const ADDR2_OFFSET = 0x50c;
-u32 const ADDR3_OFFSET = 0x518;
-extern u32 data_02078794[];
-static const u32 lit_pool[] = {0x50c, 0xffff};
 
+int func_020124b4();
+#pragma push
+#pragma optimize_for_size on
 u64 func_02012328(u32 a, u32 b, u32 c, u32 d, u32 e)
 {
-  u64 out;
-  volatile int new_var9;
-  volatile short *new_var6;
-  volatile short *new_var8;
-  u64 *new_var5;
-  short new_var;
-  u64 *new_var4;
-  volatile short new_var3;
-  u64 *new_var2;
-  u64 new_var7;
-  new_var = d;
-  new_var++;
-  new_var--;
-  new_var4 = &out;
-  new_var2 = new_var4;
-  new_var3 = c;
-  new_var6 = (new_var8 = &new_var3);
-  new_var5 = new_var2;
-  func_020124b4(new_var5, (*new_var6) & 0xFFu, a, b, new_var9 = new_var, e);
-  return new_var7 = out;
+    typedef struct { u64 value; u32 flags; } Result;
+    S8 x;
+    S8 y;
+
+    x.x = a;
+    x.y = b;
+    y.x = c;
+    y.y = d;
+    return ((Result (*)(S8, S8, u32))func_020124b4)(x, y, e).value;
 }
+#pragma pop

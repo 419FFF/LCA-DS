@@ -67,7 +67,6 @@ int func_0203b1b4(int p);
 
 extern int func_0203b2c8();
 
-#pragma optimization_level 2
 typedef struct { int unk_0; int unk_4; int unk_8; } Unk0203b1b4;
 
 static inline void func_0203b1b4_set(Unk0203b1b4 *d, int a, int c) {
@@ -75,13 +74,11 @@ static inline void func_0203b1b4_set(Unk0203b1b4 *d, int a, int c) {
     d->unk_8 = c;
 }
 
-#pragma opt_lifetimes off
-#pragma opt_dead_assignments off
+#pragma opt_propagation off
 int func_0203b1b4(int p) {
-    int *q = (int *)(p + 0x20);
-    *++q = *(int *)(p + 0x18);
+    int *q = (int *)p;
+    q -= -9;
+    *q = *(int *)(p + 0x18);
     q[2] = 0;
     return 0;
 }
-#pragma opt_dead_assignments reset
-#pragma opt_lifetimes reset

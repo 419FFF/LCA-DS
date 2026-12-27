@@ -133,26 +133,25 @@ void func_020054a4(u8 *param_1) {
 }
 
 void func_020054e8(u8 *p) {
+    typedef struct { u32 *owner; u32 next; } Link;
+    typedef struct { u8 pad[0x18]; Link links[4]; } Node;
+    Node *node = (Node *)p;
     s32 i;
-    u32 *q;
-    u32 *t;
-    u32 *nx;
-    u32 *e;
     for (i = 0; i < 4; i++) {
-        e = (u32 *)(p + (i << 3) + 0x18);
-        q = (u32 *)*e;
+        Link *link = &node->links[i];
+        u32 *q = node->links[i].owner;
         if (q != 0) {
-            t = (u32 *)q[6];
-            if (e == t) {
-                q[6] = e[1];
+            u32 *t = (u32 *)q[6];
+            if ((u32 *)link == t) {
+                q[6] = node->links[i].next;
                 func_02003530(q, 0x3c);
             } else {
                 while (t != 0) {
-                    nx = (u32 *)t[1];
-                    if (e == nx) break;
+                    u32 *nx = (u32 *)t[1];
+                    if ((u32 *)link == nx) break;
                     t = nx;
                 }
-                t[1] = e[1];
+                t[1] = node->links[i].next;
                 func_02003530(t, 8);
             }
         }
@@ -161,40 +160,40 @@ void func_020054e8(u8 *p) {
 
 void func_02005580(int *param_1, u32 param_2, int *param_3)
 {
-    int *cur;
-    int *next;
-    int uVar2;
-    u32 off;
+    typedef struct { u32 *owner; u32 next; } Link;
+    typedef struct { u8 pad[0x18]; Link links[4]; } Node;
+    Node *node = (Node *)param_1;
+    u32 *obj = (u32 *)param_3;
+    u32 *q = node->links[param_2].owner;
+    u32 next;
 
-    cur = *(int **)((u8 *)param_1 + param_2 * 8 + 0x18);
-    off = param_2 * 8;
-    if (cur != 0) {
-        if (param_3 == cur) {
+    if (q != 0) {
+        u32 *t;
+        Link *link;
+        if (obj == q) {
             return;
         }
-        next = *(int **)((u8 *)cur + 0x18);
-        if ((int *)((u8 *)param_1 + 0x18 + off) == next) {
-            *(int *)((u8 *)cur + 0x18) = *(int *)((u8 *)param_1 + off + 0x1c);
-            func_02003530(*(int **)((u8 *)param_1 + off + 0x18), 0x3c);
+        t = (u32 *)q[6];
+        link = &node->links[param_2];
+        if ((u32 *)link == t) {
+            q[6] = node->links[param_2].next;
+            func_02003530(node->links[param_2].owner, 0x3c);
         } else {
-            cur = next;
-            while (cur != 0) {
-                next = *(int **)((u8 *)cur + 4);
-                if ((int *)((u8 *)param_1 + 0x18 + off) == next) {
-                    break;
-                }
-                cur = next;
+            while (t != 0) {
+                u32 *nx = (u32 *)t[1];
+                if ((u32 *)link == nx) break;
+                t = nx;
             }
-            *(int *)((u8 *)cur + 4) = *(int *)((u8 *)param_1 + off + 0x1c);
-            func_02003530(cur, 8);
+            t[1] = node->links[param_2].next;
+            func_02003530(t, 8);
         }
     }
-    uVar2 = *(int *)((u8 *)param_3 + 0x18);
-    *(int *)((u8 *)param_3 + 0x18) = (int)((u8 *)param_1 + 0x18 + off);
-    *(int *)((u8 *)param_1 + off + 0x1c) = uVar2;
-    *(int **)((u8 *)param_1 + off + 0x18) = param_3;
-    func_02003530(param_1, 0x3c);
-    func_02003530(param_3, 0x3c);
+    next = obj[6];
+    obj[6] = (u32)&node->links[param_2];
+    node->links[param_2].next = next;
+    node->links[param_2].owner = obj;
+    func_02003530(node, 0x3c);
+    func_02003530(obj, 0x3c);
 }
 
 void func_0200564c(void) { func_020058cc(); }
@@ -248,13 +247,13 @@ void func_02005858(u32 index, s32 value)
   data_02077028[index] = value;
   if (value)
   {
-    u32 *p = &((SysWork *) 0x27ffc00)->mask;
-    *p |= 1 << index;
+    SysWork *work = (SysWork *) 0x27ffc00;
+    *(u32 *)(s32)(s64)(s32)&work->mask |= 1 << index;
   }
   else
   {
-    u32 *p = &((SysWork *) 0x27ffc00)->mask;
-    *p &= ~(1 << index);
+    SysWork *work = (SysWork *) 0x27ffc00;
+    *(u32 *)(s32)(s64)(s32)&work->mask &= ~(1 << index);
   }
   ((void (*)(u32)) func_02004010)(token);
 }

@@ -15,82 +15,77 @@ void func_020028dc(void);
 extern u16 data_02075148[];
 void func_020020a4(u32 value);
 u32 func_020029a4(void);
-void func_02001dec(int param_1)
+void func_02001dec(int bg)
 {
-    u16 *p = data_02075148;
-    u16 uVar1 = p[1];
-    u16 uVar2 = p[0];
-    p[1] = (u16)param_1;
-    p[0] = (u16)(~param_1 & (uVar2 | uVar1));
-    if (param_1 > 0x40) {
-        if (param_1 < 0x61) {
-            if (param_1 < 0x60) {
-                if (param_1 == 0x50) {
-                    *(volatile u8 *)0x4000243 = 0x91;
-                    *(volatile u8 *)0x4000242 = 0x81;
-                }
-                goto done;
-            }
-            *(volatile u8 *)0x4000243 = 0x89;
-            *(volatile u8 *)0x4000241 = 0x81;
-            goto done;
-        }
-        if (param_1 != 0x70) goto done;
-        *(volatile u8 *)0x4000243 = 0x99;
-        *(volatile u8 *)0x4000242 = 0x91;
-        *(volatile u8 *)0x4000246 = 0x81;
-        goto done;
-    }
-    if (param_1 > 0x3f) {
+    data_02075148[0] = (u16)(~bg & (data_02075148[0] | data_02075148[1]));
+    data_02075148[1] = (u16)bg;
+    switch (bg) {
+    case 8:
         *(volatile u8 *)0x4000243 = 0x81;
-        goto done;
-    }
-    if (param_1 > 0x20) {
-        if (param_1 != 0x30) goto done;
-        *(volatile u8 *)0x4000242 = 0x91;
-        *(volatile u8 *)0x4000246 = 0x81;
-        goto done;
-    }
-    switch (param_1) {
-    case 0:
         break;
-    case 1:
-        *(volatile u8 *)0x4000241 = 0x81;
-        break;
-    case 2:
+    case 12:
+        *(volatile u8 *)0x4000243 = 0x89;
+    case 4:
         *(volatile u8 *)0x4000242 = 0x81;
         break;
-    case 3:
+    case 14:
+        *(volatile u8 *)0x4000243 = 0x91;
+    case 6:
         *(volatile u8 *)0x4000242 = 0x89;
+    case 2:
         *(volatile u8 *)0x4000241 = 0x81;
         break;
-    case 4:
-        *(volatile u8 *)0x4000243 = 0x81;
-        break;
-    case 5:
-        *(volatile u8 *)0x4000244 = 0x81;
-        break;
-    case 6:
-        *(volatile u8 *)0x4000245 = 0x81;
-        break;
+    case 15:
+        *(volatile u8 *)0x4000243 = 0x99;
     case 7:
-        *(volatile u8 *)0x4000246 = 0x81;
-        break;
-    case 8:
+        *(volatile u8 *)0x4000242 = 0x91;
+    case 3:
+        *(volatile u8 *)0x4000241 = 0x89;
+    case 1:
         *(volatile u8 *)0x4000240 = 0x81;
+        break;
+    case 11:
+        *(volatile u8 *)0x4000240 = 0x81;
+        *(volatile u8 *)0x4000241 = 0x89;
+        *(volatile u8 *)0x4000243 = 0x91;
+        break;
+    case 13:
+        *(volatile u8 *)0x4000243 = 0x91;
+    case 5:
+        *(volatile u8 *)0x4000240 = 0x81;
+        *(volatile u8 *)0x4000242 = 0x89;
         break;
     case 9:
-        *(volatile u8 *)0x4000240 = 0x89;
-        break;
-    case 0x10:
         *(volatile u8 *)0x4000240 = 0x81;
+        *(volatile u8 *)0x4000243 = 0x89;
         break;
-    case 0x20:
+    case 10:
         *(volatile u8 *)0x4000241 = 0x81;
+        *(volatile u8 *)0x4000243 = 0x89;
+        break;
+    case 0x70:
+        *(volatile u8 *)0x4000246 = 0x99;
+    case 0x30:
+        *(volatile u8 *)0x4000245 = 0x91;
+    case 0x10:
+        *(volatile u8 *)0x4000244 = 0x81;
+        break;
+    case 0x50:
+        *(volatile u8 *)0x4000246 = 0x91;
+        *(volatile u8 *)0x4000244 = 0x81;
+        break;
+    case 0x60:
+        *(volatile u8 *)0x4000246 = 0x89;
+    case 0x20:
+        *(volatile u8 *)0x4000245 = 0x81;
+        break;
+    case 0x40:
+        *(volatile u8 *)0x4000246 = 0x81;
+        break;
+    case 0:
         break;
     }
-done:
-    func_020020a4(p[0]);
+    func_020020a4(data_02075148[0]);
 }
 
 void func_020020a4(u32 value) {
@@ -127,12 +122,11 @@ s32 func_020021dc(s32 index) {
     u32 bit = 1 << *(u16 *)((u8 *)data_02047340 + index * 2);
     void (*cb)(u32) = *(void (**)(u32))((u8 *)data_02075164 + off);
     u32 v;
-    u32 ofs = 0x3ff8;
     *(u32 *)((u8 *)data_02075164 + off) = 0;
     if (cb != 0) {
         cb(*(u32 *)((u8 *)data_0207516c + off));
     }
-    *(u32 *)((u8 *)data_027c0000 + ofs) |= bit;
+    *(u32 *)(s32)(s64)(s32)((u8 *)data_027c0000 + 0x3ff8) |= bit;
     v = *(u32 *)((u8 *)data_02075168 + off);
     if (v != 0) {
         return v;
@@ -201,33 +195,32 @@ u32 func_02002334(u32 input)
     return prev;
 }
 
-
+/* callback records are 12 bytes: function, enable flag, argument */
 void func_02002368(u32 param_1, u32 param_2)
 {
     s32 i;
-    u32 k;
     u32 *rec;
-    u32 flags = param_1;
-    u32 *tbl = data_02047350;
-    u8 *base = (u8 *)data_02075164;
+    s32 k;
+
     for (i = 0; i < 0x16; i++) {
-        rec = 0;
-        if (flags & 1) {
+        if (param_1 & 1) {
+            rec = 0;
             if (i >= 8 && i <= 0xb) {
                 k = i - 8;
-                rec = (u32 *)(base + k * 12);
+                rec = (u32 *)((u8 *)data_02075164 + k * 12);
             } else if (i >= 3 && i <= 6) {
                 k = i + 1;
-                rec = (u32 *)(base + k * 12);
+                rec = (u32 *)((u8 *)data_02075164 + k * 12);
+            } else {
+                data_02047350[i] = param_2;
+            }
+            if (rec) {
+                rec[0] = param_2;
+                rec[2] = 0;
+                rec[1] = 1;
             }
         }
-        tbl[i] = param_2;
-        if (rec) {
-            rec[0] = param_2;
-            rec[2] = 0;
-            rec[1] = 1;
-        }
-        flags = flags >> 1;
+        param_1 >>= 1;
     }
 }
 

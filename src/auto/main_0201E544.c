@@ -14,20 +14,20 @@ void func_0201e544(u8 *param)
 {
     u8 *obj;
     u8 *p;
-    u32 *limits;
-    u32 x;
-    u32 y;
+    s32 *limits;
+    s32 x;
+    s32 y;
     if (*(u16 *)(*(u8 **)&data_0208b288 + 0x30) != 0)
         return;
     obj = *(u8 **)&data_02078e18;
-    limits = *(u32 **)(obj + 0xc4);
+    limits = *(s32 **)(obj + 0xc4);
     p = *(u8 **)&data_0208b294;
-    x = *(u32 *)(p + 0x20);
+    x = *(s32 *)(p + 0x20);
     if (x <= limits[0])
         return;
     if (x >= limits[2])
         return;
-    y = *(u32 *)(p + 0x28);
+    y = *(s32 *)(p + 0x28);
     if (y <= limits[1])
         return;
     if (y >= limits[3])

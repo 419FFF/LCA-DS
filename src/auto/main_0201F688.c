@@ -112,29 +112,33 @@ void func_0201bcf4(void);
 void func_0201baf0(void);
 void func_0201f9c0(u8 *param_1)
 {
-    u8 *ctx;
     switch (param_1[0]) {
     case 1:
         *(u16 *)(*(u8 **)&data_02078e18 + 0x116) = param_1[1];
         *(*(u8 **)&data_02078e18 + 0x133) = 1;
         *(u32 *)(*(u8 **)&data_02078e18 + 0x68) |= 0x300;
         ((void (*)(void *, void *))func_02019a0c)(*(void **)&data_02078e18, func_0201bd18);
-        return;
+        break;
     case 2:
         *(u16 *)(*(u8 **)&data_02078e18 + 0x114) = param_1[1];
         *(u16 *)(*(u8 **)&data_02078e18 + 0x112) = 0x100;
         *(*(u8 **)&data_02078e18 + 0x133) = 1;
         *(u32 *)(*(u8 **)&data_02078e18 + 0x68) |= 0x300;
         ((void (*)(void *, void *))func_02019a0c)(*(void **)&data_02078e18, func_0201bcf4);
-        return;
+        break;
     case 3:
         *(u16 *)(*(u8 **)&data_02078e18 + 0x114) = -param_1[1];
         *(u16 *)(*(u8 **)&data_02078e18 + 0x112) = 0x100;
         *(*(u8 **)&data_02078e18 + 0x133) = 1;
         *(u32 *)(*(u8 **)&data_02078e18 + 0x68) |= 0x300;
         ((void (*)(void *, void *))func_02019a0c)(*(void **)&data_02078e18, func_0201bcf4);
-        return;
+        break;
     case 4:
+        if (*(u32 *)(*(u8 **)&data_02078e18 + 0xdc) != (u32)func_0201baf0) {
+            *(u16 *)(*(u8 **)&data_02078e18 + 0x112) = (*(u8 **)&data_02078e18)[0x128];
+            *(u16 *)(*(u8 **)&data_02078e18 + 0x114) = param_1[1];
+            ((void (*)(void *, void *))func_02019a0c)(*(void **)&data_02078e18, func_0201baf0);
+        }
         break;
     case 0:
     default:
@@ -145,15 +149,8 @@ void func_0201f9c0(u8 *param_1)
         *(u16 *)(*(u8 **)&data_02078e18 + 0x112) = 0;
         *(u32 *)(*(u8 **)&data_02078e18 + 0x68) &= ~0x300;
         ((void (*)(void *, void *))func_02019a0c)(*(void **)&data_02078e18, 0);
-        return;
+        break;
     }
-    ctx = *(u8 **)&data_02078e18;
-    if (*(u32 *)(ctx + 0xdc) == (u32)func_0201baf0) {
-        return;
-    }
-    *(u16 *)(ctx + 0x112) = ctx[0x128];
-    *(u16 *)(ctx + 0x114) = param_1[1];
-    ((void (*)(void *, void *))func_02019a0c)(*(void **)&data_02078e18, func_0201baf0);
 }
 
 void func_0201fbac(u8 *p) { *(u8 *)(*(u32 *)&data_02078e18+0x128)=*p; }

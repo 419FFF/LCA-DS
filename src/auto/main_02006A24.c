@@ -23,102 +23,96 @@ extern int *data_020770a8;
 int *func_02006c1c(void);
 extern void func_0200657c(void *p, int n);
 extern void func_02002a04(void *p);
+
+typedef struct FileCommand {
+    u8 unk_00[4];
+    struct FileCommand *next;
+    struct Archive *archive;
+    u32 flags;
+    u8 unk_10[8];
+    u8 queue[8];
+    u8 unk_20[0x24];
+} FileCommand;
+
+typedef struct Archive {
+    u8 unk_00[0xe];
+    u16 queue;
+    u32 flags;
+    u8 unk_14[4];
+    FileCommand *head;
+    u8 unk_1c[0x2c];
+    int (*callback)(FileCommand *command, int message);
+    u32 callbackMask;
+} Archive;
+
+static inline int ArchiveHasFlag(volatile const Archive *archive, u32 flag) {
+    return (archive->flags & flag) ? 1 : 0;
+}
+
+static inline int CommandHasFlag(volatile const FileCommand *command, u32 flag) {
+    return (command->flags & flag) ? 1 : 0;
+}
+
+#define ARCHIVE_FLAGS(archive) (*(volatile u32 *)(u32)(u64)(u32)&(archive)->flags)
 void *func_02006a24(u8 *obj)
 {
-  volatile u32 *new_var4;
-  u8 *p;
-  volatile u32 *new_var5;
-  u8 *next;
-  volatile u32 *new_var;
-  u8 *r4;
-  volatile int new_var3;
-  u8 buf[0x44];
-  int r7;
-  unsigned int new_var2;
-  u8 *new_var6;
-  r7 = func_02003ffc();
-  new_var6 = obj + 0x10;
-  new_var = (volatile u32 *) (obj + 0x10);
-  new_var4 = (new_var5 = (volatile u32 *) (obj + 0x10));
-  r7 = 0;
-  r7 = ((*new_var) & 0x20) != r7;
-  if (r7)
-  {
-    *new_var4 &= ~0x20;
-    p = *((u8 **) (obj + 0x18));
-    if (p)
-    {
-      do
-      {
-        next = *((u8 **) (p + 4));
-        r7 = ((*((u32 *) (p + 0xc))) & 2) != 0;
-        *((u8 **) (obj + 0x18)) = next;
-        new_var3 = r7;
-        if (new_var3)
-        {
-          if ((*((u8 **) (obj + 0x18))) == p)
-          {
-          }
-          func_0200657c(p, 3);
-          if (next == 0)
-          {
-            next = *((u8 **) (obj + 0x18));
-          }
+    Archive *archive = (Archive *)obj;
+    FileCommand *command;
+    FileCommand *next;
+    int state = func_02003ffc();
+
+    if (ArchiveHasFlag(archive, 0x20)) {
+        *(volatile u32 *)(s32)(s64)(s32)&archive->flags &= ~0x20;
+        for (command = archive->head; command; command = next) {
+            next = command->next;
+            if (CommandHasFlag(command, 2)) {
+                if (archive->head == command) {
+                    archive->head = next;
+                }
+                func_0200657c(command, 3);
+                if (!next) {
+                    next = archive->head;
+                }
+            }
         }
-        p = next;
-      }
-      while (p != 0);
     }
-  }
-  r7 = ((*new_var) & 8) != 0;
-  if (!r7)
-  {
-    r4 = *((u8 **) (obj + 0x18));
-    if (r4)
-    {
-      r7 = ((*((volatile u32 *) (obj + 0x10))) & 0x10) == 0;
-      if (r7)
-      {
-        *new_var |= 0x10;
-      }
-      func_02004010(r7);
-      if (r7 && ((*((u32 *) (obj + 0x4c))) & 0x200))
-      {
-        do
-        {
-          ((void (*)(void *, int)) (*((u32 *) (obj + 0x48))))(r4, 9);
+
+    if (!ArchiveHasFlag(archive, 8)) {
+        command = archive->head;
+        if (command) {
+            int starting = !ArchiveHasFlag(archive, 0x10);
+            if (starting) {
+                ARCHIVE_FLAGS(archive) |= 0x10;
+            }
+            func_02004010(state);
+            if (starting && (archive->callbackMask & 0x200)) {
+                archive->callback(command, 9);
+            }
+            if (!CommandHasFlag(command, 4)) {
+                return command;
+            }
+            func_02002a04(command->queue);
+            return 0;
         }
-        while (0);
-      }
-      if (!((*((u32 *) (r4 + 0xc))) & 4))
-      {
-        return r4;
-      }
-      func_02002a04(r4 + 0x18);
-      return 0;
     }
-  }
-  r7 = 0 != ((*((volatile u32 *) (obj + 0x10))) & 0x10);
-  if (r7)
-  {
-    *((volatile u32 *) (obj + 0x10)) &= ~0x10;
-    if ((*((u32 *) (obj + 0x4c))) & 0x400)
-    {
-      func_020071f4(buf);
-      *((u8 **) (buf + 8)) = obj;
-      ((void (*)(void *, int)) (*((u32 *) (obj + 0x48))))(buf, 10);
+
+    if (ArchiveHasFlag(archive, 0x10)) {
+        ARCHIVE_FLAGS(archive) &= ~0x10;
+        if (archive->callbackMask & 0x400) {
+            FileCommand message;
+            func_020071f4(&message);
+            message.archive = archive;
+            archive->callback(&message, 10);
+        }
     }
-  }
-  new_var2 = 0xFFFFu;
-  r7 = ((*new_var) & 0x40) != 0;
-  if (r7 != 0)
-  {
-    *new_var &= ~0x40;
-    *((volatile u32 *) new_var6) |= ((((((((8 & 0xFFFFu) & 0xFFFFu) & 0xFFFFu) & 0xFFFFu) & 0xFFFFu) & new_var2) & 0xFFFFu) & 0xFFFFu) & 0xFFFFu;
-    func_02002a04(obj + 0xe);
-  }
-  func_02004010(r7);
-  return 0;
+
+    if (ArchiveHasFlag(archive, 0x40)) {
+        ARCHIVE_FLAGS(archive) &= ~0x40;
+        ARCHIVE_FLAGS(archive) |= 8;
+        func_02002a04(&archive->queue);
+    }
+    func_02004010(state);
+    return 0;
 }
 
 int *func_02006c1c(void)
@@ -172,19 +166,46 @@ void func_02006d90(int a, int b, int c) {
     func_02007008(a, b, c, 0);
 }
 
+typedef struct FileArchive {
+    u8 unk_0[0x18];
+    struct FileHandle *head;
+} FileArchive;
+
+typedef struct FileHandle {
+    u8 unk_0[8];
+    FileArchive *archive;
+    u32 flags;
+    u32 unk_10;
+    s32 result;
+    u8 queue[8];
+} FileHandle;
+
+static inline int FileIsBusy(volatile const FileHandle *file) {
+    return (file->flags & 1) ? 1 : 0;
+}
+
+static inline int FileSucceeded(volatile const FileHandle *file) {
+    return (file->result == 0) ? 1 : 0;
+}
+
 int func_02006da0(void *a) {
- int old; int same=0; int flag;
- u32 *state;
- old=func_02003ffc();
- flag=((*(u32 *)((u8 *)a+0xc)&1)!=0);
- if(flag) {
-  same=(*(void **)(*(u8 **)((u8 *)a+8)+0x18)==a)?0:1;
-  if(same) { state=(u32 *)((u8 *)a+0xc); *state |= 4; }
-  do { func_02002a78((u8 *)a+0x18); } while (((*(u32 *)((u8 *)a+0xc)&1)!=0));
- }
- func_02004010(old);
- if(same) return func_0200693c(a);
- return *(s32 *)((u8 *)a+0x14)==0;
+    FileHandle *file = (FileHandle *)a;
+    int same = 0;
+    int old = func_02003ffc();
+    if (FileIsBusy(file)) {
+        same = (file->archive->head != file) ? 1 : 0;
+        if (same) {
+            *(u32 *)(s32)(s64)(s32)&file->flags |= 4;
+        }
+        do {
+            func_02002a78(file->queue);
+        } while (FileIsBusy(file));
+    }
+    func_02004010(old);
+    if (same) {
+        return func_0200693c(file);
+    }
+    return FileSucceeded(file);
 }
 
 extern const unsigned char _L_02007254;

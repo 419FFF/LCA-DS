@@ -18,7 +18,7 @@ void func_0203d80c(void) {
     u32 *slot;
     char *p;
 
-    slot = (u32 *)((char *)data_020919cc + 0x23fc);
+    slot = (u32 *)(s32)(s64)((s32)data_020919cc + 0x23fc);
     value = *slot;
     if (value == 0) return;
     *slot = 0;

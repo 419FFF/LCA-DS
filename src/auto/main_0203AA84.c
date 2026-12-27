@@ -16,36 +16,51 @@ s32 func_0203ac50(s32 *p);
 int func_0203ac18(int param_1);
 void func_0203af34(u32 *p, u32 a, u32 b, u32 c, u16 d);
 void func_0203aa84(void) {
-    u8 *p = data_020914a8;
+    typedef struct {
+        int b0 : 1;
+        int b1 : 1;
+        int b2 : 1;
+        int b3 : 1;
+    } Flags;
+    typedef struct {
+        u8 pad0[0xe0];
+        u8 timer[0x28];
+        Flags flags;
+        u32 unk_10c;
+        u32 unk_110;
+        u8 pad114[0x20];
+        s32 unk_134;
+        s32 unk_138;
+        u8 pad13c[8];
+    } Entry;
     int i;
-    for (i = 0; i < 4; i++) {
-        struct { int b0:1; int b1:1; int b2:1; int b3:1; } *fl = (void *)(p + 0x108);
-        if (fl->b0) {
-            if (*(u32 *)(p + 0x10c) == 0) {
-                func_0203a9d8(p);
+    int t;
+    int v;
+    Entry *p = (Entry *)data_020914a8;
+    for (i = 0; i < 4; i++, p++) {
+        if (p->flags.b0) {
+            if (p->unk_10c == 0) {
+                func_0203a9d8((void *)p);
             } else {
-                if (fl->b2 && *(u32 *)(p + 0x110) != 0) {
-                    func_020390b0(p);
-                    fl->b1 = 1;
-                    fl->b2 = 0;
+                if (p->flags.b2 && p->unk_110 != 0) {
+                    func_020390b0((void *)p);
+                    *(u32 *)(u32)(u64)(u32)&p->flags |= 2;
+                    *(u32 *)(u32)(u64)(u32)&p->flags &= ~4;
                 }
-                if (fl->b1) {
-                    int v;
-                    s16 a;
-                    func_0203ac30((u32 *)(p + 0xe0));
-                    a = data_0203fd20[*(s32 *)(p + 0x134)];
-                    v = func_0203ac50((s32 *)(p + 0xe0));
-                    v = data_0203fd20[v >> 8] + a;
-                    if (v != *(s32 *)(p + 0x138)) {
-                        func_0203900c(p, v);
-                        *(s32 *)(p + 0x138) = v;
+                if (p->flags.b1) {
+                    func_0203ac30((void *)p->timer);
+                    t = data_0203fd20[p->unk_134];
+                    v = data_0203fd20[func_0203ac50((void *)p->timer) >> 8];
+                    v += t;
+                    if (v != p->unk_138) {
+                        func_0203900c((void *)p, v);
+                        p->unk_138 = v;
                     }
-                    if (fl->b3 && func_0203ac18((int)(p + 0xe0)) != 0) {
-                        func_0203a9d8(p);
+                    if (p->flags.b3 && func_0203ac18((int)p->timer) != 0) {
+                        func_0203a9d8((void *)p);
                     }
                 }
             }
         }
-        p += 0x144;
     }
 }

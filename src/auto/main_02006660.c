@@ -25,32 +25,26 @@ int func_02006cc0(int, int);
 
 int func_02006660(Node660 *node, int param_2, int param_3)
 {
-  struct Node660 *new_var;
-  int ok = 0;
-  void *irq = (void *) func_02003ffc();
-  if (func_02006c1c(param_2, param_3) == 0)
-  {
-    Node660 *cur = data_020770a8;
-    if (cur == 0)
-    {
-      data_020770a8 = node;
-      data_020770ac.head = node;
-      data_020770ac.a = (data_020770ac.b = (data_020770ac.c = 0));
+    int ok = 0;
+    void *irq = (void *)func_02003ffc();
+    if (func_02006c1c(param_2, param_3) == 0) {
+        Node660 *cur = data_020770a8;
+        if (cur == 0) {
+            data_020770a8 = node;
+            data_020770ac.head = node;
+            data_020770ac.c = 0;
+            data_020770ac.b = 0;
+            data_020770ac.a = 0;
+        } else {
+            while (cur->next != 0) {
+                cur = cur->next;
+            }
+            cur->next = node;
+            node->prev = cur;
+        }
+        node->val = func_02006cc0(param_2, param_3);
+        ok = 1;
     }
-    else
-    {
-      Node660 *n;
-      while ((n = (new_var = cur->next)) != 0)
-      {
-        cur = n;
-      }
-
-      cur->next = node;
-      node->prev = cur;
-    }
-    node->val = func_02006cc0(param_2, param_3);
-    ok = 1;
-  }
-  func_02004010(irq);
-  return ok;
+    func_02004010(irq);
+    return ok;
 }

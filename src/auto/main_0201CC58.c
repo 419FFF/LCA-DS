@@ -14,18 +14,99 @@ extern u32 *func_0201d380(u32 a, u32 b, u32 c, u32 d, u8 e, u32 f);
 extern void func_0201d1d0(u8 *r4);
 
 void func_0201d07c(void);
+extern void func_02001204(u16 a, u32 b, u32 c);
+extern void func_02026118(int);
+extern void func_02026ccc(u8, u8 *);
+u32 func_0201d3fc(void);
+extern u8 data_02047874[], data_02047878[], data_02047888[];
+extern u8 data_0204788c[], data_02047890[], data_02047898[];
+
+#define sGame (*(u8 **)&data_0208b288)
+#define sScreenState (*(u8 *)&data_02079874)
+#define sCursor (*(s8 *)&data_02079878)
+#define sKeys data_0208b26c
+
+enum { PASSWORD_ENTRY, PASSWORD_WRONG, PASSWORD_ACCEPTED };
 
 void func_0201cc58(void)
 {
-    func_02034624(0x12);
-    func_02012a1c(0, 0, 0);
-    func_02033fac(0, -1, 3, 0xf, 0);
-    func_02034624(0x16);
-    func_02034624(0x17);
-    func_02012a1c(0, 0, 0x23, 0, 0x24, 0);
-    func_02033fac(0, -1, 0x11, 0xe, 0);
-    if ((data_0208b280 & 3) == 0) {
-        *(u8 *)(data_0208b288 + 0x12a) = *(u8 *)(data_0208b288 + 0x12a) + 1;
+    u32 level;
+    u8 current;
+    int i;
+
+    func_02012a1c(data_0208b954, data_02047874, func_02034624(0x12));
+    func_02033fac(data_0208b954, -1, 3, 0xf, 0);
+    func_02012a1c(data_0208b954, data_02047878, 0x23, func_02034624(0x16), 0x24, func_02034624(0x17));
+    func_02033fac(data_0208b954, -1, 0x11, 0xe, 0);
+    if (!(data_0208b280 & 3)) {
+        sGame[0x12a]++;
+        sGame[0x12a] &= 7;
+    }
+    switch (sScreenState) {
+    case PASSWORD_ENTRY:
+        if (sKeys & 0x10) {
+            sCursor = sCursor + 1;
+            func_02001204(0x1e, 0x3f, 0);
+        }
+        if (sKeys & 0x20) {
+            sCursor = sCursor - 1;
+            func_02001204(0x1e, 0x3f, 0);
+        }
+        if (sCursor > 4) {
+            sCursor = 0;
+        }
+        if (sCursor < 0) {
+            sCursor = 4;
+        }
+        if (sKeys & 1) {
+            level = func_0201d3fc();
+            if (level != 0xff) {
+                sGame[0x14] = level;
+                sScreenState = PASSWORD_ACCEPTED;
+                data_02079880 = 1;
+                func_02001204(0x37, 0x3f, 0);
+            } else {
+                sScreenState = PASSWORD_WRONG;
+                func_02001204(0x22, 0x3f, 0);
+                for (i = 0; i < 5; i++) {
+                    (sGame + i)[0x152] = 0;
+                }
+                func_02026118(0);
+            }
+        }
+        func_02012a1c(data_0208b954, data_02047888, func_02034624(0x13));
+        func_02033fac(data_0208b954, -1, 0xd, 0xe, 0);
+        break;
+    case PASSWORD_ACCEPTED:
+        sGame[0x12a] = 4;
+        func_02012a1c(data_0208b954, data_0204788c, func_02034624(0x14));
+        func_02033fac(data_0208b954, -1, 0xe, 0xe, 0);
+        if (data_02079880) {
+            current = sGame[0x14];
+            if (current <= 7) {
+                func_02026118(0);
+            } else {
+                func_02026118(1);
+            }
+            sGame[0x14] = current;
+            data_02079880 = 0;
+        }
+        func_02026ccc((u8)(sGame[0x14] & 7), sGame + 0x132);
+        func_02012a1c(data_0208b954, data_02047890, func_02034624(0xf), sGame + 0x132);
+        func_02033fac(data_0208b954, -1, 0xf, 0xe, 0);
+        if (sKeys & 1) {
+            sGame[0x1a] = 3;
+            sScreenState = PASSWORD_ENTRY;
+        }
+        break;
+    case PASSWORD_WRONG:
+        sGame[0x12a] = 4;
+        func_02012a1c(data_0208b954, data_02047898, func_02034624(0x15));
+        func_02033fac(data_0208b954, -1, 0xf, 0xe, 0);
+        if (sKeys & 1) {
+            sScreenState = PASSWORD_ENTRY;
+        }
+        break;
     }
 }
 
@@ -37,7 +118,7 @@ void func_0201d07c(void)
   i = 0;
   do
   {
-    u8 *o = (u8 *) func_0201d380((s16) ((i + 1) * 40), 0x60, 0xf0, 0x1e, 0, (u32) func_0201d1d0);
+    u8 *o = ((u8 *(*)(s16, s32, s32, s32, s32, void (*)(u8 *))) func_0201d380)((s16) ((i + 1) * 40), 0x60, 0xf0, 0x1e, 0, func_0201d1d0);
     s32 v;
     s8 c = *((s8 *) (&data_02079878));
     *((s8 *) (&data_02079878)) = c + 1;
@@ -59,9 +140,9 @@ void func_0201d07c(void)
   while (i < 5);
   *((u8 *) (&data_02079878)) = 0;
   {
-    u16 m = data_02079874 & (-0x3000);
-    *((u8 *) (&data_0208b26c)) = 0;
-    data_02079874 = m;
+    u16 m = data_0208b26c & (-0x3000);
+    *((u8 *) (&data_02079874)) = 0;
+    data_0208b26c = m;
   }
 }
 
@@ -137,53 +218,50 @@ u32 *func_0201d380(u32 a, u32 b, u32 c, u32 d, u8 e, u32 f) {
 
 u32 func_0201d3fc(void)
 {
-    u8 *base;
+    typedef struct {
+        u8 pad_0[0x14];
+        u8 unk_14;
+        u8 pad_15[0x152 - 0x15];
+        u8 unk_152[0x178 - 0x152];
+        u8 *unk_178;
+    } Work;
     u8 *sub;
-    u8 old;
-    u8 buf1[8];
-    u8 buf2[8];
-    u32 pad;
     u16 i;
     u16 k;
-    base = *(u8 **)&data_0208b288;
-    sub = *(u8 **)(base + 0x178);
-    old = base[0x14];
+    s8 buf1[8];
+    s8 buf2[8];
+    u8 old;
+
+    sub = (*(Work **)&data_0208b288)->unk_178;
+    old = (*(Work **)&data_0208b288)->unk_14;
     func_02026118(0);
-    i = 0;
-    while (i < *(u32 *)(sub + 0x38)) {
-        func_02026c88((u8)i, buf1);
-        if ((s8)buf1[0] - 0x30 == (*(u8 **)&data_0208b288)[0x152]) {
-            k = 0;
-            do {
-                k++;
-                if (k >= 5) {
-                    func_02026118(data_0204810c);
-                    (*(u8 **)&data_0208b288)[0x14] = old;
-                    return (u8)i;
-                }
-            } while ((s8)buf1[k] - 0x30 == (*(u8 **)&data_0208b288)[k + 0x152]);
+    for (i = 0; i < *(u32 *)(sub + 0x38); i++) {
+        func_02026c88((u8)i, (u8 *)buf1);
+        k = 0;
+        while (buf1[k] - '0' == (*(Work **)&data_0208b288)->unk_152[k]) {
+            k++;
+            if (k >= 5) {
+                func_02026118(data_0204810c);
+                (*(Work **)&data_0208b288)->unk_14 = old;
+                return (u8)i;
+            }
         }
-        i++;
     }
     func_02026118(1);
-    i = 0;
-    while (i < *(u32 *)(sub + 0x38)) {
-        func_02026c88((u8)i, buf2);
-        if ((s8)buf2[0] - 0x30 == (*(u8 **)&data_0208b288)[0x152]) {
-            k = 0;
-            do {
-                k++;
-                if (k >= 5) {
-                    func_02026118(data_0204810c);
-                    (*(u8 **)&data_0208b288)[0x14] = old;
-                    return (u8)i + 8;
-                }
-            } while ((s8)buf2[k] - 0x30 == (*(u8 **)&data_0208b288)[k + 0x152]);
+    for (i = 0; i < *(u32 *)(sub + 0x38); i++) {
+        func_02026c88((u8)i, (u8 *)buf2);
+        k = 0;
+        while (buf2[k] - '0' == (*(Work **)&data_0208b288)->unk_152[k]) {
+            k++;
+            if (k >= 5) {
+                func_02026118(data_0204810c);
+                (*(Work **)&data_0208b288)->unk_14 = old;
+                return (u8)(i + 8);
+            }
         }
-        i++;
     }
     func_02026118(data_0204810c);
-    (*(u8 **)&data_0208b288)[0x14] = old;
+    (*(Work **)&data_0208b288)->unk_14 = old;
     return 0xff;
 }
 

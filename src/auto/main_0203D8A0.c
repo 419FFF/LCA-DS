@@ -15,7 +15,6 @@ u32 func_0203da48(u32 param_1);
 
 void func_0203d8a0(void)
 {
-    volatile u32 pad;
     if (data_020919cc == 0)
         return;
     if (*(u32 *)(data_020919cc + 0x34) == 0)
@@ -27,5 +26,4 @@ void func_0203d8a0(void)
     func_0203d91c(0x9d);
     func_0203d91c(0x9e);
     func_0203d91c(0x9d);
-    (void)pad;
 }

@@ -28,15 +28,26 @@ void func_0203ac30(void *);
 int func_0203ac50(void *);
 int func_0203ac18(void *);
 
-void func_0203900c(void *arg, void *arg2)
+void func_0203900c(void *arg, int volume)
 {
-    u8 *p = (u8 *)arg;
+    typedef struct {
+        u8 pad_0[0x3c];
+        int volume;
+        u8 pad_40[8];
+        int count;
+        u8 channels[16];
+    } Player;
+    typedef struct { u32 unk_0; int volume; } Channel;
     extern u8 data_020912ec[];
+    Player *player = arg;
+    u32 channel;
     int i;
-    *(void **)(p + 0x3c) = arg2;
-    for (i = 0; i < *(int *)(p + 0x48); i++) {
-        u32 v = p[i + 0x4c];
-        u32 x = func_02005430((int)*(void **)(p + 0x3c) + *(int *)(data_020912ec + v * 8 + 4));
-        func_02004974(1u << v, x & 0xff, (int)x >> 8);
+    int value;
+
+    player->volume = volume;
+    for (i = 0; i < player->count; i++) {
+        channel = player->channels[i];
+        value = func_02005430(player->volume + ((Channel *)data_020912ec)[channel].volume);
+        func_02004974(1 << channel, value & 0xff, value >> 8);
     }
 }

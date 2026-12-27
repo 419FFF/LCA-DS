@@ -11,31 +11,43 @@ extern void func_02004428();
 
 void func_0200b9a4(u8 *p)
 {
-    u8 *r6 = (u8 *)func_0200a3a4(p);
-    u8 *r5 = *(u8 **)(p + 0x1c);
-    u32 n;
+    typedef struct {
+        u8 buf[4][0x200];
+        u16 size[4];
+        u16 write;
+        u8 pad80a[0xa];
+        u16 unk_814;
+        u8 pad816[6];
+        u16 state;
+    } Recv;
+    u8 *work = (u8 *)func_0200a3a4(p);
+    Recv *recv = *(Recv **)(p + 0x1c);
     u16 *src;
-    u16 *q;
-    if (r5 == 0) return;
+    u32 n;
+
+    if (recv == 0) return;
     if (*(u16 *)(p + 2) == 0) {
-        u16 t = *(u16 *)(p + 4);
-        if (t == 7) return;
-        if (t == 9) return;
-        if (t != 0x15) return;
-        n = *(u16 *)(p + 0x10);
-        if (n != *(u16 *)(r5 + 0x814)) {
-            if (n > 0x200) n = 0x200;
-            func_02003514(*(u8 **)(r6 + 4) + 0x184, 2);
-            if (n < 4) return;
-            src = *(u16 **)(p + 0xc);
-            if (*src == 0) return;
-            if ((1 << *(u16 *)(*(u8 **)(r6 + 4) + 0x184)) == 0) return;
-            func_02004428(src, r5 + (*(u16 *)(r5 + 0x808) << 9), n);
-            q = (u16 *)(r5 + 0x800);
-            q[q[4]] = *(u16 *)(p + 0x1a) >> 1;
-            q[4] = (q[4] + 1) % 4;
+        switch (*(u16 *)(p + 4)) {
+        case 7:
+            return;
+        case 9:
+            return;
+        case 0x15:
+            break;
+        default:
             return;
         }
+        n = *(u16 *)(p + 0x10);
+        if (n != recv->unk_814 && n > 0x200) n = 0x200;
+        func_02003514(*(u8 **)(work + 4) + 0x184, 2);
+        if (n < 4) return;
+        src = *(u16 **)(p + 0xc);
+        if (*src == 0) return;
+        if ((1 << *(u16 *)(*(u8 **)(work + 4) + 0x184)) == 0) return;
+        func_02004428(src, recv->buf[recv->write], n);
+        recv->size[recv->write] = *(u16 *)(p + 0x1a) >> 1;
+        recv->write = (recv->write + 1) % 4;
+        return;
     }
-    *(u16 *)(r5 + 0x81c) = 5;
+    recv->state = 5;
 }

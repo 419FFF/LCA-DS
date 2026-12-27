@@ -7,9 +7,9 @@ extern u32 data_020919d0;
 extern void func_0203bb70(s32 direction, u32 *p, u32 value);
 extern void func_0203bbe0(s32 direction, u32 *p, u32 value);
 extern void func_0203bb5c(u32 *p);
-extern void func_0203d970();
+extern void func_0203d970(u8 *obj);
 extern void func_0203bcc4();
-extern void func_0203bc50();
+extern void func_0203bc50(u8 *p);
 extern void func_0203bda0();
 u8 *func_0203c69c(u8 *obj, u8 *hdr, int flag);
 
@@ -57,8 +57,8 @@ void func_0203bc50(u8 *p)
   {
     o->f88 = scaled >> 5;
   }
-  ((u16 *) ((u8 *) o + 0x5c))[1] += (o->f5c + 4) >> 1;
-  ((u16 *) ((u8 *) o + 0x5c))[1] &= 0x3f;
+  *(u16 *)(u32)(u64)(u32)&o->f5e += (o->f5c + 4) >> 1;
+  *(u16 *)(u32)(u64)(u32)&o->f5e &= 0x3f;
   func_0203d970(p);
 }
 

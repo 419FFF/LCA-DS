@@ -13,26 +13,12 @@ void func_02002a78(void *);
 void func_0200657c(unsigned char *p, unsigned int value);
 extern u32 data_020400f4[];
 
-void func_020062d8(unsigned char *p, unsigned short value)
+int func_020062d8(unsigned char *p, unsigned short value)
 {
-  unsigned char *new_var4;
-  volatile int pad;
-  unsigned int new_var3;
-  unsigned int *f;
-  int new_var;
-  unsigned int *new_var2;
-  unsigned short *new_var5;
-  *((unsigned short *) new_var4) = new_var;
-  *f |= 4;
-  f = (unsigned int *) (p + 0xc);
-  new_var4 = p + 0x32;
-  new_var2 = (unsigned int *) (p + 0x8);
-  new_var3 = *new_var2;
-  new_var = (*((unsigned int *) (p + 0x34)) = 0);
-  *((unsigned int *) (p + 0x2c)) = new_var3;
-  new_var5 = (unsigned short *) (p + 0x30);
-  *((unsigned short *) new_var4) = new_var;
-  *new_var5 = value;
-  func_020063d8(p, 2);
-  pad = new_var;
+    *(volatile u32 *)(s32)(s64)(s32)(p + 0xc) |= 4;
+    *(u32 *)(p + 0x2c) = *(u32 *)(p + 8);
+    *(u32 *)(p + 0x34) = 0;
+    *(u16 *)(p + 0x32) = 0;
+    *(u16 *)(p + 0x30) = value;
+    func_020063d8(p, 2);
 }

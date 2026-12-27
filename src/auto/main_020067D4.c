@@ -25,47 +25,82 @@ int func_02006cc0(int, int);
 
 extern void func_02007258(void *, void *);
 
-int func_020067d4(u8 *param_1, u32 param_2) {
-    u8 *r6;
-    u32 r5;
-    int r4;
-    u32 flag;
+struct FileRequest;
 
-    r6 = *(u8 **)(param_1 + 8);
-    *(u32 *)(param_1 + 0x10) = param_2;
-    *(u32 *)(param_1 + 0x14) = 2;
-    r5 = 1 << param_2;
-    *(u32 *)(param_1 + 0xc) |= 1;
-    r4 = func_02003ffc();
-    if (*(u32 *)(r6 + 0x10) & 0x80) {
+typedef struct Archive {
+    u8 unk_00[0x10];
+    volatile u32 flags;
+    u8 unk_14[4];
+    struct FileRequest *current;
+    u8 unk_1c[0x2c];
+    int (*callback)(struct FileRequest *, int);
+    u32 callbackMask;
+} Archive;
+
+typedef struct FileRequest {
+    u8 unk_00[8];
+    Archive *archive;
+    volatile u32 flags;
+    u32 command;
+    u32 result;
+    u8 queue[8];
+} FileRequest;
+
+static inline int Archive_IsBusy(Archive *archive) {
+    return (archive->flags & 0x10) ? 1 : 0;
+}
+
+static inline int FileRequest_IsSync(FileRequest *request) {
+    return (request->flags & 4) ? 1 : 0;
+}
+
+#pragma opt_propagation off
+int func_020067d4(u8 *param_1, u32 param_2) {
+    FileRequest *request = (FileRequest *)param_1;
+    Archive *archive = request->archive;
+    u32 mask = 1 << param_2;
+    u32 token;
+
+    request->command = param_2;
+    request->result = 2;
+    {
+        volatile u32 *flags = (volatile u32 *)request;
+        flags -= -3;
+        *flags |= 1;
+    }
+    token = func_02003ffc();
+    if (archive->flags & 0x80) {
         func_0200657c(param_1, 3);
-        func_02004010((void *)r4);
+        func_02004010((void *)token);
         return 0;
     }
-    if (r5 & 0x1fc) {
-        *(u32 *)(param_1 + 0xc) |= 4;
+    if (mask & 0x1fc) {
+        volatile u32 *flags = (volatile u32 *)request;
+        flags -= -3;
+        *flags |= 4;
     }
-    func_02007258(param_1, r6 + 0x14);
-    flag = (*(u32 *)(r6 + 0x10) & 0x10) != 0;
-    if (flag) {
-        if (!(*(u32 *)(param_1 + 0xc) & 4)) {
-            func_02004010((void *)r4);
-            return 1;
+    func_02007258(request, archive->unk_14);
+    if (!Archive_IsBusy(archive)) {
+        volatile u32 *flags = (volatile u32 *)archive;
+        flags -= -4;
+        *flags |= 0x10;
+        func_02004010((void *)token);
+        if (archive->callbackMask & 0x200) {
+            archive->callback(request, 9);
         }
-        do {
-            func_02002a78(param_1 + 0x18);
-        } while (param_1 != *(u8 **)(r6 + 0x18));
-        func_02004010((void *)r4);
-    } else {
-        *(u32 *)(r6 + 0x10) |= 0x10;
-        func_02004010((void *)r4);
-        if (*(u32 *)(r6 + 0x4c) & 0x200) {
-            (*(void (**)(void *, int))(r6 + 0x48))(param_1, 9);
-        }
-        if (!(*(u32 *)(param_1 + 0xc) & 4)) {
+        if (!FileRequest_IsSync(request)) {
             func_02006984(param_1);
             return 1;
         }
+    } else {
+        if (!FileRequest_IsSync(request)) {
+            func_02004010((void *)token);
+            return 1;
+        }
+        do {
+            func_02002a78(request->queue);
+        } while (request != archive->current);
+        func_02004010((void *)token);
     }
     return func_0200693c(param_1);
 }

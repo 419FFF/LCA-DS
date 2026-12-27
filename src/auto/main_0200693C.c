@@ -39,7 +39,7 @@ int func_02006984(u32 *param) {
     u32 zero;
     u32 one;
     u32 flag;
-    u32 *fl;
+    u32 saved;
     next = param[2];
     if (param == 0) {
         return;
@@ -47,15 +47,14 @@ int func_02006984(u32 *param) {
     zero = 0;
     one = 1;
     while (1) {
-        func_02003ffc();
+        saved = ((u32 (*)(void))func_02003ffc)();
         flag = (param[3] & 4) ? one : zero;
         if (flag != 0) {
             func_02002a04((u16 *)((u8 *)param + 0x18));
             return;
         }
-        fl = &param[3];
-        *fl |= 8;
-        ((void (*)(void))func_02004010)();
+        *(u32 *)(u32)(u64)(u32)&param[3] |= 8;
+        ((void (*)(u32))func_02004010)(saved);
         if (func_020063d8(param, param[4]) == 6) {
             return;
         }

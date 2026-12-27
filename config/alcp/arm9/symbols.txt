@@ -573,8 +573,8 @@ func_020158c4 kind:function(arm,size=0xc4) addr:0x020158c4
 func_02015988 kind:function(arm,size=0x1a8) addr:0x02015988
 func_02015b30 kind:function(arm,size=0xd0) addr:0x02015b30
 func_02015c00 kind:function(arm,size=0x64) addr:0x02015c00
-func_02015c64 kind:function(arm,size=0x4c) addr:0x02015c64
-func_02015cb0 kind:function(arm,size=0x4) addr:0x02015cb0
+func_02015c64 kind:function(arm,size=0x50) addr:0x02015c64
+func_02015cb0 kind:label(arm) addr:0x02015cb0
 func_02015cb4 kind:function(arm,size=0x70) addr:0x02015cb4
 func_02015d24 kind:function(arm,size=0x7c) addr:0x02015d24
 func_02015da0 kind:function(arm,size=0x59c) addr:0x02015da0
@@ -583,7 +583,7 @@ func_02016488 kind:function(arm,size=0x108) addr:0x02016488
 func_02016590 kind:function(arm,size=0x16c) addr:0x02016590
 func_020166fc kind:function(arm,size=0x3c) addr:0x020166fc
 func_02016738 kind:function(arm,size=0x40) addr:0x02016738
-func_02016778 kind:function(arm,size=0x6e4) addr:0x02016778
+_dmul kind:function(arm,size=0x6e4) addr:0x02016778
 func_02016a54 kind:label(arm) addr:0x02016a54
 func_02016ae0 kind:label(arm) addr:0x02016ae0
 func_02016b94 kind:label(arm) addr:0x02016b94
@@ -606,7 +606,7 @@ func_0201762c kind:function(arm,size=0xd74) addr:0x0201762c
 func_02018198 kind:label(arm) addr:0x02018198
 .L_020181a4 kind:label(arm) addr:0x020181a4
 func_020181f0 kind:label(arm) addr:0x020181f0
-func_020183a0 kind:function(arm,size=0x20c) addr:0x020183a0
+_s32_div_f kind:function(arm,size=0x20c) addr:0x020183a0
 func_020185ac kind:function(arm,size=0x1e4) addr:0x020185ac
 .L_020185b4 kind:label(arm) addr:0x020185b4
 func_020187a8_unk kind:function(arm,size=0x0,unknown) addr:0x020187a8

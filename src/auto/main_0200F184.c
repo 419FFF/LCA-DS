@@ -73,18 +73,16 @@ void func_0200f278(void *p) { void **head=(void **)&data_020786c4[0]; void *node
 int func_0200f2bc(u16 *p) { int n=0; while(*p++!=0)n++; return n; }
 
 void func_0200f2e4(u8 *obj,void *arg,u32 flags,u16 value) {
-    int i;
     u8 count = 1;
-    u32 off;
+    int i;
     func_02004428(arg, obj + 0x35e, (void *)0x14a);
     for (i = 0; i < 15; i++) {
-        if (flags & (2 << i)) count = (count + 1) & 0xff;
+        if (flags & (2 << i)) count++;
     }
     obj[0x358] = count;
     *(u16 *)(obj + 0x35a) = flags | 1;
     *(u16 *)(obj + 0x35c) = value;
-    off = 0x4ac;
-    obj[off] = obj[off] + 1;
+    *(u8 *)(u32)(u64)(u32)(obj + 0x4ac) += 1;
 }
 
 int func_0200f374(void *a,void *b,int flag) { u8 stack[0x48]; u32 size; if(flag)size=0x200;else size=0x20; if(flag)b=(u8 *)b+0x20; if(a==0)return 0; func_020071f4(stack); if(func_02006e98(stack,a)==0)return 0; if(size!=*(u32 *)(stack+0x24)-*(u32 *)(stack+0x20)){func_02006e4c(stack);return 0;} func_02006d90(stack,b,size); func_02006e4c(stack); return 1;}

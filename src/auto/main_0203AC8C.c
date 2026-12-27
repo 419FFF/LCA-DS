@@ -7,7 +7,7 @@ extern u8 data_020919bc[];
 
 
 void func_0203adec(int p, int node);
-int func_0203ae54();
+void func_0203ae54(int p, int node);
 void func_0203a9d8(void *param_1);
 void func_020390b0(void *p);
 void func_0203900c(void *p, s32 v);
@@ -60,28 +60,8 @@ void func_0203ad08(void *p, u32 *base)
     }
     node[0]=0;
     node[1]=0;
-    ((u16 *)p)[4]--;
+    *(u16 *)(u32)(u64)(u32)((u8 *)p+8) -= 1;
 }
-
-void func_0203ad78(u32 *p, u32 *node, u32 *replacement)
-{
-    u32 off;
-    u16 *count;
-    if(node==0) { func_0203ae54((int)p,(int)replacement); return; }
-    if(node==(u32 *)p[0]) { func_0203adec((int)p,(int)replacement); return; }
-    off=*(u16 *)((u8 *)p+0xa);
-    count=(u16 *)((u8 *)p+8);
-    {
-        u32 following=*(u32 *)((u8 *)node+off);
-        *(u32 *)((u8 *)replacement+off)=following;
-        *(u32 *)((u8 *)replacement+off+4)=(u32)node;
-        *(u32 *)((u8 *)following+off+4)=(u32)replacement;
-        *(u32 *)((u8 *)node+*(u16 *)((u8 *)p+0xa))=(u32)replacement;
-    }
-    *count=*count+1;
-}
-
-
 
 typedef struct { void *prev; void *next; } FndLink_0203adec;
 typedef struct { void *head; void *tail; u16 count; u16 offset; } FndList_0203adec;
@@ -90,57 +70,71 @@ static inline FndLink_0203adec *GetLink_0203adec(FndList_0203adec *list, void *o
     return (FndLink_0203adec *)((u32)obj + list->offset);
 }
 
+void func_0203ad78(u32 *p, u32 *node, u32 *replacement)
+{
+    FndList_0203adec *list = (FndList_0203adec *)p;
+
+    if (node == 0) {
+        func_0203ae54((int)p, (int)replacement);
+    } else if (node == list->head) {
+        func_0203adec((int)p, (int)replacement);
+    } else {
+        FndLink_0203adec *link = GetLink_0203adec(list, replacement);
+        void *prev = GetLink_0203adec(list, node)->prev;
+        FndLink_0203adec *prevLink = GetLink_0203adec(list, prev);
+
+        link->prev = prev;
+        link->next = (void *)node;
+        prevLink->next = (void *)replacement;
+        GetLink_0203adec(list, node)->prev = (void *)replacement;
+        *(u16 *)(u32)(u64)(u32)&list->count += 1;
+    }
+}
+
+void func_0203aec0(u32 *p, u32 *node);
+
 #pragma opt_propagation off
 void func_0203adec(int p, int node)
 {
-  unsigned long new_var;
-  if ((*((int *) p)) == 0)
-  {
-    func_0203aec0((u32 *) p, (u32 *) node);
-    return;
-  }
-  {
-    u32 *item = (u32 *) (node + (*((u16 *) (p + 0xa))));
-    item[0] = 0;
-    new_var = 0xFF;
-    item[1] = *((u32 *) p);
-    *((u32 *) ((*((u32 *) (p & new_var))) + (*((u16 *) (p + 0xa))))) = node;
-    *((u32 *) p) = node;
-    ++(*((u16 *) (p + 8)));
-  }
+    FndList_0203adec *list = (FndList_0203adec *)p;
+    FndLink_0203adec *link;
+    if (list->head == 0) {
+        func_0203aec0((u32 *)p, (u32 *)node);
+        return;
+    }
+    link = GetLink_0203adec(list, (void *)node);
+    link->prev = 0;
+    link->next = list->head;
+    GetLink_0203adec(list, list->head)->prev = (void *)node;
+    list->head = (void *)node;
+    *(u16 *)(u32)(u64)(u32)&list->count += 1;
 }
 #pragma opt_propagation reset
-int func_0203ae54(int p, int node)
+void func_0203ae54(int p, int node)
 {
-    u32 off;
-    if (*(int *)p == 0) { return func_0203aec0((u32 *)p,(u32 *)node); }
-    off=*(u16 *)(p+0xa);
-    *(u32 *)(node+off)=*(u32 *)(p+4);
-    *(u32 *)(node+off+4)=0;
-    *(u32 *)(*(int *)(p+4)+*(u16 *)(p+0xa)+4)=(u32)node;
-    *(u32 *)(p+4)=node;
-    return ++*(u16 *)(p+8);
+    FndList_0203adec *list = (FndList_0203adec *)p;
+    FndLink_0203adec *link;
+    if (list->head == 0) {
+        func_0203aec0((u32 *)p, (u32 *)node);
+        return;
+    }
+    link = GetLink_0203adec(list, (void *)node);
+    link->prev = list->tail;
+    link->next = 0;
+    GetLink_0203adec(list, list->tail)->next = (void *)node;
+    list->tail = (void *)node;
+    *(u16 *)(u32)(u64)(u32)&list->count += 1;
 }
 
-int func_0203aec0(u32 *p, u32 *node)
+void func_0203aec0(u32 *p, u32 *node)
 {
-  volatile int pad;
-  u32 off = *((u16 *) (((u8 *) p) + 0xa));
-  u32 *item = (u32 *) (((u8 *) node) + off);
-  u16 *new_var;
-  item[0] = (item[1] = 0);
-  p[1] = (p[0] = (u32) node);
-  item[1] = 0;
-  *((u16 *) (8 + ((u8 *) p))) = *new_var;
-  off = *((u16 *) (((u8 *) p) + 8));
-  if (!p)
-  {
-    new_var = &(*((u16 *) (((u8 *) p) + 8)));
-  }
-  *((u16 *) (((u8 *) p) + 8)) = off;
-  *((u16 *) (((u8 *) p) + 8)) = off + 1;
-  pad = 0;
-  return (int) p;
+    FndList_0203adec *list = (FndList_0203adec *)p;
+    FndLink_0203adec *link = GetLink_0203adec(list, node);
+    link->next = 0;
+    link->prev = 0;
+    list->head = node;
+    list->tail = node;
+    *(u16 *)(u32)(u64)(u32)&list->count += 1;
 }
 
 void func_0203af00(u32 *p, u16 x)
@@ -159,27 +153,16 @@ void func_0203af18(void *p)
 
 void func_0203af34(u32 *p, u32 a, u32 b, u32 c, u16 d)
 {
-  int new_var;
-  int new_var5;
-  u32 *new_var4;
-  u32 new_var2;
-  u32 *new_var3;
-  volatile u32 *w;
-  new_var4 = (u32 *) data_020919b8;
-  p[7] = c;
-  p[6] = b;
-  new_var2 = *new_var4;
-  p[8] = 0;
-  p[0] = a;
-  w = &p[8];
-  *w = (*w) & (~0xffu);
-  new_var5 = 0xff;
-  new_var = (*w = (*w) | (d & new_var5));
-  func_0203af00(p + 3, 4);
-  if (new_var2 == 0)
-  {
-    func_0203af00((u32 *) data_020919bc, 4);
-    *(new_var3 = (u32 *) data_020919b8) = 1;
-  }
-  func_0203ae54(new_var = func_0203afc8(p), (int)p);
+    p[0] = a;
+    p[6] = b;
+    p[7] = c;
+    p[8] = 0;
+    *(volatile u32 *)(u32)(u64)(u32)&p[8] &= ~0xff;
+    *(volatile u32 *)(u32)(u64)(u32)&p[8] |= d & 0xff;
+    func_0203af00(p + 3, 4);
+    if (*(u32 *)data_020919b8 == 0) {
+        func_0203af00((u32 *)data_020919bc, 4);
+        *(u32 *)data_020919b8 = 1;
+    }
+    func_0203ae54(func_0203afc8(p), (int)p);
 }
