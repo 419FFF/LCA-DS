@@ -38,8 +38,6 @@ extern u8 *func_0201290c(const u8 *text, int c, u32 length);
 
 int func_02012b14(WriteProc write, void *arg, const u8 *fmt, int args)
 {
-    typedef struct { u32 w[2]; } Half;
-    typedef struct { u32 w[3]; } Tail;
     int length;
     int written = 0;
     int fieldWidth;
@@ -51,6 +49,7 @@ int func_02012b14(WriteProc write, void *arg, const u8 *fmt, int args)
     double real;
     u8 buff[512];
     u8 *text;
+    u8 *end;
     u8 fill = ' ';
 
     while (*p) {
@@ -92,11 +91,11 @@ int func_02012b14(WriteProc write, void *arg, const u8 *fmt, int args)
                 num = (s8)num;
             }
             if (format.argSize == 7) {
-                if (!(text = ((u8 *(*)())func_02013e8c)(longNum, buff + 512, *(u32 *)&format, *(Tail *)((u32 *)&format + 1)))) {
+                if (!(text = func_02013e8c(longNum, buff + 512, format))) {
                     goto error;
                 }
             } else {
-                if (!(text = ((u8 *(*)())func_02014174)(num, buff + 512, ((Half *)&format)[0], ((Half *)&format)[1]))) {
+                if (!(text = func_02014174(num, buff + 512, format))) {
                     goto error;
                 }
             }
@@ -126,11 +125,11 @@ int func_02012b14(WriteProc write, void *arg, const u8 *fmt, int args)
                 num = (u8)num;
             }
             if (format.argSize == 7) {
-                if (!(text = ((u8 *(*)())func_02013e8c)(longNum, buff + 512, *(u32 *)&format, *(Tail *)((u32 *)&format + 1)))) {
+                if (!(text = func_02013e8c(longNum, buff + 512, format))) {
                     goto error;
                 }
             } else {
-                if (!(text = ((u8 *(*)())func_02014174)(num, buff + 512, ((Half *)&format)[0], ((Half *)&format)[1]))) {
+                if (!(text = func_02014174(num, buff + 512, format))) {
                     goto error;
                 }
             }
@@ -147,7 +146,7 @@ int func_02012b14(WriteProc write, void *arg, const u8 *fmt, int args)
             } else {
                 real = NEXT_ARG(args, double);
             }
-            if (!(text = ((u8 *(*)())func_02013350)(real, buff + 512, *(u32 *)&format, *(Tail *)((u32 *)&format + 1)))) {
+            if (!(text = func_02013350(real, buff + 512, format))) {
                 goto error;
             }
             length = buff + 511 - text;
@@ -159,7 +158,7 @@ int func_02012b14(WriteProc write, void *arg, const u8 *fmt, int args)
             } else {
                 real = NEXT_ARG(args, double);
             }
-            if (!(text = ((u8 *(*)())func_02013ad8)(real, buff + 512, *(u32 *)&format, *(Tail *)((u32 *)&format + 1)))) {
+            if (!(text = func_02013ad8(real, buff + 512, format))) {
                 goto error;
             }
             length = buff + 511 - text;
@@ -187,12 +186,9 @@ int func_02012b14(WriteProc write, void *arg, const u8 *fmt, int args)
                     length = format.precision;
                 }
             } else if (format.hasPrecision) {
-                u8 *stop;
-
                 length = format.precision;
-                stop = func_0201290c(text, 0, length);
-                if (stop != 0) {
-                    length = stop - text;
+                if ((end = func_0201290c(text, 0, length)) != 0) {
+                    length = end - text;
                 }
             } else {
                 length = func_02014db8(text);
@@ -243,7 +239,7 @@ int func_02012b14(WriteProc write, void *arg, const u8 *fmt, int args)
                 if (!write(arg, text, 1)) {
                     return -1;
                 }
-                text += 1;
+                text++;
                 length--;
             }
             while (fieldWidth < format.width) {

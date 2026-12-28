@@ -86,23 +86,6 @@ void func_0201227c(void *param_1)
 }
 
 extern int func_020124b4();
-u32 func_020122d0(u32 a, u32 b, u32 c, u32 d, u32 e)
-{
-  typedef struct
-  {
-    P2 value;
-    u32 flags;
-  } Result;
-  P2 x;
-  P2 y;
-  Result out;
-  y.a = c;
-  x.a = a;
-  x.b = b;
-  y.b = d;
-  func_020124b4(&out, x, y, e);
-  return out.value.a;
-}
 
 extern u8 data_020473dc[228];
 s32 func_02012704(Obj12704 *p);

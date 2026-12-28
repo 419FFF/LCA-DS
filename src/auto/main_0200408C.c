@@ -237,138 +237,186 @@ void func_020044bc(const u32 *src, u32 *dst, u32 size)
 
 void func_020044f4(u8 *dst, u32 fill, u32 size)
 {
-    u32 n, old;
-    u32 addr = (u32)dst;
+  u32 n;
+  u32 old;
+  u32 addr = (u32) dst;
+  if (size == 0)
+  {
+    return;
+  }
+  if (addr & 1)
+  {
+    old = *((u16 *) (addr - 1));
+    old &= 0xff;
+    *((u16 *) (addr - 1)) = old | (fill << 8);
+    addr++;
+    size--;
+    if (size == 0)
+    {
+      return;
+    }
+  }
+  if (size < 2)
+  {
+    goto finish;
+  }
+  fill |= fill << 8;
+  if (addr & 2)
+  {
+    *((u16 *) addr) = fill;
+    addr += 2;
+    size -= 2;
+    if (size == 0)
+    {
+      return;
+    }
+  }
+  fill |= fill << 16;
+  n = size & (~3);
+  if (n)
+  {
+    size -= n;
+    n = n + addr;
+    do
+    {
+      *((u32 *) addr) = fill;
+      addr += 4;
+    }
+    while (addr < n);
+  }
+  if (size & 2)
+  {
+    *((u16 *) addr) = fill;
+    addr += 2;
+  }
+  finish:
+  if (size & 1)
+  {
+    n = *((u16 *) addr);
+    n &= 0xff00;
+    fill &= 0xff;
+    fill |= n;
+    *((u16 *) addr) = fill;
+    return;
+  }
 
-    if (size == 0) return;
-    if (addr & 1) {
-        old = *(u16 *)(addr - 1);
-        old &= 0xff;
-        *(u16 *)(addr - 1) = old | (fill << 8);
-        addr++;
-        size--;
-        if (size == 0) return;
-    }
-    if (size < 2) goto finish;
-    fill |= fill << 8;
-    if (addr & 2) {
-        *(u16 *)addr = fill;
-        addr += 2;
-        size -= 2;
-        if (size == 0) return;
-    }
-    fill |= fill << 16;
-    n = size & ~3;
-    if (n) {
-        size -= n;
-        n = n + addr;
-        do {
-            *(u32 *)addr = fill;
-            addr += 4;
-        } while (addr < n);
-    }
-    if (size & 2) {
-        *(u16 *)addr = fill;
-        addr += 2;
-    }
-finish:
-    if (size & 1) {
-        n = *(u16 *)addr;
-        n &= 0xff00;
-        fill &= 0xff;
-        fill |= n;
-        *(u16 *)addr = fill;
-        return;
-    }
 }
 
 CopyResult func_02004588(u32 src, u32 dst, u32 size)
 {
-    u32 tmp;
-    u32 carry;
+  u32 tmp;
+  u32 carry;
+  if (size == 0)
+  {
+    return;
+  }
+  if (dst & 1)
+  {
+    tmp |= ((src & 1) ? (((u32) (*((u16 *) (src - 1)))) >> 8) : (*((u16 *) src))) << 8;
+    *((u16 *) (dst - 1)) = tmp;
+    src += 1;
+    tmp = (*((u16 *) (dst - 1))) & 0xff;
+    dst += 1;
+    size -= 1;
+    if (size == 0)
+    {
+      return;
+    }
+  }
+  tmp = dst ^ src;
+  if (tmp & 1)
+  {
+    src &= ~1;
+    tmp = *((u16 *) src);
+    src += 2;
+    carry = tmp >> 8;
+    while (((s32) (size -= 2)) >= 0)
+    {
+      tmp = *((u16 *) src);
+      src += 2;
+      ;
+      *((u16 *) dst) = carry | (tmp << 8);
+      dst += 2;
+      carry = tmp >> 16;
+    }
 
-    if (size == 0) return;
-    if (dst & 1) {
-        tmp = *(volatile u16 *)(dst - 1);
-        tmp &= 0xff;
-        if (src & 1) {
-            carry = *(volatile u16 *)(src - 1);
-            carry >>= 8;
-        } else {
-            carry = *(volatile u16 *)src;
-        }
-        *(volatile u16 *)(dst - 1) = tmp | (carry << 8);
-        src += 1;
-        dst += 1;
-        size -= 1;
-        if (size == 0) return;
+    if (!(size & 1))
+    {
+      return;
     }
-    tmp = dst ^ src;
-    if (tmp & 1) {
-        src &= ~1;
-        tmp = *(u16 *)src;
+    tmp = *((u16 *) dst);
+    tmp &= 0xff00;
+    tmp |= carry;
+    *((u16 *) dst) = (unsigned char) tmp;
+    return;
+  }
+  carry = tmp;
+  if (carry & 2)
+  {
+    carry = size & (~1);
+    if (carry != 0)
+    {
+      size -= carry;
+      tmp = carry + dst;
+      do
+      {
+        carry = *((u16 *) src);
         src += 2;
-        carry = tmp >> 8;
-        while ((s32)(size -= 2) >= 0) {
-            tmp = *(u16 *)src;
-            src += 2;
-            tmp = carry | (tmp << 8);
-            *(u16 *)dst = tmp;
-            dst += 2;
-            carry = tmp >> 16;
-        }
-        if (!(size & 1)) return;
-        tmp = *(u16 *)dst;
-        tmp &= 0xff00;
-        tmp |= carry;
-        *(u16 *)dst = tmp;
+        *((u16 *) dst) = carry;
+        dst += 2;
+      }
+      while (dst < tmp);
+    }
+  }
+  else
+    if (size >= 2)
+  {
+    carry = *((u16 *) src);
+    if (dst & 2)
+    {
+      src += 2;
+      *((u16 *) dst) = carry;
+      dst += 2;
+      size -= 2;
+      if (size == 0)
+      {
         return;
+      }
     }
-    if (tmp & 2) {
-        carry = size & ~1;
-        if (carry != 0) {
-            size -= carry;
-            tmp = carry + dst;
-            do {
-                carry = *(u16 *)src;
-                src += 2;
-                *(u16 *)dst = carry;
-                dst += 2;
-            } while (dst < tmp);
-        }
-    } else if (size >= 2) {
-        if (dst & 2) {
-            carry = *(u16 *)src;
-            src += 2;
-            *(u16 *)dst = carry;
-            dst += 2;
-            size -= 2;
-            if (size == 0) return;
-        }
-        carry = size & ~3;
-        if (carry != 0) {
-            size -= carry;
-            tmp = carry + dst;
-            do {
-                carry = *(u32 *)src;
-                src += 4;
-                *(u32 *)dst = carry;
-                dst += 4;
-            } while (dst < tmp);
-        }
-        if (size & 2) {
-            carry = *(u16 *)src;
-            src += 2;
-            *(u16 *)dst = carry;
-            dst += 2;
-        }
+    carry = size & (~3);
+    if (carry != 0)
+    {
+      size -= carry;
+      tmp = carry + dst;
+      do
+      {
+        carry = *((u32 *) src);
+        src += 4;
+        *((u32 *) dst) = carry;
+        dst += 4;
+      }
+      while (dst < tmp);
     }
-    if (!(size & 1)) return;
-    size = *(u16 *)dst;
-    src = *(u16 *)src;
-    size &= 0xff00;
-    src &= 0xff;
-    *(u16 *)dst = size | src;
+    if (size & 2)
+    {
+      carry = *((u16 *) src);
+      src += 2;
+      *((u16 *) dst) = carry;
+      dst += 2;
+    }
+  }
+  if (!(size & 1))
+  {
+    return;
+  }
+  size = *((u16 *) dst);
+  src = *((u16 *) src);
+  size &= 0xff00;
+  if (dst && dst)
+  {
+  }
+  src &= 0xff;
+  *((u16 *) dst) = size | src;
 }
 
 u32 func_020046b8(u32 value, u32 *ptr) {

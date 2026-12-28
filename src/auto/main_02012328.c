@@ -67,16 +67,15 @@ extern u8 * _L_02011aec;
 int func_020124b4();
 #pragma push
 #pragma optimize_for_size on
-u64 func_02012328(u32 a, u32 b, u32 c, u32 d, u32 e)
+u64 func_02012328(u32 xLo, u32 xHi, u32 yLo, u32 yHi, u32 flags)
 {
-    typedef struct { u64 value; u32 flags; } Result;
-    S8 x;
-    S8 y;
+    S8 x, y, result;
 
-    x.x = a;
-    x.y = b;
-    y.x = c;
-    y.y = d;
-    return ((Result (*)(S8, S8, u32))func_020124b4)(x, y, e).value;
+    x.x = xLo;
+    x.y = xHi;
+    y.x = yLo;
+    y.y = yHi;
+    func_020124b4(&result, x, y, flags);
+    return *(u64 *)&result;
 }
 #pragma pop

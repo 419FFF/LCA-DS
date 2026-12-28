@@ -267,7 +267,10 @@ src/auto/main_02011E54.c:
     .text start:0x02011e54 end:0x020120ac
 
 src/auto/main_020120AC.c:
-    .text start:0x020120ac end:0x02012328
+    .text start:0x020120ac end:0x020122d0
+
+src/auto/main_020122D0.c:
+    .text start:0x020122d0 end:0x02012328
 
 src/auto/main_02012328.c:
     .text start:0x02012328 end:0x02012384

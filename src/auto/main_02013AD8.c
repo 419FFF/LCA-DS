@@ -123,14 +123,14 @@ char *func_02013ad8(double num, char *buff, PrintFormat format)
     exponent = ((u8 *)&num)[0] << 25;
     exponent |= ((u8 *)&num)[1] << 17;
     exponent = (exponent >> 21) & 0x7ff;
-    p = ((char *(*)(int, char *, PrintFormat))func_02014174)(exponent - 1023, buff, expFormat);
+    p = func_02014174(exponent - 1023, buff, expFormat);
     if (format.conversion == 'a') {
         *--p = 'p';
     } else {
         *--p = 'P';
     }
 
-    b = (u8 *)(s32)(s64)(s32)&num;
+    b = (u8 *)&num;
     for (n = format.precision, bit = format.precision * 4 + 11; n >= 1; n--, bit -= 4) {
         if (bit < 64) {
             c = b[bit >> 3] >> (7 - (bit & 7));

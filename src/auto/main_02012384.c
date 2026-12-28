@@ -67,12 +67,11 @@ extern u8 * _L_02011aec;
 int func_020124b4();
 int func_020124b4(int a, S8 b, S8 c, u32 flags);
 u32 func_02012384(u32 a, u32 b, u32 c) {
-    typedef struct { u32 v[3]; } R12;
-    typedef struct { u64 q; } Q8;
-    extern R12 func_020124b4(Q8 b, Q8 c, u32 flags);
-    Q8 x;
-    Q8 y;
-    *(u32 *)&x = a;
-    *(u32 *)&y = b;
-    return func_020124b4(x, y, c).v[0];
+    S8 x;
+    S8 y;
+    u32 out[3];
+    x.x = a;
+    y.x = b;
+    func_020124b4((int) out, x, y, c);
+    return out[0];
 }

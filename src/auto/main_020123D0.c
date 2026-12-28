@@ -69,12 +69,11 @@ int func_020124b4(int a, S8 b, S8 c, u32 flags);
 
 u64 func_020123d0(u32 a, u32 b, u32 c)
 {
-    typedef struct { u64 value; u32 flags; } Result;
     S8 value;
-    Result result;
+    u64 result;
 
     value.x = a;
     value.y = b;
-    ((void (*)(Result *, S8, int, int, u32))func_020124b4)(&result, value, value.x, value.y, c);
-    return result.value;
+    ((void (*)())func_020124b4)(&result, value, value, c);
+    return result;
 }

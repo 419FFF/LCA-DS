@@ -2,8 +2,8 @@
 
 | | Functions | Bytes of code |
 |---|---|---|
-| Matched | 1,201 of 1,223 (98.2%) | 238,848 of 252,144 (94.73%) |
-| Still open | 22 | 13,296 |
+| Matched | 1,210 of 1,216 (99.5%) | 242,644 of 243,428 (99.68%) |
+| Still open | 6 | 784 |
 
 Matched with AI agents; only code that compiles to the game's bytes counts. No game files are included: you need your own copy.
 
@@ -20,4 +20,8 @@ the toolkit DS decomps use. Every build rebuilds the ROM and checks it against y
 
 Compiler: CodeWarrior for DS 2.0/sp1p5 (`MWCC_VERSION` in tools/configure.py). Files the game built with another
 version name it in `config/alcp/arm9/file_compilers.json` (`{"src/auto/main_02000000.c": "1.2/sp4"}`).
+
+Seven files need `1.2/b56`: CodeWarrior `mwccarm` "Version 2.0 build 56" (16 September 2004), which the usual compiler
+packs don't have. Put its `mwccarm.exe` (SHA-256 `c6aafc210c78e91b123e8e949b8e26faa76849225b9f639780fcc9db6cdff0b7`) in
+`1.2/b56` of the compilers folder, with the three DLLs of `1.2/sp2p3` beside it.
 `config/alcp/` holds what ds-decomp found: sections, symbols, relocations and the source files (`delinks.txt`).

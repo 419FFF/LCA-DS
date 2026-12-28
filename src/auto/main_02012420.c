@@ -68,62 +68,38 @@ typedef struct { u32 v[3]; } TrapResult;
 TrapResult func_020124b4(S8 b, S8 c, u32 flags);
 
 u32 func_02012420(u32 a, u32 b, u32 c) {
-    typedef struct { u32 v[3]; } Result;
-    S8 value;
+    S8 value = { a, b };
 
-    value.x = a;
-    value.y = b;
-    return ((Result (*)(S8, double, u32)) func_020124b4)(value, *(double *) &value, c).v[0];
+    return func_020124b4(value, value, c).v[0];
 }
 
 int func_0201246c(int a, int b)
 {
-    typedef struct { int v[3]; } Result;
     S8 value;
 
     value.x = a;
-    return ((Result (*)(S8, double, u32)) func_020124b4)(value, *(double *) &value, b).v[0];
+    return func_020124b4(value, value, b).v[0];
 }
 
 TrapResult func_020124b4(S8 b, S8 c, u32 flags)
 {
-  TrapResult (*fn)(S8, double, u32);
-  u32 *tbl = (u32 *) func_020192dc();
+  typedef TrapResult (*Handler)(S8, S8, u32);
+  Handler *tbl = (Handler *) func_020192dc();
+  Handler fn;
   if ((flags & 0xc00000) == 0)
   {
     flags |= func_020190e4(0, 0) & 0xc00000;
   }
   switch (flags & 0x7c000000)
   {
-    case 0x40000000:
-      fn = (void *) tbl[5];
-      break;
-
-    case 0x4000000:
-      fn = (void *) tbl[1];
-      break;
-
-    case 0x10000000:
-      fn = (void *) tbl[3];
-      break;
-
-    case 0x20000000:
-      fn = (void *) tbl[4];
-      break;
-
-    case 0x8000000:
-      fn = (void *) tbl[2];
-      break;
-
-    default:
-      fn = 0;
-      break;
-
+    case 0x40000000: fn = tbl[5]; break;
+    case 0x4000000: fn = tbl[1]; break;
+    case 0x10000000: fn = tbl[3]; break;
+    case 0x20000000: fn = tbl[4]; break;
+    case 0x8000000: fn = tbl[2]; break;
+    default: fn = 0; break;
   }
-
-  if (fn == 0)
-  {
+  if (!fn)
     func_020149b4(2);
-  }
-  return fn(b, *(double *) &c, flags);
+  return (*fn)(b, c, flags);
 }

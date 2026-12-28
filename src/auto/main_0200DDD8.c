@@ -10,7 +10,7 @@ extern u32 data_0200dfb4;
 extern unsigned int func_0200c9b4(unsigned int);
 int func_0200ddd8(int param_1) {
     int tok = func_02003ffc();
-    if (data_02078754 != 0 && func_0200c9b4(param_1) != 0) {
+    if (data_02078754 && func_0200c9b4(param_1)) {
         u8 *base = (u8 *)data_02078754;
         func_02004588(base + 0x1340 + (param_1 - 1) * 0x16, base + 0x1772, 0x16);
         func_02004010(tok);
