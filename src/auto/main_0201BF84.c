@@ -267,7 +267,7 @@ void func_0201c59c(u8 *o) {
             break;
         }
     }
-    func_0201c810((u32)o, (u32)e);
+    func_0201c914((u32)o, (u32)e);
 }
 
 void func_0201c810(u32 param_1, u32 param_2)

@@ -77,12 +77,12 @@ Pt func_0202a8e0(struct O *o) {
     Pt r;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 6; j++) {
-            if (D_03003FB2[i][j] == 0) {
+            if (((u8 (*)[6])data_0208ad24)[i][j] == 0) {
                 r.x = i * 18;
                 r.y = j * 18 + 40;
                 o->row = i;
                 o->col = j;
-                D_03003FB2[i][j] = 1;
+                ((u8 (*)[6])data_0208ad24)[i][j] = 1;
                 return r;
             }
         }

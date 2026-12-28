@@ -26,17 +26,28 @@ void func_02002540(void *a);
 
 int func_02002418(void)
 {
-    unsigned int *p = (unsigned int *)0x027fffb0;
-    int n = __clz(p[0]);
-    if (n == 32) {
-        p++;
-        n = __clz(p[0]);
-        if (n == 32) return -3;
-        n += 0x60;
-    } else {
-        n += 0x40;
+  unsigned int *p;
+  int new_var2;
+  int n = __clz(((unsigned int *) 0x027fffb0)[0]);
+  unsigned char new_var;
+  new_var2 = 3;
+  new_var = 0;
+  new_var = n;
+  if (n == 32)
+  {
+    p++;
+    ;
+    if (__clz(p[new_var]) == 32)
+    {
+      return (((((((((((-new_var2) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF;
     }
-    return n;
+    n += 0x60;
+  }
+  else
+  {
+    n += (float) 0x40;
+  }
+  return new_var;
 }
 
 void func_02002470(void){func_0200406c(0x1000);}
@@ -174,7 +185,7 @@ extern void func_02004060(void);
 extern void func_020009f8(void);
 void func_020027d8()
 {
-  func_02003ffc();
+  func_02003fe8();
   while (1)
   {
     func_02004060();

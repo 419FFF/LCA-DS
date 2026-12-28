@@ -135,8 +135,8 @@ void func_020372b8(int mode) {
         func_02034604();
         func_0203ef0c(0);
         func_0203ee30();
-        if (func_0203ed94(&data_0208b26c, 1) != -1) found = 1;
-        if (data_02072c50 & 0x2fff) found = 1;
+        if (func_0203ed94(&data_02072c50, 1) != -1) found = 1;
+        if (*(u16 *)&data_0208b26c & 0x2fff) found = 1;
         if (found) {
             func_0203f370(12, (u16)(*(u8 *)(data_0208b288 + 0x128) * 4 + 0x18), 10, 14, 12, 4);
             func_020084fc();

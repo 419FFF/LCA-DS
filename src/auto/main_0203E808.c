@@ -147,8 +147,8 @@ int func_0203ebe4(unsigned int a, unsigned int b, unsigned int c) {
 }
 
 void func_0203ec80(void) {
-extern unsigned int data_020952d8,data_020952a4,data_020952b8,data_020952d4,data_020952b4,data_020952d0,data_020952b0,data_020952bc,data_020952cc,data_020952dc,data_020952a0;
-data_020952d8=64;data_020952a4=64;data_020952b8=64;data_020952d4=64;data_020952b4=0;data_020952d0=0;data_020952b0=0;data_020952bc=0xffffffff;data_020952cc=0xffffffff;data_020952dc=0xffffffff;data_020952a0=0;
+extern unsigned int data_020952d8,data_020952a4,data_020952b8,data_020952d4,data_020952b4,data_020952d0,data_020952b0,data_020952cc,data_020952dc,data_020952a0,data_020952bc;
+data_020952d8=64;data_020952a4=64;data_020952b8=64;data_020952d4=64;data_020952b4=0;data_020952d0=0;data_020952b0=0;data_020952cc=0xffffffff;data_020952dc=0xffffffff;data_020952a0=0xffffffff;data_020952bc=0;
 }
 
 extern unsigned int data_020952bc;

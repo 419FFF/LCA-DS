@@ -344,7 +344,7 @@ u8 func_02027960(Obj *self, Vec3 *pos, Vec3 *np, Box *box)
 s32 func_0202845c(Sprite *p) {
  s32 a,b,c,d,e,tmp; u8 t;
  a=p->x; b=p->y; tmp=a>>8; tmp+=4; a=tmp>>3; tmp=b>>8; tmp+=4; b=tmp>>3;
- c=(a+b)>>1; d=a-b; e=c+D_03003D3C[1]*d; t=D_03003D40[e];
+ c=(a+b)>>1; d=a-b; e=c+((u32 *)data_020799f8)[1]*d; t=data_02079a20[e];
  if(t&128)p->flags|=1024; else p->flags&=~1024; return 2;
 }
 

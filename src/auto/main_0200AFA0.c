@@ -103,9 +103,10 @@ s32 func_0200afa0(s32 param_1, u8 *p) {
 }
 
 int func_0200b0f0(int param_1, int param_2) {
+    extern int func_0200a32c(int);
     s32 iVar1;
     
-    iVar1 = func_0200a284(param_1);
+    iVar1 = func_0200a32c(param_1);
     if (iVar1 != 0) {
         return iVar1;
     }
